@@ -1,6 +1,7 @@
 "use client";
 import HeroSection from "@/components/sections/landing-page/HeroSection";
 import HeroImage from "@/components/sections/landing-page/HeroImage";
+import { PlusPoint } from "@/components/sections/landing-page/PlusPoint";
 
 export default function Home() {
   return (
@@ -10,6 +11,9 @@ export default function Home() {
 
       {/* Hero image */}
       <HeroImage />
+
+      {/* Plus Point */}
+      <PlusPoint />
     </div>
   );
 }
