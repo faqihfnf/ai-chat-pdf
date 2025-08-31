@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { BicepsFlexed, Brain, FileText, MessageCircle, Shapes, SwatchBook, Zap } from "lucide-react";
+import { BicepsFlexed, Brain, MessageCircle, Shapes, SwatchBook, Zap } from "lucide-react";
 
 export default function HeroImage() {
   return (

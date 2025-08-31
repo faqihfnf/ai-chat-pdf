@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { RotateCw, ArrowDown, CornerDownRight, CornerDownLeft, FileText } from "lucide-react";
+import { RotateCw, ArrowDown, CornerDownRight, CornerDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
@@ -96,21 +96,6 @@ export default function RotatePdfPage() {
     },
     [validateSpecificPages, processFiles]
   );
-
-  const handleRotationAngleChange = useCallback((angle: number) => {
-    setRotationAngle(angle);
-  }, []);
-
-  const handleRotateAllChange = useCallback((value: boolean) => {
-    setRotateAll(value);
-    if (value) {
-      setSpecificPages(""); // Clear specific pages when switching to rotate all
-    }
-  }, []);
-
-  const handleSpecificPagesChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSpecificPages(e.target.value);
-  }, []);
 
   const rotationOptions = [
     { value: 90, label: "90° (Right)", icon: CornerDownRight },

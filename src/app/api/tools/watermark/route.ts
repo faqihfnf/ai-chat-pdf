@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PDFDocument, rgb, StandardFonts, degrees } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts, degrees, RGB } from "pdf-lib";
 
 function hexToRgb(hex: string) {
   const sanitized = hex.replace("#", "");
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
     // Define color mapping for named colors
-    const colorMap: { [key: string]: any } = {
+    const colorMap: { [key: string]: RGB } = {
       red: rgb(1, 0, 0),
       blue: rgb(0, 0, 1),
       green: rgb(0, 1, 0),
