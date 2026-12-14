@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { Trash2, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
+import { removePages } from "@/lib/pdf-tools/remove";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import FileUploadZone from "@/components/sections/tools/FileUploadZone";
 import ToolHeader from "@/components/sections/tools/ToolHeader";
@@ -17,26 +18,16 @@ export default function RemovePdfPagesPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [pagesToRemove, setPagesToRemove] = useState<string>("");
 
-  // Custom FormData function for remove PDF pages
-  const createCustomFormData = useCallback(
-    (filesToProcess: File[]) => {
-      const formData = new FormData();
-      formData.append("files", filesToProcess[0]); // Only one file for remove pages
-      formData.append("pagesToRemove", pagesToRemove);
-      return formData;
-    },
-    [pagesToRemove]
-  );
+  const process = useCallback((filesToProcess: File[]) => removePages(filesToProcess[0], pagesToRemove), [pagesToRemove]);
 
   const { processFiles, isLoading, progress } = usePdfProcessor({
-    apiEndpoint: "/api/tools/remove",
+    process,
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
     successMessage: "Pages removed from PDF successfully!",
     downloadFileName: "removed_pages_pdf",
     skipFileTypeValidation: false, // Only accept PDF files
-    customFormData: createCustomFormData, // Use custom FormData
   });
 
   const handleFileDrop = useCallback((newFiles: File[]) => {
