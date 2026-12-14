@@ -65,7 +65,7 @@ Yang perlu disiapkan:
 - [x] `feat(auth): add better-auth server config with drizzle adapter`
 - [x] `feat(auth): mount handler at /api/auth/[...all]`
 - [x] `feat(auth): send magic link email via resend`. Link berlaku 10 menit. Kalau `RESEND_API_KEY` belum diisi, link dicetak di terminal (hanya saat development). Alur end-to-end sudah dites ke Neon.
-- [ ] `feat(auth): add auth client and sign-in page with google and magic link`
+- [x] `feat(auth): add auth client and sign-in page with google and magic link`. Halaman `/sign-in`, dengan `callbackURL` dibatasi ke path relatif (anti open redirect).
 - [ ] `feat(auth): replace clerk ui in navbar and hero`
 - [ ] `feat(auth): guard dashboard via proxy cookie check and server session`
 - [ ] `refactor(api): move chat and message routes to drizzle and better-auth session`
