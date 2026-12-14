@@ -102,11 +102,11 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `feat(dashboard): show processing state until document is ready`. Hook `useChatStatus` mem-poll setiap 3 detik sampai status `ready` atau `failed`. Input chat terkunci selama dokumen diproses. Setelah upload, pengguna langsung dibawa ke halaman chat. Sidebar menampilkan ikon proses dan gagal.
 - [x] `chore: remove pinecone, langchain, gemini and pdf-parse`. Route response sementara memakai `generateText` dari Sumopod (streaming menyusul di Fase 6). Sudah dites live end-to-end: jawabannya benar dan menyebut halamannya.
 
-**Checkpoint:** tes dengan satu PDF biasa dan satu PDF hasil scan.
+**Checkpoint:** tes dengan satu PDF biasa dan satu PDF hasil scan. Sudah diverifikasi langsung ke LlamaParse: laporan 10 halaman (teks + tabel) dan PDF berisi gambar hasil scan (OCR terbaca utuh). Upload lewat R2 dari browser belum dites karena kredensial R2 belum ada.
 
 ## Fase 6: Chat
 
-- [ ] `feat(chat): stream answers and persist messages server-side`
+- [x] `feat(chat): stream answers and persist messages server-side`. `POST /api/chat/[id]/messages`: pesan user disimpan sebelum generate, jawaban disimpan di `onEnd`, dan `consumeStream` menjaga jawaban tetap tersimpan walaupun client terputus. Reasoning `seed-2-0` disetel `minimal` lewat `AI_REASONING_EFFORT`, sehingga token pertama turun dari sekitar 12 detik menjadi sekitar 3 detik. Isi dokumen dibungkus `<document>` sebagai data (anti prompt injection). Sudah dites live.
 - [ ] `feat(chat): include recent conversation history in prompt`
 - [ ] `refactor(chat): switch chat ui to usechat streaming`
 - [ ] `fix(chat): render messages with react-markdown`. Ini menutup celah XSS dari `dangerouslySetInnerHTML`.
