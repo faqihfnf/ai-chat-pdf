@@ -5,13 +5,16 @@ import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 
+const subscribeNoop = () => () => {};
+
 export default function ModeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  // false during SSR and hydration, true once running on the client
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
     // sebelum mounted jangan render icon (supaya tidak mismatch)

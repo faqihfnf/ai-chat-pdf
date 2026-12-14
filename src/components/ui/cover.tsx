@@ -11,7 +11,7 @@ export const Cover = ({ children, className }: { children?: React.ReactNode; cla
   const ref = useRef<HTMLDivElement>(null);
 
   const [containerWidth, setContainerWidth] = useState(0);
-  const [beamPositions, setBeamPositions] = useState<number[]>([]);
+  const [beams, setBeams] = useState<BeamConfig[]>([]);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -20,8 +20,15 @@ export const Cover = ({ children, className }: { children?: React.ReactNode; cla
 
         const height = ref.current.clientHeight ?? 0;
         const numberOfBeams = Math.floor(height / 10); // Adjust the divisor to control the spacing
-        const positions = Array.from({ length: numberOfBeams }, (_, i) => (i + 1) * (height / (numberOfBeams + 1)));
-        setBeamPositions(positions);
+        // Random timings are generated here, outside render, so renders stay pure.
+        const nextBeams = Array.from({ length: numberOfBeams }, (_, i) => ({
+          top: (i + 1) * (height / (numberOfBeams + 1)),
+          duration: Math.random() * 2 + 1,
+          delay: Math.random() * 2 + 1,
+          hoverDelay: Math.random() * (1 - 0.2) + 0.2,
+          hoverRepeatDelay: Math.random() * (2 - 1) + 1,
+        }));
+        setBeams(nextBeams);
       }
     };
 
@@ -75,15 +82,17 @@ export const Cover = ({ children, className }: { children?: React.ReactNode; cla
           </motion.div>
         )}
       </AnimatePresence>
-      {beamPositions.map((position, index) => (
+      {beams.map((beam, index) => (
         <Beam
           key={index}
           hovered={hovered}
-          duration={Math.random() * 2 + 1}
-          delay={Math.random() * 2 + 1}
+          duration={beam.duration}
+          delay={beam.delay}
+          hoverDelay={beam.hoverDelay}
+          hoverRepeatDelay={beam.hoverRepeatDelay}
           width={containerWidth}
           style={{
-            top: `${position}px`,
+            top: `${beam.top}px`,
           }}
         />
       ))}
@@ -127,10 +136,20 @@ export const Cover = ({ children, className }: { children?: React.ReactNode; cla
   );
 };
 
+type BeamConfig = {
+  top: number;
+  duration: number;
+  delay: number;
+  hoverDelay: number;
+  hoverRepeatDelay: number;
+};
+
 export const Beam = ({
   className,
   delay,
   duration,
+  hoverDelay = 0.6,
+  hoverRepeatDelay = 1.5,
   hovered,
   width = 600,
   ...svgProps
@@ -138,6 +157,8 @@ export const Beam = ({
   className?: string;
   delay?: number;
   duration?: number;
+  hoverDelay?: number;
+  hoverRepeatDelay?: number;
   hovered?: boolean;
   width?: number;
 } & React.ComponentProps<typeof motion.svg>) => {
@@ -168,8 +189,8 @@ export const Beam = ({
             duration: hovered ? 0.5 : duration ?? 2,
             ease: "linear",
             repeat: Infinity,
-            delay: hovered ? Math.random() * (1 - 0.2) + 0.2 : 0,
-            repeatDelay: hovered ? Math.random() * (2 - 1) + 1 : delay ?? 1,
+            delay: hovered ? hoverDelay : 0,
+            repeatDelay: hovered ? hoverRepeatDelay : delay ?? 1,
           }}
         >
           <stop stopColor="#2EB9DF" stopOpacity="0" />
