@@ -1,18 +1,27 @@
-import { eq } from "drizzle-orm";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { chats, messages } from "@/db/schema";
+import { messages } from "@/db/schema";
+import { getOwnedChat } from "@/lib/chat-access";
 import { getContext } from "@/lib/context";
 import { llm } from "@/lib/gemini";
+import { getSession } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { message, chatId } = body;
+    if (typeof message !== "string" || !message.trim()) {
+      return NextResponse.json({ message: "Message is required" }, { status: 400 });
+    }
 
-    // The vector namespace comes from the stored chat, not from the client.
-    const [chat] = await db.select({ fileKey: chats.fileKey }).from(chats).where(eq(chats.id, chatId));
+    // The vector namespace comes from the user's own stored chat, not from the client.
+    const chat = await getOwnedChat(chatId, session.user.id);
     if (!chat) {
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
@@ -58,7 +67,7 @@ Remember: Your goal is to help users get maximum value from their document while
     await db.insert(messages).values({
       content: content as string,
       role: "assistant",
-      chatId,
+      chatId: chat.id,
     });
     return NextResponse.json({ message: content, role: "assistant" }, { status: 200 });
   } catch (error) {

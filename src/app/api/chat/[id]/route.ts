@@ -1,14 +1,21 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { chats } from "@/db/schema";
+import { getOwnedChat } from "@/lib/chat-access";
 import { deleteNamespace } from "@/lib/pinecone";
+import { getSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    const [chat] = await db.select().from(chats).where(eq(chats.id, id));
+    const chat = await getOwnedChat(id, session.user.id);
     if (!chat) {
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
@@ -24,8 +31,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 //# delete
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    const [chat] = await db.delete(chats).where(eq(chats.id, id)).returning();
+    const owned = await getOwnedChat(id, session.user.id);
+    if (!owned) {
+      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+    }
+
+    const [chat] = await db
+      .delete(chats)
+      .where(and(eq(chats.id, owned.id), eq(chats.userId, session.user.id)))
+      .returning();
     if (!chat) {
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
