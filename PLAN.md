@@ -51,7 +51,7 @@ Yang perlu disiapkan: project Neon, lalu isi `DATABASE_URL`.
 - [x] `feat(db): add auth tables schema`. Tabelnya: user, session, account, verification.
 - [x] `feat(db): add chats and messages schema`
 - [x] `feat(db): add document_chunks table with pgvector`. Memakai `vector(1536)` dengan index HNSW cosine.
-- [ ] `chore(db): generate initial migration with pgvector extension`
+- [x] `chore(db): generate initial migration with pgvector extension`. File: `drizzle/0000_enable_pgvector.sql` (custom) dan `drizzle/0001_init_schema.sql`.
 
 **Checkpoint:** jalankan migrasi ke Neon.
 
