@@ -53,7 +53,7 @@ Yang perlu disiapkan: project Neon, lalu isi `DATABASE_URL`.
 - [x] `feat(db): add document_chunks table with pgvector`. Memakai `vector(1536)` dengan index HNSW cosine.
 - [x] `chore(db): generate initial migration with pgvector extension`. File: `drizzle/0000_enable_pgvector.sql` (custom) dan `drizzle/0001_init_schema.sql`.
 
-**Checkpoint:** jalankan migrasi ke Neon.
+**Checkpoint:** jalankan migrasi ke Neon. ✅ Selesai. Neon berada di region ap-southeast-1 dengan pgvector 0.8.7. Ketujuh tabel dan index HNSW sudah terbentuk, dan 2 migrasi sudah diterapkan.
 
 ## Fase 3: Better Auth
 
