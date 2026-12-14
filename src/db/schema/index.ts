@@ -2,3 +2,4 @@
 // the db client both read the schema from here.
 export * from "./auth";
 export * from "./chat";
+export * from "./document-chunk";
