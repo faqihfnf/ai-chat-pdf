@@ -147,6 +147,8 @@ export default function ChatSidebar() {
                         })}
                       >
                         <span className="truncate">{formatFileName(chat.fileName)}</span>
+                        {chat.status === "processing" && <Loader className="h-3 w-3 shrink-0 animate-spin text-orange-300" aria-label="Processing" />}
+                        {chat.status === "failed" && <AlertCircle className="h-3 w-3 shrink-0 text-red-400" aria-label="Failed" />}
                       </Link>
 
                       {/* Delete Button */}

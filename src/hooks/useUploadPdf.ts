@@ -1,5 +1,6 @@
 "use client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FileRejection } from "react-dropzone";
 import { toast } from "sonner";
@@ -20,10 +21,11 @@ export function dropRejectionMessage(rejections: FileRejection[]) {
   return "Only PDF files are supported";
 }
 
-// Browser → R2 upload: reserve a chat, PUT the file to the presigned URL, then ask
-// the server to verify and index it.
+// Browser → R2 upload: reserve a chat, PUT the file to the presigned URL, then ask the
+// server to verify it and start parsing. The chat page then polls until it is ready.
 export function useUploadPdf() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [stage, setStage] = useState<UploadStage | null>(null);
 
   const mutation = useMutation({
@@ -41,10 +43,12 @@ export function useUploadPdf() {
       if (!put.ok) throw new Error("Upload to storage failed, please try again");
 
       setStage("processing");
-      return readJson(await fetch(`/api/chat/${chatId}/complete`, { method: "POST" }));
+      await readJson(await fetch(`/api/chat/${chatId}/complete`, { method: "POST" }));
+      return { chatId: chatId as string };
     },
-    onSuccess: () => {
-      toast.success("File uploaded successfully");
+    onSuccess: ({ chatId }) => {
+      toast.success("Uploaded. Reading your document…");
+      router.push(`/dashboard/chat/${chatId}`);
     },
     onError: (err) => {
       console.error(err);

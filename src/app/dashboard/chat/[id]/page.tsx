@@ -11,6 +11,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Skeleton } from "@/components/ui/skeleton";
 import formatFileName from "@/lib/format-file-name";
 import ChatContainer from "@/components/sections/dashboard/chat/ChatContainer";
+import { useChatStatus } from "@/hooks/useChatStatus";
 
 const PREVIEW_URL_STALE_MS = 10 * 60 * 1000;
 
@@ -29,6 +30,8 @@ export default function DetailChat() {
     staleTime: PREVIEW_URL_STALE_MS,
     refetchOnWindowFocus: false,
   });
+
+  const ingestion = useChatStatus(id as string);
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -121,7 +124,7 @@ export default function DetailChat() {
       </div>
 
       <ResizablePanel defaultSize={50} minSize={20} className="h-full">
-        <ChatContainer chatId={id as string} />
+        <ChatContainer chatId={id as string} status={ingestion.status} errorMessage={ingestion.errorMessage} />
       </ResizablePanel>
     </>
   );
