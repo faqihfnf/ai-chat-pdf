@@ -1,19 +1,18 @@
-import { clerkMiddleware, ClerkMiddlewareAuth, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+import { NextRequest, NextResponse } from "next/server";
 
-const isProtected = createRouteMatcher("/dashboard");
-
-export default clerkMiddleware(async (auth: ClerkMiddlewareAuth, req: NextRequest) => {
-  if (isProtected(req)) {
-    await auth.protect();
+// Optimistic check only: it looks for the session cookie without hitting the
+// database. The dashboard layout and every API route still verify the session.
+export function proxy(request: NextRequest) {
+  if (getSessionCookie(request)) {
+    return NextResponse.next();
   }
-});
+
+  const signInUrl = new URL("/sign-in", request.url);
+  signInUrl.searchParams.set("callbackURL", request.nextUrl.pathname + request.nextUrl.search);
+  return NextResponse.redirect(signInUrl);
+}
 
 export const config = {
-  matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Always run for API routes
-    "/(api|trpc)(.*)",
-  ],
+  matcher: ["/dashboard/:path*"],
 };

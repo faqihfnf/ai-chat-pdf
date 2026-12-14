@@ -69,7 +69,7 @@ Yang perlu disiapkan:
 - [x] `feat(auth): replace clerk ui in navbar and hero`. Termasuk menu user (avatar + sign out) dan penghapusan `ClerkProvider`.
 - [x] `refactor(api): move chat and message routes to drizzle and better-auth session`. Urutan ditukar: route harus lepas dari `auth()` Clerk dulu sebelum proxy Clerk diganti.
 - [x] `fix(api): enforce ownership checks on chat and message routes`. Semua route chat/message wajib session dan memfilter `userId`. Chat milik orang lain dijawab 404. Role pesan dari client selalu `user`. Sudah dites dengan dua user.
-- [ ] `feat(auth): guard dashboard via proxy cookie check and server session`
+- [x] `feat(auth): guard dashboard via proxy cookie check and server session`. Proxy hanya mengecek cookie (tanpa query DB) dan mengarahkan ke `/sign-in?callbackURL=...`. Layout dashboard memverifikasi session ke DB, sehingga cookie palsu tetap ditolak.
 - [ ] `fix(upload): enforce document limit and pdf validation on server`
 - [ ] `chore: remove clerk and prisma`
 
