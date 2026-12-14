@@ -40,6 +40,8 @@ Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, d
 - [x] `refactor: rename middleware.ts to proxy.ts`
 - [x] `chore: replace next lint with eslint cli`
 - [x] `fix: resolve react-hooks lint errors from next 16 upgrade`. Ada 9 error dari aturan React Compiler di ModeToggle, cover, dan PdfFileManager.
+- [x] `fix(tools): rename PDFFileManager.tsx to match its imports` (tambahan). Di git file ini tercatat sebagai `PDFFileManager.tsx`, sedangkan import-nya memakai `PdfFileManager`, sehingga build di Linux/Vercel akan gagal. Pemeriksaan semua import dan aset tidak menemukan kasus lain.
+- [x] `fix(tools): derive PdfFileManager file list from props` (tambahan). Isi perbaikan lint yang tertinggal dari commit sebelumnya akibat beda huruf besar-kecil nama file.
 
 ## Fase 2: Neon + Drizzle
 
