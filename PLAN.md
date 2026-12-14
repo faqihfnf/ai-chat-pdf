@@ -1,0 +1,198 @@
+# Rencana Revamp AI Chat PDF
+
+Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, dan menutup celah keamanan yang ditemukan saat audit.
+
+## Aturan kerja
+
+- Satu baris checklist = satu commit, langsung di-push ke `main`.
+- Setiap commit mencentang barisnya sendiri di file ini.
+- Sebelum commit: `tsc --noEmit` dan lint harus lolos. Di akhir setiap fase: `next build` harus lolos.
+- Pesan commit memakai format Conventional Commits dalam bahasa Inggris.
+- Vercel baru disambungkan ke repo di Fase 8, supaya push di tengah migrasi tidak memicu deploy yang gagal.
+- Tanda **Checkpoint** berarti pekerjaan berhenti sampai `.env` diisi dan fitur dites bersama.
+
+## Keputusan stack
+
+| Bagian | Sebelum | Sesudah | Alasan singkat |
+|---|---|---|---|
+| Framework | Next.js 15.3 | Next.js 16 | Versi terbaru. `middleware` menjadi `proxy`, `next lint` dihapus |
+| Database | Supabase Postgres + Prisma | Neon + Drizzle | Tipe `vector` dan `cosineDistance` bawaan di Drizzle, lebih ringan untuk serverless |
+| Auth | Clerk | Better Auth (magic link + Google) | Data user ada di database sendiri |
+| Email | - | Resend | Untuk mengirim magic link |
+| Storage | Supabase Storage (bucket publik) | Cloudflare R2 (bucket private) | Upload langsung dari browser lewat presigned URL, tanpa biaya egress |
+| LLM | Gemini via LangChain | Sumopod via Vercel AI SDK | API kompatibel OpenAI, mendukung streaming |
+| Model chat | gemini-2.5-flash | `seed-2-0-lite` (bisa diganti lewat `AI_CHAT_MODEL`) | |
+| Embedding | text-embedding-004 (768 dimensi) | `text-embedding-3-small` (1536 dimensi) | Tersedia di Sumopod |
+| Parsing / OCR | LangChain PDFLoader (tanpa OCR) | LlamaParse v2 | PDF hasil scan bisa dibaca |
+| Vector DB | Pinecone | pgvector di Neon | Satu layanan lebih sedikit, data chunk ikut terhapus saat chat dihapus |
+| Deploy | - | Vercel | Mendukung Next.js tanpa konfigurasi tambahan, durasi fungsi cukup panjang untuk proses ingest |
+
+## Fase 0: Bersih-bersih
+
+- [x] `docs: add revamp plan`
+- [ ] `chore: ignore .vscode and add .env.example`
+- [ ] `chore: remove unused dependencies`. Yang dihapus: axios, form-data, jsonwebtoken, multer, pdf-parse, pdf2pic, react-pdf, sharp, mini-svg-data-uri, svix, @ilovepdf/ilovepdf-nodejs, @google/generative-ai, beserta `@types/*` terkait. `jszip` tetap dipertahankan karena dipakai fitur split.
+- [ ] `fix: import motion from motion/react in coming-soon page`
+
+## Fase 1: Next.js 16
+
+- [ ] `chore: upgrade next, react and eslint-config-next to v16`. `@clerk/nextjs` ikut di-upgrade kalau perlu, supaya tetap kompatibel sampai Clerk dihapus.
+- [ ] `refactor: rename middleware.ts to proxy.ts`
+- [ ] `chore: replace next lint with eslint cli`
+- [ ] `fix: resolve type and lint issues from next 16 upgrade` (hanya kalau memang ada masalah)
+
+## Fase 2: Neon + Drizzle
+
+Yang perlu disiapkan: project Neon, lalu isi `DATABASE_URL`.
+
+- [ ] `feat(db): add drizzle orm with neon serverless driver`
+- [ ] `feat(db): add auth tables schema`. Tabelnya: user, session, account, verification.
+- [ ] `feat(db): add chats and messages schema`
+- [ ] `feat(db): add document_chunks table with pgvector`. Memakai `vector(1536)` dengan index HNSW cosine.
+- [ ] `chore(db): generate initial migration with pgvector extension`
+
+**Checkpoint:** jalankan migrasi ke Neon.
+
+## Fase 3: Better Auth
+
+Yang perlu disiapkan:
+- `BETTER_AUTH_SECRET`
+- `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`
+- `RESEND_API_KEY` (opsional saat development, karena link akan dicetak di terminal)
+
+- [ ] `feat(auth): add better-auth server config with drizzle adapter`
+- [ ] `feat(auth): mount handler at /api/auth/[...all]`
+- [ ] `feat(auth): send magic link email via resend`
+- [ ] `feat(auth): add auth client and sign-in page with google and magic link`
+- [ ] `feat(auth): replace clerk ui in navbar and hero`
+- [ ] `feat(auth): guard dashboard via proxy cookie check and server session`
+- [ ] `refactor(api): move chat and message routes to drizzle and better-auth session`
+- [ ] `fix(api): enforce ownership checks on chat and message routes`
+- [ ] `fix(upload): enforce document limit and pdf validation on server`
+- [ ] `chore: remove clerk and prisma`
+
+**Checkpoint:** tes login Google, login magic link, dan logout.
+
+## Fase 4: Cloudflare R2
+
+Yang perlu disiapkan:
+- Bucket private dan API token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`)
+- Aturan CORS untuk `http://localhost:3000`
+
+- [ ] `feat(storage): add r2 client with presigned url helpers`
+- [ ] `feat(api): create chat and return presigned upload url`
+- [ ] `feat(dashboard): upload pdf directly from browser to r2`. Proses ingest yang lama sementara membaca file dari R2.
+- [ ] `feat(chat): show pdf preview via short-lived signed url`
+- [ ] `chore: remove supabase`
+
+**Checkpoint:** tes upload, preview PDF, dan hapus chat.
+
+## Fase 5: Sumopod + pgvector + LlamaParse
+
+Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
+
+- [ ] `feat(ai): add sumopod provider via ai sdk`
+- [ ] `feat(rag): add markdown-aware text chunker`
+- [ ] `feat(rag): embed chunks in batches into pgvector`
+- [ ] `feat(rag): retrieve top-k chunks scoped to chat`
+- [ ] `feat(ingest): parse pdf with llamaparse with page cap`
+- [ ] `feat(ingest): track document status and advance ingestion on poll`
+- [ ] `feat(dashboard): show processing state until document is ready`
+- [ ] `chore: remove pinecone, langchain and gemini`
+
+**Checkpoint:** tes dengan satu PDF biasa dan satu PDF hasil scan.
+
+## Fase 6: Chat
+
+- [ ] `feat(chat): stream answers and persist messages server-side`
+- [ ] `feat(chat): include recent conversation history in prompt`
+- [ ] `refactor(chat): switch chat ui to usechat streaming`
+- [ ] `fix(chat): render messages with react-markdown`. Ini menutup celah XSS dari `dangerouslySetInnerHTML`.
+- [ ] `feat(chat): add daily message limit per user`
+
+## Fase 7: PDF Tools
+
+- [ ] `refactor(tools): let usepdfprocessor run a local processing function`
+- [ ] `feat(tools): merge pdf in the browser`
+- [ ] `feat(tools): split pdf in the browser`
+- [ ] `feat(tools): rotate pdf in the browser`
+- [ ] `feat(tools): remove pages in the browser`
+- [ ] `feat(tools): watermark pdf in the browser`
+- [ ] `feat(tools): convert images to pdf in the browser`
+- [ ] `refactor(tools): delete server-side pdf-lib routes`
+- [ ] `feat(tools): compress via r2 and ilovepdf with login and daily limit`
+- [ ] `refactor(tools): drop duplicate usepdfprocessorapi hook`
+
+## Fase 8: Hardening & deploy
+
+- [ ] `feat: validate environment variables with zod`
+- [ ] `fix(api): return safe error messages instead of raw errors`
+- [ ] `perf: trim unused font weights`
+- [ ] `docs: rewrite readme with setup and deploy guide`
+
+### Langkah deploy (manual, tanpa commit)
+
+1. Buat project Vercel dan sambungkan ke repo.
+2. Isi semua env vars di Vercel.
+3. Jalankan migrasi ke database Neon production.
+4. Di Google Cloud Console, tambahkan redirect URI production: `https://<domain>/api/auth/callback/google`.
+5. Verifikasi domain di Resend, lalu ganti `EMAIL_FROM`.
+6. Di R2, tambahkan origin production ke CORS dan buat lifecycle rule yang menghapus prefix `tmp/` setelah 1 hari.
+7. Lakukan smoke test: login, upload, chat, semua tools.
+
+## Catatan teknis
+
+### Alur upload
+
+1. Browser meminta presigned URL ke server.
+2. Server mengecek session, batas jumlah dokumen, serta ukuran dan tipe file.
+3. Browser mengirim file dengan `PUT` langsung ke R2.
+4. Browser memberi tahu server bahwa upload selesai.
+5. Server mengirim job ke LlamaParse.
+
+### Ingest
+
+Status dokumen: `uploading` → `processing` → `ready` / `failed`.
+
+Halaman chat melakukan polling status. Saat job LlamaParse selesai, request polling itu yang menjalankan chunking, embedding, dan penyimpanan ke pgvector. Klaim proses dilakukan secara atomik lewat transisi status, supaya tidak ada dua request yang memproses dokumen yang sama. Cara ini tidak butuh webhook dan tetap jalan di localhost.
+
+### Chat
+
+Satu endpoint streaming. Isinya: cek session dan kepemilikan chat, ambil riwayat beberapa pesan terakhir, cari konteks dari pgvector, lalu jalankan `streamText`. Pesan disimpan di server.
+
+### Isolasi data
+
+Setiap query chat, pesan, dan chunk selalu difilter berdasarkan `userId` pemilik.
+
+### Nilai awal (bisa diubah)
+
+| Batas | Nilai |
+|---|---|
+| Dokumen per user | 3 |
+| Ukuran PDF untuk chat | 10 MB |
+| Halaman yang di-parse per dokumen | 50 |
+| Pesan chat per hari | 50 |
+| Compress per hari | 10 |
+
+## Env vars (final)
+
+```
+DATABASE_URL=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+RESEND_API_KEY=
+EMAIL_FROM=onboarding@resend.dev
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=
+SUMOPOD_API_KEY=
+SUMOPOD_BASE_URL=https://ai.sumopod.com/v1
+AI_CHAT_MODEL=seed-2-0-lite
+AI_EMBEDDING_MODEL=text-embedding-3-small
+LLAMA_CLOUD_API_KEY=
+ILOVEPDF_PUBLIC_KEY=
+ILOVEPDF_SECRET_KEY=
+```
