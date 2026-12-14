@@ -30,7 +30,7 @@ Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, d
 ## Fase 0: Bersih-bersih
 
 - [x] `docs: add revamp plan`
-- [ ] `chore: ignore .vscode and add .env.example`
+- [x] `chore: ignore .vscode and add .env.example`
 - [ ] `chore: remove unused dependencies`. Yang dihapus: axios, form-data, jsonwebtoken, multer, pdf-parse, pdf2pic, react-pdf, sharp, mini-svg-data-uri, svix, @ilovepdf/ilovepdf-nodejs, @google/generative-ai, beserta `@types/*` terkait. `jszip` tetap dipertahankan karena dipakai fitur split.
 - [ ] `fix: import motion from motion/react in coming-soon page`
 
