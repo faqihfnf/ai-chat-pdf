@@ -36,7 +36,7 @@ Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, d
 
 ## Fase 1: Next.js 16
 
-- [ ] `chore: upgrade next, react and eslint-config-next to v16`. `@clerk/nextjs` ikut di-upgrade kalau perlu, supaya tetap kompatibel sampai Clerk dihapus.
+- [x] `chore: upgrade next, react and eslint-config-next to v16`. Versi akhir: Next 16.5.1 dan React 19.3.1. `@clerk/nextjs` tetap di v6 (6.39.12), yang sudah mendukung Next 16, sampai Clerk dihapus di Fase 3.
 - [ ] `refactor: rename middleware.ts to proxy.ts`
 - [ ] `chore: replace next lint with eslint cli`
 - [ ] `fix: resolve type and lint issues from next 16 upgrade` (hanya kalau memang ada masalah)
