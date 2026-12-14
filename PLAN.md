@@ -71,7 +71,7 @@ Yang perlu disiapkan:
 - [x] `fix(api): enforce ownership checks on chat and message routes`. Semua route chat/message wajib session dan memfilter `userId`. Chat milik orang lain dijawab 404. Role pesan dari client selalu `user`. Sudah dites dengan dua user.
 - [x] `feat(auth): guard dashboard via proxy cookie check and server session`. Proxy hanya mengecek cookie (tanpa query DB) dan mengarahkan ke `/sign-in?callbackURL=...`. Layout dashboard memverifikasi session ke DB, sehingga cookie palsu tetap ditolak.
 - [x] `fix(upload): enforce document limit and pdf validation on server`. Maksimal 3 dokumen per user, 10 MB, dan wajib PDF asli (dicek dari magic bytes `%PDF-`). Batas body Vercel 4,5 MB baru teratasi di Fase 4 lewat upload presigned ke R2.
-- [ ] `chore: remove clerk and prisma`
+- [x] `chore: remove clerk and prisma`. Paket `@clerk/nextjs`, `prisma`, `@prisma/client`, folder `prisma/`, `src/lib/prisma.ts`, dan script `prisma:generate` dihapus. Build lolos.
 
 **Checkpoint:** tes login Google, login magic link, dan logout.
 
