@@ -32,7 +32,7 @@ Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, d
 - [x] `docs: add revamp plan`
 - [x] `chore: ignore .vscode and add .env.example`
 - [x] `chore: remove unused dependencies`. Yang dihapus: axios, form-data, jsonwebtoken, multer, pdf2pic, react-pdf, sharp, mini-svg-data-uri, svix, @ilovepdf/ilovepdf-nodejs, @google/generative-ai, beserta `@types/*` terkait. `jszip` tetap dipertahankan karena dipakai fitur split. `pdf-parse` juga dipertahankan karena dibutuhkan `PDFLoader` milik LangChain, dan baru dihapus di Fase 5.
-- [ ] `fix: import motion from motion/react instead of framer-motion`. Ada 4 file yang perlu diubah.
+- [x] `fix: import motion from motion/react instead of framer-motion`. Ada 4 file yang perlu diubah.
 
 ## Fase 1: Next.js 16
 
