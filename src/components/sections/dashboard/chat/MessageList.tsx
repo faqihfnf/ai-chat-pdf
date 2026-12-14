@@ -1,12 +1,13 @@
 "use client";
 
-import type { Message } from "@/db/schema";
 import clsx from "clsx";
 import { useEffect } from "react";
 import { User, BotMessageSquare } from "lucide-react";
 
+export type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
+
 type Props = {
-  messages: Message[];
+  messages: ChatMessage[];
   isSending: boolean;
   isLoading: boolean;
 };

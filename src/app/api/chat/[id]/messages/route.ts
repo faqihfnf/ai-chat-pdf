@@ -1,5 +1,5 @@
 import { streamText, type ModelMessage } from "ai";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { messages } from "@/db/schema";
@@ -45,6 +45,31 @@ function readText(body: unknown) {
     .map((part) => part.text)
     .join("")
     .trim();
+}
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const chat = await getOwnedChat(id, session.user.id);
+    if (!chat) {
+      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+    }
+
+    const chatMessages = await db
+      .select({ id: messages.id, role: messages.role, content: messages.content })
+      .from(messages)
+      .where(eq(messages.chatId, chat.id))
+      .orderBy(asc(messages.createdAt));
+    return NextResponse.json(chatMessages, { status: 200 });
+  } catch (error) {
+    console.log(error);
+    return NextResponse.json({ message: "Could not load messages" }, { status: 500 });
+  }
 }
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
