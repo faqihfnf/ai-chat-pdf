@@ -94,7 +94,7 @@ Yang perlu disiapkan:
 Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 
 - [x] `feat(ai): add sumopod provider via ai sdk`. AI SDK v7 dengan `@ai-sdk/openai-compatible`. Provider dibuat saat pertama dipakai, jadi build tetap jalan tanpa key.
-- [ ] `feat(rag): add markdown-aware text chunker`
+- [x] `feat(rag): add markdown-aware text chunker`. Maksimal 1500 karakter dengan overlap 200. Tabel tidak dipotong di tengah baris, heading section diulang di setiap chunk, dan chunk tidak melintasi halaman.
 - [ ] `feat(rag): embed chunks in batches into pgvector`
 - [ ] `feat(rag): retrieve top-k chunks scoped to chat`
 - [ ] `feat(ingest): parse pdf with llamaparse with page cap`
