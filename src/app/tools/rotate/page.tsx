@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { RotateCw, ArrowDown, CornerDownRight, CornerDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
+import { rotatePdf } from "@/lib/pdf-tools/rotate";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import FileUploadZone from "@/components/sections/tools/FileUploadZone";
 import ToolHeader from "@/components/sections/tools/ToolHeader";
@@ -19,30 +20,19 @@ export default function RotatePdfPage() {
   const [rotateAll, setRotateAll] = useState<boolean>(true);
   const [specificPages, setSpecificPages] = useState<string>("");
 
-  // Custom FormData function for rotate PDF
-  const createCustomFormData = useCallback(
-    (filesToProcess: File[]) => {
-      const formData = new FormData();
-      filesToProcess.forEach((file) => {
-        formData.append("files", file);
-      });
-      formData.append("rotation", rotationAngle.toString());
-      formData.append("rotateAll", rotateAll.toString());
-      formData.append("specificPages", specificPages.trim());
-      return formData;
-    },
-    [rotationAngle, rotateAll, specificPages]
+  const process = useCallback(
+    (filesToProcess: File[]) => rotatePdf(filesToProcess[0], rotationAngle, rotateAll ? "all" : specificPages.trim()),
+    [rotationAngle, rotateAll, specificPages],
   );
 
   const { processFiles, isLoading, progress } = usePdfProcessor({
-    apiEndpoint: "/api/tools/rotate",
+    process,
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
     successMessage: `PDF rotated ${rotationAngle}° successfully!`,
     downloadFileName: `rotated-${rotationAngle}deg-pdf`,
     skipFileTypeValidation: false, // Only PDF files
-    customFormData: createCustomFormData, // Use custom FormData
   });
 
   const handleFileDrop = useCallback((newFiles: File[]) => {

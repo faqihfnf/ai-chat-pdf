@@ -117,7 +117,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `refactor(tools): let usepdfprocessor run a local processing function`
 - [x] `feat(tools): merge pdf in the browser`
 - [x] `feat(tools): split pdf in the browser`
-- [ ] `feat(tools): rotate pdf in the browser`
+- [x] `feat(tools): rotate pdf in the browser`
 - [ ] `feat(tools): remove pages in the browser`
 - [ ] `feat(tools): watermark pdf in the browser`
 - [ ] `feat(tools): convert images to pdf in the browser`
