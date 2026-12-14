@@ -4,9 +4,8 @@ import { db } from "@/db";
 import { chats } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
 import { deleteNamespace } from "@/lib/pinecone";
-import { deleteObject } from "@/lib/r2";
+import { createDownloadUrl, deleteObject } from "@/lib/r2";
 import { getSession } from "@/lib/session";
-import { supabase } from "@/lib/supabase";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,8 +20,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
 
-    const { data } = supabase.storage.from("documents").getPublicUrl(chat.fileKey);
-    return NextResponse.json({ ...chat, fileUrl: data.publicUrl }, { status: 200 });
+    // The bucket is private: hand out a short-lived link for the PDF viewer instead.
+    const fileUrl = chat.status === "uploading" ? null : await createDownloadUrl(chat.fileKey, chat.fileName);
+    return NextResponse.json({ ...chat, fileUrl }, { status: 200 });
   } catch (error) {
     console.log(error);
     return NextResponse.json(error, { status: 500 });

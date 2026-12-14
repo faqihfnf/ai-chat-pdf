@@ -12,16 +12,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 import formatFileName from "@/lib/format-file-name";
 import ChatContainer from "@/components/sections/dashboard/chat/ChatContainer";
 
+const PREVIEW_URL_STALE_MS = 10 * 60 * 1000;
+
 export default function DetailChat() {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const router = useRouter();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["chats", id],
-    queryFn: async (): Promise<Chat & { fileUrl: string }> => {
+    queryFn: async (): Promise<Chat & { fileUrl: string | null }> => {
       const res = await fetch(`/api/chat/${id}`);
+      if (!res.ok) throw new Error("Chat not found");
       return await res.json();
     },
+    // Each fetch signs a new 15-minute URL; refetching on every focus would reload the viewer.
+    staleTime: PREVIEW_URL_STALE_MS,
+    refetchOnWindowFocus: false,
   });
 
   const mutation = useMutation({
@@ -95,7 +101,11 @@ export default function DetailChat() {
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-            <iframe src={`${data?.fileUrl}#view=fitH`} className="w-full h-full"></iframe>
+            {data?.fileUrl ? (
+              <iframe src={`${data.fileUrl}#view=fitH`} title={fileName} className="w-full h-full"></iframe>
+            ) : (
+              <p className="p-4 text-sm text-muted-foreground">Preview is not available yet.</p>
+            )}
           </div>
         )}
       </ResizablePanel>

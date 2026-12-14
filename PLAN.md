@@ -84,7 +84,7 @@ Yang perlu disiapkan:
 - [x] `feat(storage): add r2 client with presigned url helpers`. Checksum CRC32 bawaan SDK dimatikan (`WHEN_REQUIRED`) karena merusak PUT presigned, dan `content-type` dipaksa ikut ditandatangani.
 - [x] `feat(api): create chat and return presigned upload url`. `POST /api/chat` memvalidasi metadata file, membuat chat berstatus `uploading`, lalu mengembalikan presigned PUT (10 menit). Chat `uploading` yang lebih dari 15 menit dibersihkan otomatis sehingga tidak memakan kuota.
 - [x] `feat(dashboard): upload pdf directly from browser to r2`. Proses ingest yang lama sementara membaca file dari R2. Namespace Pinecone memakai `chat.id`. `POST /api/chat/[id]/complete` mengecek ukuran dan header `%PDF-` di R2 lalu menjalankan ingest. Upload di FileUpload dan ChatSidebar memakai hook `useUploadPdf`. Hapus chat juga menghapus objek R2. Route `/api/upload` dihapus.
-- [ ] `feat(chat): show pdf preview via short-lived signed url`
+- [x] `feat(chat): show pdf preview via short-lived signed url`. Signed GET berlaku 15 menit. Query halaman chat memakai `staleTime` 10 menit dan tidak refetch saat fokus, supaya viewer tidak reload terus.
 - [ ] `chore: remove supabase`
 
 **Checkpoint:** tes upload, preview PDF, dan hapus chat.
