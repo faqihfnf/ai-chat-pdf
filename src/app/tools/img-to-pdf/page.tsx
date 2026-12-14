@@ -64,7 +64,7 @@ export default function ImageToPdfPage() {
         )}
 
         {/* PDF File Manager */}
-        <PdfFileManager files={files} onFilesChange={handleFilesChange} actions={actions} title="PDF Files to Merge" allowReorder={true} maxFiles={limits.maxFiles} isProcessing={isLoading} />
+        <PdfFileManager files={files} onFilesChange={handleFilesChange} actions={actions} title="Images to Convert" allowReorder={true} maxFiles={limits.maxFiles} isProcessing={isLoading} />
       </div>
     </div>
   );
