@@ -3,11 +3,11 @@ import { pc } from "./pinecone";
 
 export async function getFromEmbeddings(
   embeddings: number[],
-  fileName: string
+  namespace: string
 ) {
   const index = pc
     .index(process.env.PINECONE_INDEX_NAME as string)
-    .namespace(fileName);
+    .namespace(namespace);
 
   try {
     const queryResult = await index.query({
@@ -22,9 +22,9 @@ export async function getFromEmbeddings(
   }
 }
 
-export async function getContext(query: string, fileName: string) {
+export async function getContext(query: string, namespace: string) {
   const queryEmbeddings = await generateEmbeddings(query);
-  const context = await getFromEmbeddings(queryEmbeddings, fileName);
+  const context = await getFromEmbeddings(queryEmbeddings, namespace);
 
   const filteredText = context.filter(
     (match) => match.score && match.score > 0.5

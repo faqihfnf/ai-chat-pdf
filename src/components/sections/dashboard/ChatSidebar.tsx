@@ -12,11 +12,11 @@ import { useParams, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
+import { dropRejectionMessage, useUploadPdf } from "@/hooks/useUploadPdf";
+import { MAX_DOCUMENTS_PER_USER as MAX_CHATS, MAX_PDF_SIZE_BYTES } from "@/lib/upload-limits";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export default function ChatSidebar() {
-  const MAX_CHATS = 3; // Batas maksimal chat per user
-
   const { data, isLoading } = useQuery({
     queryKey: ["chats"],
     queryFn: async () => {
@@ -77,50 +77,23 @@ export default function ChatSidebar() {
     }
   };
 
-  // Upload mutation
-  const uploadMutation = useMutation({
-    mutationFn: async (file: File) => {
-      // Cek limit sebelum upload
-      if (isMaxReached) {
-        throw new Error("Maximum chat limit reached (3/3)");
-      }
-
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        throw new Error("File upload failed");
-      }
-      return await res.json();
-    },
-    onSuccess: () => {
-      toast.success("File uploaded successfully");
-      queryClient.invalidateQueries({ queryKey: ["chats"] });
-    },
-    onError: (err) => {
-      console.error(err);
-      toast.error(err.message || "File upload failed");
-    },
-  });
+  const { upload, isPending: isUploading, stage } = useUploadPdf();
 
   const { getInputProps, open } = useDropzone({
     accept: { "application/pdf": [".pdf"] },
     maxFiles: 1,
-    onDrop: (acceptedFiles) => {
-      if (acceptedFiles && acceptedFiles[0]) {
-        if (isMaxReached) {
-          toast.error("Maximum chat limit reached! You can only have 3 documents.");
-          return;
-        }
-        uploadMutation.mutate(acceptedFiles[0]);
+    maxSize: MAX_PDF_SIZE_BYTES,
+    onDropAccepted: (files) => {
+      if (isMaxReached) {
+        toast.error(`Maximum chat limit reached! You can only have ${MAX_CHATS} documents.`);
+        return;
       }
+      upload(files[0]);
     },
+    onDropRejected: (rejections) => toast.error(dropRejectionMessage(rejections)),
     noClick: true, // Mencegah pembukaan dialog file saat area lain diklik
     noKeyboard: true,
-    disabled: isMaxReached, // Disable dropzone jika sudah maksimal
+    disabled: isMaxReached || isUploading, // Disable dropzone jika sudah maksimal atau sedang upload
   });
 
   return (
@@ -138,12 +111,12 @@ export default function ChatSidebar() {
                   : "border-slate-300 hover:text-orange-300 hover:border-orange-300 dark:border-slate-800 dark:hover:text-orange-500 dark:hover:border-orange-500"
               )}
               onClick={isMaxReached ? undefined : open}
-              disabled={uploadMutation.isPending || isMaxReached}
+              disabled={isUploading || isMaxReached}
             >
-              {uploadMutation.isPending ? (
+              {isUploading ? (
                 <>
                   <Loader className="h-4 w-4 animate-spin text-orange-300" />
-                  <span className="animate-pulse text-orange-300">Uploading PDF...</span>
+                  <span className="animate-pulse text-orange-300">{stage === "processing" ? "Reading PDF..." : "Uploading PDF..."}</span>
                 </>
               ) : isMaxReached ? (
                 <>

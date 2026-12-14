@@ -20,13 +20,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Message is required" }, { status: 400 });
     }
 
-    // The vector namespace comes from the user's own stored chat, not from the client.
+    // Only the user's own chat is searched; its id is the vector namespace.
     const chat = await getOwnedChat(chatId, session.user.id);
     if (!chat) {
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
 
-    const context = await getContext(message, chat.fileKey);
+    const context = await getContext(message, chat.id);
 
     const systemMessage = [
       new SystemMessage(`You are an intelligent PDF document assistant. Your role is to help users understand and extract information from their uploaded document.

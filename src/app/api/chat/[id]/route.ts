@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { chats } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
 import { deleteNamespace } from "@/lib/pinecone";
+import { deleteObject } from "@/lib/r2";
 import { getSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
@@ -50,11 +51,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
 
-    //# delete from supabase
-    await supabase.storage.from("documents").remove([chat.fileKey]);
-
-    //# delete from pinecone
-    await deleteNamespace(chat.fileKey);
+    // The row is gone, so leftovers can't be reached; log cleanup failures instead of failing
+    // the request (a chat that never finished indexing has no namespace to delete).
+    const cleanup = await Promise.allSettled([deleteObject(chat.fileKey), deleteNamespace(chat.id)]);
+    for (const result of cleanup) {
+      if (result.status === "rejected") console.log(result.reason);
+    }
 
     return NextResponse.json(chat, { status: 200 });
   } catch (error) {

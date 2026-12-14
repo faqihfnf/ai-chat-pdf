@@ -1,13 +1,14 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Loader, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
-import { MAX_DOCUMENTS_PER_USER as MAX_CHATS, MAX_PDF_SIZE_BYTES, MAX_PDF_SIZE_MB } from "@/lib/upload-limits";
+import { dropRejectionMessage, useUploadPdf } from "@/hooks/useUploadPdf";
+import { MAX_DOCUMENTS_PER_USER as MAX_CHATS, MAX_PDF_SIZE_BYTES } from "@/lib/upload-limits";
 
 export default function FileUpload() {
-  const queryClient = useQueryClient();
+  const { upload, isPending, stage } = useUploadPdf();
 
   // Query untuk mendapatkan data chats dan menghitung credit
   const { data: chatsData } = useQuery({
@@ -34,44 +35,10 @@ export default function FileUpload() {
         toast.error(`Maximum document limit reached! You can only have ${MAX_CHATS} documents.`);
         return;
       }
-      mutation.mutate(files[0]);
+      upload(files[0]);
     },
-    onDropRejected: (rejections) => {
-      const code = rejections[0]?.errors[0]?.code;
-      if (code === "file-too-large") toast.error(`File is larger than ${MAX_PDF_SIZE_MB} MB`);
-      else if (code === "too-many-files") toast.error("Upload one PDF at a time");
-      else toast.error("Only PDF files are supported");
-    },
-    disabled: isMaxReached, // Disable dropzone jika sudah maksimal
-  });
-
-  const mutation = useMutation({
-    mutationFn: async (file: File) => {
-      // Double check limit sebelum upload
-      if (isMaxReached) {
-        throw new Error(`Maximum document limit reached (${MAX_CHATS}/${MAX_CHATS})`);
-      }
-
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.message || "File upload failed");
-      }
-      return await res.json();
-    },
-    onSuccess: () => {
-      toast.success("File uploaded successfully");
-      queryClient.invalidateQueries({ queryKey: ["chats"] });
-    },
-    onError: (err) => {
-      console.error(err);
-      toast.error(err.message || "File upload failed");
-    },
+    onDropRejected: (rejections) => toast.error(dropRejectionMessage(rejections)),
+    disabled: isMaxReached || isPending, // Disable dropzone jika sudah maksimal atau sedang upload
   });
 
   return (
@@ -89,10 +56,10 @@ export default function FileUpload() {
       >
         <input {...getInputProps()} accept="application/pdf" />
 
-        {mutation.isPending ? (
+        {isPending ? (
           <>
             <Loader className="h-20 w-20 text-orange-700 animate-spin" />
-            <p className="text-md text-medium mt-2 text-orange-700 animate-pulse">Uploading Document...</p>
+            <p className="text-md text-medium mt-2 text-orange-700 animate-pulse">{stage === "processing" ? "Reading Document..." : "Uploading Document..."}</p>
           </>
         ) : isMaxReached ? (
           <>
