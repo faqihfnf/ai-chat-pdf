@@ -1,0 +1,16 @@
+import { PDFDocument } from "pdf-lib";
+
+/** Error whose message is safe to show the user as is. */
+export class PdfToolError extends Error {}
+
+// Loads a PDF in the browser, turning pdf-lib's parser errors into a readable message.
+export async function loadPdf(file: File) {
+  try {
+    return await PDFDocument.load(await file.arrayBuffer());
+  } catch (error) {
+    const encrypted = error instanceof Error && /encrypt/i.test(error.message);
+    throw new PdfToolError(
+      encrypted ? `"${file.name}" is password-protected. Remove the password and try again.` : `"${file.name}" could not be read. Make sure it is a valid PDF.`,
+    );
+  }
+}

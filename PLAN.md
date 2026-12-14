@@ -115,7 +115,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 ## Fase 7: PDF Tools
 
 - [x] `refactor(tools): let usepdfprocessor run a local processing function`
-- [ ] `feat(tools): merge pdf in the browser`
+- [x] `feat(tools): merge pdf in the browser`
 - [ ] `feat(tools): split pdf in the browser`
 - [ ] `feat(tools): rotate pdf in the browser`
 - [ ] `feat(tools): remove pages in the browser`

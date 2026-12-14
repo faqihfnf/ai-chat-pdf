@@ -8,6 +8,7 @@ import ProgressBar from "@/components/ui/progress-bar";
 import { FileAction } from "@/types/pdf";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
+import { mergePdfs } from "@/lib/pdf-tools/merge";
 import PdfFileManager from "@/components/sections/tools/PdfFileManager";
 
 const limits = FILE_UPLOAD_LIMITS.MERGE_PDF;
@@ -15,7 +16,7 @@ const limits = FILE_UPLOAD_LIMITS.MERGE_PDF;
 export default function MergePage() {
   const [files, setFiles] = useState<File[]>([]);
   const { processFiles, isLoading, progress } = usePdfProcessor({
-    apiEndpoint: "/api/tools/merge",
+    process: mergePdfs,
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
