@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Type } from "lucide-react";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
+import { watermarkPdf } from "@/lib/pdf-tools/watermark";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import FileUploadZone from "@/components/sections/tools/FileUploadZone";
 import ToolHeader from "@/components/sections/tools/ToolHeader";
@@ -26,24 +27,12 @@ export default function WatermarkPdfPage() {
   });
 
   const { processFiles, isLoading, progress } = usePdfProcessor({
-    apiEndpoint: "/api/tools/watermark",
+    process: (filesToProcess: File[]) => watermarkPdf(filesToProcess[0], watermarkSettings),
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
     successMessage: "PDF watermark added successfully!",
     downloadFileName: "watermarked_pdf",
-    customFormData: (files: File[]) => {
-      const formData = new FormData();
-      if (files[0]) {
-        formData.append("file", files[0]);
-      }
-      formData.append("watermarkText", watermarkSettings.text);
-      formData.append("opacity", watermarkSettings.opacity.toString());
-      formData.append("fontSize", watermarkSettings.fontSize.toString());
-      formData.append("position", watermarkSettings.position);
-      formData.append("color", watermarkSettings.color);
-      return formData;
-    },
   });
 
   const handleFileDrop = (newFiles: File[]) => {

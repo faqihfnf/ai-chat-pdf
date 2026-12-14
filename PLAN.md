@@ -119,7 +119,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `feat(tools): split pdf in the browser`
 - [x] `feat(tools): rotate pdf in the browser`
 - [x] `feat(tools): remove pages in the browser`. Sekaligus memperbaiki dua bug route lama: rentang "5-7" hanya menghapus halaman 5, dan nomor ganda ("1,1") menghapus dua halaman.
-- [ ] `feat(tools): watermark pdf in the browser`
+- [x] `feat(tools): watermark pdf in the browser`
 - [ ] `feat(tools): convert images to pdf in the browser`
 - [ ] `refactor(tools): delete server-side pdf-lib routes`
 - [ ] `feat(tools): compress via r2 and ilovepdf with login and daily limit`
