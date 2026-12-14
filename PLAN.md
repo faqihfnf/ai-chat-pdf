@@ -124,7 +124,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `refactor(tools): delete server-side pdf-lib routes`
 - [x] `feat(db): add tool_runs table for the compress daily limit` (tambahan).
 - [x] `feat(tools): compress via r2 and ilovepdf with login and daily limit`. Browser meng-upload PDF ke R2 (`tmp/<user>/<run>/input.pdf`). iLovePDF mengambil file itu sendiri lewat presigned URL (`cloud_file`), jadi batas body 4,5 MB Vercel tidak berlaku. Hasilnya disimpan ke R2 lalu diunduh browser, sehingga CORS R2 juga perlu `GET`. Batasnya 10 per 24 jam bergulir, dan run yang gagal tidak dihitung. Run diklaim secara atomik sehingga submit ganda tidak memakai kredit dua kali. Hanya `ILOVEPDF_PUBLIC_KEY` yang dipakai. Belum dites live karena kredensial R2 dan iLovePDF belum ada; urutan request iLovePDF sudah dites dengan fetch tiruan.
-- [ ] `refactor(tools): drop duplicate usepdfprocessorapi hook`
+- [x] `refactor(tools): drop duplicate usepdfprocessorapi hook`
 
 ## Fase 8: Hardening & deploy
 
