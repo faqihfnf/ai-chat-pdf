@@ -1,0 +1,63 @@
+import { relations } from "drizzle-orm";
+import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { user } from "./auth";
+
+// uploading:  row created, browser is uploading the PDF to storage
+// processing: PDF is being parsed and indexed
+// ready:      chunks are indexed, the chat can be used
+// failed:     parsing or indexing failed, see errorMessage
+export const chatStatus = pgEnum("chat_status", ["uploading", "processing", "ready", "failed"]);
+
+export const messageRole = pgEnum("message_role", ["user", "assistant"]);
+
+export const chats = pgTable(
+  "chats",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    fileKey: text("file_key").notNull().unique(),
+    fileSize: integer("file_size").notNull(),
+    mimeType: text("mime_type").notNull(),
+    status: chatStatus("status").notNull().default("uploading"),
+    parseJobId: text("parse_job_id"),
+    pageCount: integer("page_count"),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("chats_user_id_created_at_idx").on(table.userId, table.createdAt)]
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    chatId: uuid("chat_id")
+      .notNull()
+      .references(() => chats.id, { onDelete: "cascade" }),
+    role: messageRole("role").notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("messages_chat_id_created_at_idx").on(table.chatId, table.createdAt)]
+);
+
+export const chatsRelations = relations(chats, ({ one, many }) => ({
+  user: one(user, { fields: [chats.userId], references: [user.id] }),
+  messages: many(messages),
+}));
+
+export const messagesRelations = relations(messages, ({ one }) => ({
+  chat: one(chats, { fields: [messages.chatId], references: [chats.id] }),
+}));
+
+export type Chat = typeof chats.$inferSelect;
+export type NewChat = typeof chats.$inferInsert;
+export type Message = typeof messages.$inferSelect;
+export type NewMessage = typeof messages.$inferInsert;
