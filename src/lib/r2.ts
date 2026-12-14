@@ -33,6 +33,12 @@ export function buildDocumentKey(userId: string, chatId: string) {
   return `documents/${userId}/${chatId}.pdf`;
 }
 
+// Short-lived files of a server-side tool run. A lifecycle rule on the tmp/ prefix
+// removes them after a day.
+export function buildToolKey(userId: string, runId: string, part: "input" | "output") {
+  return `tmp/${userId}/${runId}/${part}.pdf`;
+}
+
 // Content type and length are signed, so R2 rejects a PUT that sends anything else.
 export function createUploadUrl({ key, contentType, contentLength }: { key: string; contentType: string; contentLength: number }) {
   return getSignedUrl(getClient(), new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: contentType, ContentLength: contentLength }), {
@@ -76,4 +82,8 @@ export async function getObjectBytes(key: string, range?: { start: number; end: 
 
 export async function deleteObject(key: string) {
   await getClient().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key }));
+}
+
+export async function putObject(key: string, body: Uint8Array, contentType: string) {
+  await getClient().send(new PutObjectCommand({ Bucket: bucket(), Key: key, Body: body, ContentType: contentType }));
 }

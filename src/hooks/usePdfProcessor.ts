@@ -1,8 +1,9 @@
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
-/** Output of a local processing function: the file bytes and the extension to download as. */
-export type ProcessedFile = { data: Uint8Array | Blob; extension: "pdf" | "zip" };
+/** Output of a processing function: the file bytes, the extension to download as and an
+ * optional success message that replaces the hook's default one. */
+export type ProcessedFile = { data: Uint8Array | Blob; extension: "pdf" | "zip"; message?: string };
 
 interface UsePdfProcessorOptions {
   /** Throw an Error with a user-facing message to report a failure. */
@@ -98,7 +99,7 @@ export const usePdfProcessor = (options: UsePdfProcessorOptions): UsePdfProcesso
         setProgress(100);
         const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, "");
         downloadFile(blob, `${downloadFileName}_${timestamp}.${result.extension}`);
-        toast.success(successMessage);
+        toast.success(result.message ?? successMessage);
       } catch (err) {
         console.error("Error processing files:", err);
         const message = err instanceof Error ? err.message : "Failed to process files";

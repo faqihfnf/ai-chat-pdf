@@ -1,28 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { FileArchive } from "lucide-react";
+import { useCallback, useState } from "react";
+import Link from "next/link";
+import { FileArchive, LogIn } from "lucide-react";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import FileUploadZone from "@/components/sections/tools/FileUploadZone";
 import ToolHeader from "@/components/sections/tools/ToolHeader";
 import ProgressBar from "@/components/ui/progress-bar";
-import { usePdfProcessorApi } from "@/hooks/usePdfProcessorApi";
+import { usePdfProcessor } from "@/hooks/usePdfProcessor";
 import PdfFileManager from "@/components/sections/tools/PdfFileManager";
+import { authClient } from "@/lib/auth-client";
+import { compressPdf, type CompressionLevel } from "@/lib/pdf-tools/compress";
+import { MAX_COMPRESS_PER_DAY } from "@/lib/upload-limits";
+import { Button } from "@/components/ui/button";
 
 const limits = FILE_UPLOAD_LIMITS.COMPRESS_PDF;
 
 export default function CompressPdfPage() {
   const [files, setFiles] = useState<File[]>([]);
-  const [compressionLevel, setCompressionLevel] = useState<"low" | "recommended" | "extreme">("recommended");
+  const [compressionLevel, setCompressionLevel] = useState<CompressionLevel>("recommended");
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
+  const isSignedOut = !isSessionPending && !session;
 
-  const { processFiles, isLoading, progress, error } = usePdfProcessorApi({
-    tool: "compress",
+  const process = useCallback((selected: File[]) => compressPdf(selected[0], compressionLevel), [compressionLevel]);
+  const { processFiles, isLoading, progress, error } = usePdfProcessor({
+    process,
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
     successMessage: "PDF compressed successfully!",
     downloadFileName: "compressed",
-    compressionLevel,
   });
 
   const handleFileDrop = (newFiles: File[]) => {
@@ -44,7 +51,7 @@ export default function CompressPdfPage() {
       onClick: handleCompress,
       icon: FileArchive,
       requiresMinFiles: limits.minFiles,
-      disabled: isLoading || files.length === 0,
+      disabled: isLoading || files.length === 0 || !session,
     },
   ];
 
@@ -53,6 +60,18 @@ export default function CompressPdfPage() {
       <ToolHeader title="Compress PDF" description="Compress PDF files to reduce their size and improve performance and quality of your documents." />
 
       <div className="mt-8 max-w-4xl mx-auto space-y-6">
+        {isSignedOut && (
+          <div className="flex flex-col items-center justify-between gap-3 rounded-lg border border-orange-200 bg-orange-50 p-4 sm:flex-row">
+            <p className="text-sm text-slate-700">Compression runs on our servers, so it needs an account. You can compress up to {MAX_COMPRESS_PER_DAY} PDFs per day.</p>
+            <Button asChild variant="primary" size="sm" className="shrink-0">
+              <Link href="/sign-in?callbackURL=%2Ftools%2Fcompress">
+                <LogIn aria-hidden="true" />
+                Sign in to compress
+              </Link>
+            </Button>
+          </div>
+        )}
+
         {/* Upload Zone */}
         <FileUploadZone onDrop={handleFileDrop} isUploading={isLoading} multiple={false} acceptedTypes={[".pdf"]} maxFiles={limits.maxFiles} maxFileSize={limits.maxFileSize} currentFileCount={files.length} />
 
@@ -87,7 +106,7 @@ export default function CompressPdfPage() {
                     name="compressionLevel"
                     value={level.value}
                     checked={compressionLevel === level.value}
-                    onChange={(e) => setCompressionLevel(e.target.value as "low" | "recommended" | "extreme")}
+                    onChange={(e) => setCompressionLevel(e.target.value as CompressionLevel)}
                     className="sr-only"
                     disabled={isLoading}
                   />

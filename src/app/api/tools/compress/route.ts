@@ -1,205 +1,61 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
+import { db } from "@/db";
+import { toolRuns } from "@/db/schema";
+import { buildToolKey, createUploadUrl } from "@/lib/r2";
+import { getSession } from "@/lib/session";
+import { MAX_COMPRESS_PER_DAY } from "@/lib/upload-limits";
+import { toolRunsInLastDay } from "@/lib/usage-limits";
 
-// Manual implementation using direct HTTP requests to iLovePDF API
-async function compressPDFManually(files: File[], compressionLevel: string, publicKey: string, secretKey: string) {
-  console.log("=== Starting manual compress PDF process ===");
-  console.log("Public Key:", publicKey.substring(0, 15) + "...");
-  console.log("Secret Key:", secretKey ? "EXISTS" : "MISSING");
-  console.log(`Processing ${files.length} file(s) with compression level: ${compressionLevel}`);
+const PDF_CONTENT_TYPE = "application/pdf";
+const MAX_FILE_NAME_LENGTH = 255;
+const MAX_SIZE_BYTES = FILE_UPLOAD_LIMITS.COMPRESS_PDF.maxFileSize;
 
-  try {
-    console.log("Starting manual PDF compression...");
-
-    // Step 1: Get auth token
-    console.log("Step 1: Getting auth token...");
-    const authResponse = await fetch("https://api.ilovepdf.com/v1/auth", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        public_key: publicKey,
-      }),
-    });
-
-    console.log("Auth response status:", authResponse.status);
-    if (!authResponse.ok) {
-      const authError = await authResponse.text();
-      console.error("Auth error:", authError);
-      throw new Error(`Authentication failed (${authResponse.status}): ${authError}`);
-    }
-
-    const authData = await authResponse.json();
-    const token = authData.token;
-    console.log("✅ Auth token received");
-
-    // Step 2: Start compress task
-    console.log("Step 2: Starting compress task...");
-    const startResponse = await fetch("https://api.ilovepdf.com/v1/start/compress", {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    console.log("Start task response status:", startResponse.status);
-    if (!startResponse.ok) {
-      const startError = await startResponse.text();
-      console.error("Start task error:", startError);
-      throw new Error(`Failed to start task (${startResponse.status}): ${startError}`);
-    }
-
-    const startData = await startResponse.json();
-    const taskId = startData.task;
-    const serverUrl = startData.server;
-    console.log(`✅ Task started: ${taskId} on server: ${serverUrl}`);
-
-    // Step 3: Upload files
-    console.log("Step 3: Uploading files...");
-    const uploadedFiles = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      console.log(`Uploading file ${i + 1}/${files.length}: ${file.name}`);
-
-      const uploadFormData = new FormData();
-      uploadFormData.append("task", taskId);
-      uploadFormData.append("file", file);
-
-      const uploadResponse = await fetch(`https://${serverUrl}/v1/upload`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: uploadFormData,
-      });
-
-      console.log(`Upload response for ${file.name}: ${uploadResponse.status}`);
-      if (!uploadResponse.ok) {
-        const uploadError = await uploadResponse.text();
-        console.error(`Upload error for ${file.name}:`, uploadError);
-        throw new Error(`Failed to upload ${file.name} (${uploadResponse.status}): ${uploadError}`);
-      }
-
-      const uploadData = await uploadResponse.json();
-      uploadedFiles.push(uploadData);
-      console.log(`✅ File ${file.name} uploaded:`, uploadData);
-    }
-
-    // Step 4: Process files
-    console.log("Step 4: Processing files...");
-
-    const processPayload = {
-      task: taskId,
-      tool: "compress",
-      files: uploadedFiles.map((file) => ({
-        server_filename: file.server_filename,
-        filename: file.filename || file.server_filename,
-      })),
-      compression_level: compressionLevel === "extreme" ? "extreme" : compressionLevel === "low" ? "low" : "recommended",
-    };
-
-    console.log("Process payload:", JSON.stringify(processPayload, null, 2));
-
-    const processResponse = await fetch(`https://${serverUrl}/v1/process`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(processPayload),
-    });
-
-    console.log("Process response status:", processResponse.status);
-    if (!processResponse.ok) {
-      const errorData = await processResponse.text();
-      console.error("Process error:", errorData);
-      throw new Error(`Failed to process files (${processResponse.status}): ${errorData}`);
-    }
-
-    const processData = await processResponse.json();
-    console.log("✅ Processing completed:", processData);
-
-    // Step 5: Download result
-    console.log("Step 5: Downloading result...");
-    const downloadResponse = await fetch(`https://${serverUrl}/v1/download/${taskId}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    console.log("Download response status:", downloadResponse.status);
-    if (!downloadResponse.ok) {
-      const downloadError = await downloadResponse.text();
-      console.error("Download error:", downloadError);
-      throw new Error(`Failed to download result (${downloadResponse.status}): ${downloadError}`);
-    }
-
-    const resultBuffer = await downloadResponse.arrayBuffer();
-    console.log("✅ Download completed, result size:", resultBuffer.byteLength);
-
-    return Buffer.from(resultBuffer);
-  } catch (error) {
-    console.error("=== Error in compress route ===", error);
-    throw error;
-  }
-}
-
+// Starts a compress run: checks the daily limit, records the run and returns a presigned
+// URL the browser uses to PUT the PDF straight into R2.
 export async function POST(request: NextRequest) {
   try {
-    console.log("Starting compress PDF process...");
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ message: "Please sign in to compress PDFs." }, { status: 401 });
+    }
+    const userId = session.user.id;
 
-    // Get environment variables
-    const publicKey = process.env.ILOVEPDF_PUBLIC_KEY;
-    const secretKey = process.env.ILOVEPDF_SECRET_KEY;
+    const body = await request.json().catch(() => null);
+    const fileName = typeof body?.fileName === "string" ? body.fileName.trim() : "";
+    const fileSize = body?.fileSize;
 
-    if (!publicKey || !secretKey) {
-      console.error("Missing iLovePDF API keys");
-      return NextResponse.json({ error: "API keys not configured" }, { status: 500 });
+    if (!fileName || fileName.length > MAX_FILE_NAME_LENGTH) {
+      return NextResponse.json({ message: "A valid file name is required" }, { status: 400 });
+    }
+    if (body?.contentType !== PDF_CONTENT_TYPE) {
+      return NextResponse.json({ message: "Only PDF files are supported" }, { status: 415 });
+    }
+    if (!Number.isInteger(fileSize) || fileSize <= 0) {
+      return NextResponse.json({ message: "A valid file size is required" }, { status: 400 });
+    }
+    if (fileSize > MAX_SIZE_BYTES) {
+      return NextResponse.json({ message: `File is larger than ${MAX_SIZE_BYTES / 1024 / 1024} MB` }, { status: 413 });
     }
 
-    // Parse form data
-    const formData = await request.formData();
-    const files = formData.getAll("files") as File[];
-    const compressionLevel = (formData.get("compressionLevel") as string) || "recommended";
-
-    if (files.length === 0) {
-      return NextResponse.json({ error: "No files provided" }, { status: 400 });
+    if ((await toolRunsInLastDay(userId, "compress")) >= MAX_COMPRESS_PER_DAY) {
+      return NextResponse.json({ message: `You can compress up to ${MAX_COMPRESS_PER_DAY} PDFs per day. Please try again later.` }, { status: 429 });
     }
 
-    const resultBuffer = await compressPDFManually(files, compressionLevel, publicKey, secretKey);
+    const [run] = await db.insert(toolRuns).values({ userId, tool: "compress", fileName, fileSize }).returning({ id: toolRuns.id });
+    let uploadUrl: string;
+    try {
+      uploadUrl = await createUploadUrl({ key: buildToolKey(userId, run.id, "input"), contentType: PDF_CONTENT_TYPE, contentLength: fileSize });
+    } catch (error) {
+      // Without a URL the run can never finish, so it must not use up the daily limit.
+      await db.delete(toolRuns).where(eq(toolRuns.id, run.id));
+      throw error;
+    }
 
-    // Return the PDF file
-    return new NextResponse(resultBuffer, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="compressed.pdf"',
-        "Content-Length": resultBuffer.length.toString(),
-      },
-    });
+    return NextResponse.json({ runId: run.id, uploadUrl, contentType: PDF_CONTENT_TYPE }, { status: 201 });
   } catch (error) {
-    console.error("Error compressing PDF:", error);
-
-    let errorMessage = "Failed to compress PDF";
-    let statusCode = 500;
-
-    if (error instanceof Error) {
-      errorMessage = error.message;
-
-      if (error.message.includes("remaining files")) {
-        statusCode = 429;
-        errorMessage = "Monthly file limit exceeded. Please upgrade your iLovePDF plan.";
-      } else if (error.message.includes("unauthorized") || error.message.includes("401")) {
-        statusCode = 401;
-        errorMessage = "Authentication failed. Please check your iLovePDF API credentials.";
-      } else if (error.message.includes("Invalid token") || error.message.includes("JWT")) {
-        statusCode = 401;
-        errorMessage = "Authentication token error. Please verify your iLovePDF API keys.";
-      }
-    }
-
-    return NextResponse.json({ error: errorMessage }, { status: statusCode });
+    console.error("Failed to start compress run", error);
+    return NextResponse.json({ message: "Could not start compression. Please try again." }, { status: 500 });
   }
 }

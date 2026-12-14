@@ -79,7 +79,7 @@ Yang perlu disiapkan:
 
 Yang perlu disiapkan:
 - Bucket private dan API token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`)
-- Aturan CORS untuk `http://localhost:3000`
+- Aturan CORS untuk `http://localhost:3000`: method `PUT` dan `GET`, header `Content-Type`
 
 - [x] `feat(storage): add r2 client with presigned url helpers`. Checksum CRC32 bawaan SDK dimatikan (`WHEN_REQUIRED`) karena merusak PUT presigned, dan `content-type` dipaksa ikut ditandatangani.
 - [x] `feat(api): create chat and return presigned upload url`. `POST /api/chat` memvalidasi metadata file, membuat chat berstatus `uploading`, lalu mengembalikan presigned PUT (10 menit). Chat `uploading` yang lebih dari 15 menit dibersihkan otomatis sehingga tidak memakan kuota.
@@ -122,7 +122,8 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `feat(tools): watermark pdf in the browser`
 - [x] `feat(tools): convert images to pdf in the browser`
 - [x] `refactor(tools): delete server-side pdf-lib routes`
-- [ ] `feat(tools): compress via r2 and ilovepdf with login and daily limit`
+- [x] `feat(db): add tool_runs table for the compress daily limit` (tambahan).
+- [x] `feat(tools): compress via r2 and ilovepdf with login and daily limit`. Browser meng-upload PDF ke R2 (`tmp/<user>/<run>/input.pdf`). iLovePDF mengambil file itu sendiri lewat presigned URL (`cloud_file`), jadi batas body 4,5 MB Vercel tidak berlaku. Hasilnya disimpan ke R2 lalu diunduh browser, sehingga CORS R2 juga perlu `GET`. Batasnya 10 per 24 jam bergulir, dan run yang gagal tidak dihitung. Run diklaim secara atomik sehingga submit ganda tidak memakai kredit dua kali. Hanya `ILOVEPDF_PUBLIC_KEY` yang dipakai. Belum dites live karena kredensial R2 dan iLovePDF belum ada; urutan request iLovePDF sudah dites dengan fetch tiruan.
 - [ ] `refactor(tools): drop duplicate usepdfprocessorapi hook`
 
 ## Fase 8: Hardening & deploy
@@ -196,5 +197,4 @@ AI_CHAT_MODEL=seed-2-0-lite
 AI_EMBEDDING_MODEL=text-embedding-3-small
 LLAMA_CLOUD_API_KEY=
 ILOVEPDF_PUBLIC_KEY=
-ILOVEPDF_SECRET_KEY=
 ```
