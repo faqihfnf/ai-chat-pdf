@@ -31,8 +31,8 @@ Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, d
 
 - [x] `docs: add revamp plan`
 - [x] `chore: ignore .vscode and add .env.example`
-- [ ] `chore: remove unused dependencies`. Yang dihapus: axios, form-data, jsonwebtoken, multer, pdf-parse, pdf2pic, react-pdf, sharp, mini-svg-data-uri, svix, @ilovepdf/ilovepdf-nodejs, @google/generative-ai, beserta `@types/*` terkait. `jszip` tetap dipertahankan karena dipakai fitur split.
-- [ ] `fix: import motion from motion/react in coming-soon page`
+- [x] `chore: remove unused dependencies`. Yang dihapus: axios, form-data, jsonwebtoken, multer, pdf2pic, react-pdf, sharp, mini-svg-data-uri, svix, @ilovepdf/ilovepdf-nodejs, @google/generative-ai, beserta `@types/*` terkait. `jszip` tetap dipertahankan karena dipakai fitur split. `pdf-parse` juga dipertahankan karena dibutuhkan `PDFLoader` milik LangChain, dan baru dihapus di Fase 5.
+- [ ] `fix: import motion from motion/react instead of framer-motion`. Ada 4 file yang perlu diubah.
 
 ## Fase 1: Next.js 16
 
@@ -98,7 +98,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [ ] `feat(ingest): parse pdf with llamaparse with page cap`
 - [ ] `feat(ingest): track document status and advance ingestion on poll`
 - [ ] `feat(dashboard): show processing state until document is ready`
-- [ ] `chore: remove pinecone, langchain and gemini`
+- [ ] `chore: remove pinecone, langchain, gemini and pdf-parse`
 
 **Checkpoint:** tes dengan satu PDF biasa dan satu PDF hasil scan.
 
