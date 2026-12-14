@@ -81,7 +81,7 @@ Yang perlu disiapkan:
 - Bucket private dan API token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`)
 - Aturan CORS untuk `http://localhost:3000`
 
-- [ ] `feat(storage): add r2 client with presigned url helpers`
+- [x] `feat(storage): add r2 client with presigned url helpers`. Checksum CRC32 bawaan SDK dimatikan (`WHEN_REQUIRED`) karena merusak PUT presigned, dan `content-type` dipaksa ikut ditandatangani.
 - [ ] `feat(api): create chat and return presigned upload url`
 - [ ] `feat(dashboard): upload pdf directly from browser to r2`. Proses ingest yang lama sementara membaca file dari R2.
 - [ ] `feat(chat): show pdf preview via short-lived signed url`
