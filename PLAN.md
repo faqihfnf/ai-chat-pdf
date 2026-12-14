@@ -107,7 +107,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 ## Fase 6: Chat
 
 - [x] `feat(chat): stream answers and persist messages server-side`. `POST /api/chat/[id]/messages`: pesan user disimpan sebelum generate, jawaban disimpan di `onEnd`, dan `consumeStream` menjaga jawaban tetap tersimpan walaupun client terputus. Reasoning `seed-2-0` disetel `minimal` lewat `AI_REASONING_EFFORT`, sehingga token pertama turun dari sekitar 12 detik menjadi sekitar 3 detik. Isi dokumen dibungkus `<document>` sebagai data (anti prompt injection). Sudah dites live.
-- [ ] `feat(chat): include recent conversation history in prompt`
+- [x] `feat(chat): include recent conversation history in prompt`. Memakai 10 pesan terakhir, masing-masing maksimal 2000 karakter. Pertanyaan lanjutan pendek (≤ 80 karakter) dicari bersama pertanyaan sebelumnya. Sudah dites live: "kalau tahun 2023?" dijawab benar.
 - [ ] `refactor(chat): switch chat ui to usechat streaming`
 - [ ] `fix(chat): render messages with react-markdown`. Ini menutup celah XSS dari `dangerouslySetInnerHTML`.
 - [ ] `feat(chat): add daily message limit per user`

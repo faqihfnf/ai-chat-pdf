@@ -1,4 +1,5 @@
-import { streamText } from "ai";
+import { streamText, type ModelMessage } from "ai";
+import { desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { messages } from "@/db/schema";
@@ -11,6 +12,27 @@ import { getSession } from "@/lib/session";
 export const maxDuration = 60;
 
 const MAX_MESSAGE_CHARS = 4000;
+// Earlier turns sent to the model, and the cap per turn, so long chats keep a bounded prompt.
+const HISTORY_MESSAGES = 10;
+const HISTORY_CHARS_PER_MESSAGE = 2000;
+// Follow-ups this short ("and in 2023?") are searched together with the previous question.
+const SHORT_FOLLOW_UP_CHARS = 80;
+
+async function loadHistory(chatId: string) {
+  const recent = await db
+    .select({ role: messages.role, content: messages.content })
+    .from(messages)
+    .where(eq(messages.chatId, chatId))
+    .orderBy(desc(messages.createdAt))
+    .limit(HISTORY_MESSAGES);
+  return recent.reverse().map((message): ModelMessage => ({ role: message.role, content: message.content.slice(0, HISTORY_CHARS_PER_MESSAGE) }));
+}
+
+function retrievalQuery(text: string, history: ModelMessage[]) {
+  if (text.length > SHORT_FOLLOW_UP_CHARS) return text;
+  const previousQuestion = history.findLast((message) => message.role === "user");
+  return typeof previousQuestion?.content === "string" ? `${previousQuestion.content}\n${text}` : text;
+}
 
 type IncomingMessage = { parts?: { type?: string; text?: string }[] };
 
@@ -49,15 +71,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ message: `Messages are limited to ${MAX_MESSAGE_CHARS} characters` }, { status: 413 });
     }
 
+    // Read before storing the new question, so it is not counted twice.
+    const history = await loadHistory(chat.id);
     // Stored before generating, so the question survives even if the model call fails.
     await db.insert(messages).values({ chatId: chat.id, role: "user", content: text });
 
-    const chunks = await retrieveChunks(chat.id, text);
+    const chunks = await retrieveChunks(chat.id, retrievalQuery(text, history));
     const result = streamText({
       model: chatModel(),
       providerOptions: chatProviderOptions(),
       system: buildSystemPrompt({ fileName: chat.fileName, chunks }),
-      messages: [{ role: "user", content: text }],
+      messages: [...history, { role: "user", content: text }],
       onEnd: async ({ text: answer }) => {
         if (answer.trim()) await db.insert(messages).values({ chatId: chat.id, role: "assistant", content: answer });
       },
