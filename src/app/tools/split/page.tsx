@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Scissors, FileText } from "lucide-react";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
+import { splitPdf, type SplitMethod } from "@/lib/pdf-tools/split";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import FileUploadZone from "@/components/sections/tools/FileUploadZone";
 import ToolHeader from "@/components/sections/tools/ToolHeader";
@@ -18,27 +19,16 @@ export default function SplitPdfPage() {
   const [splitMethod, setSplitMethod] = useState<string>("pages");
   const [splitValue, setSplitValue] = useState<string>("1");
 
-  // Custom FormData function for split PDF
-  const createCustomFormData = useCallback(
-    (filesToProcess: File[]) => {
-      const formData = new FormData();
-      formData.append("files", filesToProcess[0]); // Only one file for split
-      formData.append("splitMethod", splitMethod);
-      formData.append("splitValue", splitValue);
-      return formData;
-    },
-    [splitMethod, splitValue]
-  );
+  const process = useCallback((filesToProcess: File[]) => splitPdf(filesToProcess[0], splitMethod as SplitMethod, splitValue), [splitMethod, splitValue]);
 
   const { processFiles, isLoading, progress } = usePdfProcessor({
-    apiEndpoint: "/api/tools/split",
+    process,
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
     successMessage: "PDF split successfully!",
     downloadFileName: "split_pdf",
     skipFileTypeValidation: false,
-    customFormData: createCustomFormData, // Use custom FormData
   });
 
   const handleFileDrop = useCallback((newFiles: File[]) => {
