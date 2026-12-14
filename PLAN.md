@@ -62,7 +62,7 @@ Yang perlu disiapkan:
 - `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`
 - `RESEND_API_KEY` (opsional saat development, karena link akan dicetak di terminal)
 
-- [ ] `feat(auth): add better-auth server config with drizzle adapter`
+- [x] `feat(auth): add better-auth server config with drizzle adapter`
 - [ ] `feat(auth): mount handler at /api/auth/[...all]`
 - [ ] `feat(auth): send magic link email via resend`
 - [ ] `feat(auth): add auth client and sign-in page with google and magic link`
