@@ -1,10 +1,10 @@
-import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { generateText } from "ai";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { messages } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
 import { retrieveChunks } from "@/lib/rag/retrieve";
-import { llm } from "@/lib/gemini";
+import { chatModel } from "@/lib/ai";
 import { getSession } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
@@ -33,8 +33,7 @@ export async function POST(request: NextRequest) {
     const chunks = await retrieveChunks(chat.id, message);
     const context = chunks.map((chunk) => `[Page ${chunk.pageNumber}]\n${chunk.content}`).join("\n\n---\n\n");
 
-    const systemMessage = [
-      new SystemMessage(`You are an intelligent PDF document assistant. Your role is to help users understand and extract information from their uploaded document.
+    const system = `You are an intelligent PDF document assistant. Your role is to help users understand and extract information from their uploaded document.
 
 DOCUMENT CONTEXT:
 ${context}
@@ -62,15 +61,12 @@ LIMITATIONS:
 - Do not provide general knowledge that's not in the document
 - If context is insufficient, acknowledge this limitation clearly
 
-Remember: Your goal is to help users get maximum value from their document while maintaining accuracy and transparency about your knowledge limitations.`),
-      new HumanMessage(message),
-    ];
+Remember: Your goal is to help users get maximum value from their document while maintaining accuracy and transparency about your knowledge limitations.`;
 
-    const response = await llm.invoke(systemMessage);
-    const content = response.content;
+    const { text: content } = await generateText({ model: chatModel(), system, prompt: message });
 
     await db.insert(messages).values({
-      content: content as string,
+      content,
       role: "assistant",
       chatId: chat.id,
     });

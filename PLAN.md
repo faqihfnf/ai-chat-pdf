@@ -100,7 +100,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `feat(ingest): parse pdf with llamaparse with page cap`. API v2 memakai `source_url`, maksimal 50 halaman, dan tabel keluar sebagai tabel markdown. Tier bisa diatur lewat `LLAMA_PARSE_TIER` (default `cost_effective`). Sudah dites live: PDF 10 halaman selesai dalam 71 detik.
 - [x] `feat(ingest): track document status and advance ingestion on poll`. Route `complete` memulai job LlamaParse lalu langsung kembali (202). `GET /api/chat/[id]/status` memajukan ingest. Klaimnya atomik dengan mengosongkan `parseJobId`, dan indexing yang macet lebih dari 5 menit ditandai `failed`. Route response sekarang memakai pgvector. Sudah dites live: dari 3 poll paralel hanya 1 yang meng-index (34 chunk, tanpa duplikat), dan hapus chat ikut menghapus chunk.
 - [x] `feat(dashboard): show processing state until document is ready`. Hook `useChatStatus` mem-poll setiap 3 detik sampai status `ready` atau `failed`. Input chat terkunci selama dokumen diproses. Setelah upload, pengguna langsung dibawa ke halaman chat. Sidebar menampilkan ikon proses dan gagal.
-- [ ] `chore: remove pinecone, langchain, gemini and pdf-parse`
+- [x] `chore: remove pinecone, langchain, gemini and pdf-parse`. Route response sementara memakai `generateText` dari Sumopod (streaming menyusul di Fase 6). Sudah dites live end-to-end: jawabannya benar dan menyebut halamannya.
 
 **Checkpoint:** tes dengan satu PDF biasa dan satu PDF hasil scan.
 
