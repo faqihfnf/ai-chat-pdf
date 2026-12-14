@@ -4,7 +4,7 @@ import { ResizableHandle, ResizablePanel } from "@/components/ui/resizable";
 import { Skeleton } from "@/components/ui/skeleton";
 import formatFileName from "@/lib/format-file-name";
 import { cn } from "@/lib/utils";
-import { Chat } from "@prisma/client";
+import type { Chat } from "@/db/schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GripVertical, Loader, Upload, AlertCircle, Trash } from "lucide-react";
 import Link from "next/link";

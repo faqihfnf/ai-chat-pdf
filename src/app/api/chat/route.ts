@@ -1,53 +1,19 @@
-import prisma from "@/lib/prisma";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { db } from "@/db";
+import { chats } from "@/db/schema";
+import { getSession } from "@/lib/session";
 
 export async function GET() {
   try {
-    const { userId } = await auth();
-
-    if (!userId) {
+    const session = await getSession();
+    if (!session) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const clerkUser = await currentUser();
+    const userChats = await db.select().from(chats).where(eq(chats.userId, session.user.id)).orderBy(desc(chats.createdAt));
 
-    if (!clerkUser) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
-
-    // Upsert user data
-    await prisma.user.upsert({
-      where: {
-        id: userId,
-      },
-      update: {
-        email: clerkUser.emailAddresses[0]?.emailAddress || "",
-        name: clerkUser.fullName,
-      },
-      create: {
-        id: userId,
-        email: clerkUser.emailAddresses[0]?.emailAddress || "",
-        name: clerkUser.fullName,
-      },
-    });
-
-    const userChat = await prisma.user.findUnique({
-      where: {
-        id: userId, // Langsung gunakan Clerk userId
-      },
-      include: {
-        chat: {
-          orderBy: {
-            uploadedAt: "desc",
-          },
-        },
-      },
-    });
-
-    const chats = userChat?.chat;
-
-    return NextResponse.json(chats, { status: 200 });
+    return NextResponse.json(userChats, { status: 200 });
   } catch (error) {
     console.log(error);
     return NextResponse.json(error, { status: 500 });

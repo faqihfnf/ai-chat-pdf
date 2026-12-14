@@ -1,47 +1,19 @@
-import prisma from "@/lib/prisma";
-import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { messages } from "@/db/schema";
+import { getSession } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { content, chatId, role } = body;
-    const { userId } = await auth();
 
-    if (!userId) {
+    const session = await getSession();
+    if (!session) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const clerkUser = await currentUser();
-
-    if (!clerkUser) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
-
-    // Upsert user data
-    await prisma.user.upsert({
-      where: {
-        id: userId,
-      },
-      update: {
-        email: clerkUser.emailAddresses[0]?.emailAddress || "",
-        name: clerkUser.fullName,
-      },
-      create: {
-        id: userId,
-        email: clerkUser.emailAddresses[0]?.emailAddress || "",
-        name: clerkUser.fullName,
-      },
-    });
-
-    const message = await prisma.message.create({
-      data: {
-        content,
-        chatId,
-        role,
-        userId: userId, // Langsung gunakan Clerk userId
-      },
-    });
+    const [message] = await db.insert(messages).values({ content, chatId, role }).returning();
 
     return NextResponse.json(message, { status: 200 });
   } catch (error) {

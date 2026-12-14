@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel } from "@/components/ui/resizable";
-import { Chat } from "@prisma/client";
+import type { Chat } from "@/db/schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, GripVertical, Loader, Trash } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ export default function DetailChat() {
   const router = useRouter();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["chats", id],
-    queryFn: async (): Promise<Chat> => {
+    queryFn: async (): Promise<Chat & { fileUrl: string }> => {
       const res = await fetch(`/api/chat/${id}`);
       return await res.json();
     },
@@ -111,7 +111,7 @@ export default function DetailChat() {
       </div>
 
       <ResizablePanel defaultSize={50} minSize={20} className="h-full">
-        <ChatContainer fileName={data?.fileName as string} chatId={id as string} />
+        <ChatContainer chatId={id as string} />
       </ResizablePanel>
     </>
   );

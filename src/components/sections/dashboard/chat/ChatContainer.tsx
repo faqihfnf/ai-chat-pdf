@@ -3,17 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Send, BotMessageSquare, LayoutDashboard } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Message, MessageRole } from "@prisma/client";
+import type { Message } from "@/db/schema";
 import { toast } from "sonner";
 import Link from "next/link";
 import MessageList from "./MessageList";
 
 type Props = {
-  fileName: string;
   chatId: string;
 };
 
-export default function ChatContainer({ fileName, chatId }: Props) {
+export default function ChatContainer({ chatId }: Props) {
   const [message, setMessage] = useState<string>("");
 
   const queryClient = useQueryClient();
@@ -53,7 +52,7 @@ export default function ChatContainer({ fileName, chatId }: Props) {
         body: JSON.stringify({
           content: message.trim(),
           chatId,
-          role: MessageRole.USER,
+          role: "user",
         }),
       });
       if (!response.ok) {
@@ -73,9 +72,8 @@ export default function ChatContainer({ fileName, chatId }: Props) {
         const optimisticMessage: Message = {
           id: "optimistic-" + Date.now(),
           content: message.trim(),
-          role: MessageRole.USER,
+          role: "user",
           chatId,
-          userId: "",
           createdAt: new Date(),
         };
         return old ? [...old, optimisticMessage] : [optimisticMessage];
@@ -96,9 +94,7 @@ export default function ChatContainer({ fileName, chatId }: Props) {
           },
           body: JSON.stringify({
             message: data.content,
-            fileName,
             chatId: data.chatId,
-            userId: data.userId,
           }),
         });
 

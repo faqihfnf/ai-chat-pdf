@@ -1,15 +1,23 @@
+import { eq } from "drizzle-orm";
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { chats, messages } from "@/db/schema";
 import { getContext } from "@/lib/context";
 import { llm } from "@/lib/gemini";
-import prisma from "@/lib/prisma";
-import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { MessageRole } from "@prisma/client";
-import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { message, fileName, chatId, userId } = body;
-    const context = await getContext(message, fileName);
+    const { message, chatId } = body;
+
+    // The vector namespace comes from the stored chat, not from the client.
+    const [chat] = await db.select({ fileKey: chats.fileKey }).from(chats).where(eq(chats.id, chatId));
+    if (!chat) {
+      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+    }
+
+    const context = await getContext(message, chat.fileKey);
 
     const systemMessage = [
       new SystemMessage(`You are an intelligent PDF document assistant. Your role is to help users understand and extract information from their uploaded document.
@@ -47,18 +55,12 @@ Remember: Your goal is to help users get maximum value from their document while
     const response = await llm.invoke(systemMessage);
     const content = response.content;
 
-    await prisma.message.create({
-      data: {
-        content: content as string,
-        role: MessageRole.SYSTEM,
-        chatId,
-        userId,
-      },
+    await db.insert(messages).values({
+      content: content as string,
+      role: "assistant",
+      chatId,
     });
-    return NextResponse.json(
-      { message: content, role: MessageRole.SYSTEM },
-      { status: 200 }
-    );
+    return NextResponse.json({ message: content, role: "assistant" }, { status: 200 });
   } catch (error) {
     console.log(error);
     return NextResponse.json(error, { status: 500 });

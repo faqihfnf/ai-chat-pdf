@@ -1,6 +1,6 @@
 "use client";
 
-import { Message, MessageRole } from "@prisma/client";
+import type { Message } from "@/db/schema";
 import clsx from "clsx";
 import { useEffect } from "react";
 import { User, BotMessageSquare } from "lucide-react";
@@ -66,7 +66,7 @@ export default function MessageList({ messages, isSending, isLoading }: Props) {
           key={message.id}
           className={clsx(
             "flex gap-3 max-w-[80%]",
-            message.role === MessageRole.USER
+            message.role === "user"
               ? "self-end flex-row-reverse"
               : "self-start"
           )}>
@@ -74,11 +74,11 @@ export default function MessageList({ messages, isSending, isLoading }: Props) {
           <div
             className={clsx(
               "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
-              message.role === MessageRole.USER
+              message.role === "user"
                 ? "bg-indigo-500"
                 : "bg-orange-500"
             )}>
-            {message.role === MessageRole.USER ? (
+            {message.role === "user" ? (
               <User className="w-5 h-5 text-white" />
             ) : (
               <BotMessageSquare className="w-5 h-5 text-white" />
@@ -89,14 +89,14 @@ export default function MessageList({ messages, isSending, isLoading }: Props) {
           <div
             className={clsx(
               "rounded-2xl px-4 py-2 shadow-sm",
-              message.role === MessageRole.USER
+              message.role === "user"
                 ? "bg-indigo-50 rounded-md"
                 : "bg-orange-50 rounded-md"
             )}>
             <div
               className={clsx(
                 "text-sm leading-relaxed",
-                message.role === MessageRole.SYSTEM &&
+                message.role === "assistant" &&
                   "prose prose-sm max-w-none"
               )}
               dangerouslySetInnerHTML={renderMarkdownText(message.content)}
