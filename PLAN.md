@@ -47,7 +47,7 @@ Tujuan: menghidupkan kembali project ini sampai siap deploy dengan stack baru, d
 
 Yang perlu disiapkan: project Neon, lalu isi `DATABASE_URL`.
 
-- [ ] `feat(db): add drizzle orm with neon serverless driver`
+- [x] `feat(db): add drizzle orm with neon serverless driver`
 - [ ] `feat(db): add auth tables schema`. Tabelnya: user, session, account, verification.
 - [ ] `feat(db): add chats and messages schema`
 - [ ] `feat(db): add document_chunks table with pgvector`. Memakai `vector(1536)` dengan index HNSW cosine.
