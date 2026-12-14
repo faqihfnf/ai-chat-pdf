@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FileImage } from "lucide-react";
 import { usePdfProcessor } from "@/hooks/usePdfProcessor";
+import { imagesToPdf } from "@/lib/pdf-tools/images-to-pdf";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import FileUploadZone from "@/components/sections/tools/FileUploadZone";
 import ToolHeader from "@/components/sections/tools/ToolHeader";
@@ -15,7 +16,7 @@ export default function ImageToPdfPage() {
   const [files, setFiles] = useState<File[]>([]);
 
   const { processFiles, isLoading, progress } = usePdfProcessor({
-    apiEndpoint: "/api/tools/img-to-pdf",
+    process: imagesToPdf,
     minFiles: limits.minFiles,
     maxFiles: limits.maxFiles,
     maxFileSize: limits.maxFileSize,
