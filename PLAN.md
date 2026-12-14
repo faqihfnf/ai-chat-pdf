@@ -93,7 +93,7 @@ Yang perlu disiapkan:
 
 Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 
-- [ ] `feat(ai): add sumopod provider via ai sdk`
+- [x] `feat(ai): add sumopod provider via ai sdk`. AI SDK v7 dengan `@ai-sdk/openai-compatible`. Provider dibuat saat pertama dipakai, jadi build tetap jalan tanpa key.
 - [ ] `feat(rag): add markdown-aware text chunker`
 - [ ] `feat(rag): embed chunks in batches into pgvector`
 - [ ] `feat(rag): retrieve top-k chunks scoped to chat`
