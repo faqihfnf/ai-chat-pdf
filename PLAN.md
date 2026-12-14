@@ -66,7 +66,7 @@ Yang perlu disiapkan:
 - [x] `feat(auth): mount handler at /api/auth/[...all]`
 - [x] `feat(auth): send magic link email via resend`. Link berlaku 10 menit. Kalau `RESEND_API_KEY` belum diisi, link dicetak di terminal (hanya saat development). Alur end-to-end sudah dites ke Neon.
 - [x] `feat(auth): add auth client and sign-in page with google and magic link`. Halaman `/sign-in`, dengan `callbackURL` dibatasi ke path relatif (anti open redirect).
-- [ ] `feat(auth): replace clerk ui in navbar and hero`
+- [x] `feat(auth): replace clerk ui in navbar and hero`. Termasuk menu user (avatar + sign out) dan penghapusan `ClerkProvider`.
 - [ ] `feat(auth): guard dashboard via proxy cookie check and server session`
 - [ ] `refactor(api): move chat and message routes to drizzle and better-auth session`
 - [ ] `fix(api): enforce ownership checks on chat and message routes`

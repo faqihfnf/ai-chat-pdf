@@ -1,18 +1,23 @@
 "use client";
 
-import { SignedIn, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import ModeToggle from "./ModeToggle";
+import UserMenu from "./UserMenu";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
 
   const isHome = pathname === "/";
+  const isSignInPage = pathname === "/sign-in";
+  const isSignedIn = Boolean(session);
 
   const linkClass = (path: string) => `font-semibold text-lg dark:text-orang-500 ${pathname === path ? "text-orange-500 dark:text-amber-500" : "text-slate-800 dark:text-orange-500 hover:text-orange-500 dark:hover:text-amber-500"}`;
 
@@ -25,44 +30,35 @@ export default function Navbar() {
       </Link>
 
       {/* Desktop Menu */}
-      <SignedIn>
-        {!isHome && (
-          <div className="hidden md:flex items-center gap-4 dark:text-orange-500">
-            <Link href="/dashboard" className={linkClass("/dashboard")}>
-              Chat
-            </Link>
-            <Link href="/tools" className={linkClass("/tools")}>
-              Tools
-            </Link>
-          </div>
-        )}
-      </SignedIn>
-
-      {/* <SignedOut>
-        <SignInButton oauthFlow="popup" mode="modal" signUpFallbackRedirectUrl={"/dashboard"} signUpForceRedirectUrl={"/dashboard"}>
-          <Button variant={"outline"} size={"sm"}>
-            <Image src="/google.svg" width={12} height={12} alt="google" />
-            <span className="text-xs">Login</span>
-          </Button>
-        </SignInButton>
-      </SignedOut> */}
+      {isSignedIn && !isHome && (
+        <div className="hidden md:flex items-center gap-4 dark:text-orange-500">
+          <Link href="/dashboard" className={linkClass("/dashboard")}>
+            Chat
+          </Link>
+          <Link href="/tools" className={linkClass("/tools")}>
+            Tools
+          </Link>
+        </div>
+      )}
 
       {/* Right Section */}
       <div className="flex items-center gap-4">
         {!isHome && <ModeToggle />}
 
-        <SignedIn>
-          <UserButton />
-        </SignedIn>
+        {session && <UserMenu name={session.user.name} email={session.user.email} image={session.user.image} />}
+
+        {!isPending && !isSignedIn && !isHome && !isSignInPage && (
+          <Button asChild variant="primary" size="sm">
+            <Link href={`/sign-in?callbackURL=${encodeURIComponent(pathname)}`}>Sign in</Link>
+          </Button>
+        )}
 
         {/* Mobile Menu Toggle */}
-        <SignedIn>
-          {!isHome && (
-            <button className="md:hidden p-2" onClick={() => setIsOpen(!isOpen)}>
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          )}
-        </SignedIn>
+        {isSignedIn && !isHome && (
+          <button className="md:hidden p-2" onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen}>
+            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        )}
       </div>
 
       {/* Mobile Dropdown */}

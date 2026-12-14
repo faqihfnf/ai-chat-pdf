@@ -2,12 +2,14 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Cover } from "@/components/ui/cover";
-import { SignedOut, SignedIn, SignInButton } from "@clerk/nextjs";
 import { BotMessageSquare, FileText, LayoutDashboard, MessageCircle, Stars, SwatchBook, ToolCase, Zap } from "lucide-react";
 import Link from "next/link";
 import { Highlight } from "@/components/ui/hero-highlight";
+import { authClient } from "@/lib/auth-client";
 
 export default function HeroSection() {
+  const { data: session } = authClient.useSession();
+
   return (
     <div className="flex text-center flex-col items-center justify-center w-full gap-8 mx-auto px-4 mb-10 mt-5">
       <Badge className="flex items-center gap-2 py-2 px-4 bg-gradient-to-r from-rose-200 to-orange-200 border border-rose-300/50 rounded-full mt-16 shadow-lg backdrop-blur-sm">
@@ -30,30 +32,23 @@ export default function HeroSection() {
       </p>
 
       <div className="flex items-center justify-center gap-4 px-4 flex-col sm:flex-row">
-        <SignedOut>
-          <SignInButton oauthFlow="popup" mode="modal" signUpFallbackRedirectUrl={"/dashboard"} signUpForceRedirectUrl={"/dashboard"}>
-            <Button
-              variant={"primary"}
-              className=" shadow-[0_0_15px_0_var(--tw-shadow-color)] hover:shadow-[0_0_25px_0_var(--tw-shadow-color)] shadow-orange-300 hover:shadow-orange-400 transition-all duration-300 ease-in-out text-lg w-48"
-              size={"xl"}
-            >
+        <Button
+          asChild
+          variant={"primary"}
+          className=" shadow-[0_0_15px_0_var(--tw-shadow-color)] hover:shadow-[0_0_25px_0_var(--tw-shadow-color)] shadow-orange-300 hover:shadow-orange-400 transition-all duration-300 ease-in-out text-lg w-48"
+          size={"xl"}
+        >
+          {session ? (
+            <Link href="/dashboard">
+              <LayoutDashboard className="size-5" /> Dashboard
+            </Link>
+          ) : (
+            <Link href="/sign-in?callbackURL=%2Fdashboard">
               <BotMessageSquare className="size-5" />
               Start Chat
-            </Button>
-          </SignInButton>
-        </SignedOut>
-
-        <SignedIn>
-          <Link href="/dashboard">
-            <Button
-              variant={"primary"}
-              className=" shadow-[0_0_15px_0_var(--tw-shadow-color)] hover:shadow-[0_0_25px_0_var(--tw-shadow-color)] shadow-orange-300 hover:shadow-orange-400 transition-all duration-300 ease-in-out text-lg w-48"
-              size={"xl"}
-            >
-              <LayoutDashboard className="size-5" /> Dashboard
-            </Button>
-          </Link>
-        </SignedIn>
+            </Link>
+          )}
+        </Button>
 
         <Link href="/tools">
           <Button variant={"tertiary"} size={"xl"} className="shadow-[0_0_15px_0_var(--tw-shadow-color)] hover:shadow-[0_0_25px_0_var(--tw-shadow-color)] shadow-cyan-300 hover:shadow-cyan-400 p-4 text-lg w-48">
