@@ -97,7 +97,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `feat(rag): add markdown-aware text chunker`. Maksimal 1500 karakter dengan overlap 200. Tabel tidak dipotong di tengah baris, heading section diulang di setiap chunk, dan chunk tidak melintasi halaman.
 - [x] `feat(rag): embed chunks in batches into pgvector`. Batch berisi 64 chunk, dengan 2 request paralel. Dimensi dicek 1536. Chunk lama milik chat dihapus dulu, jadi ingest ulang tidak membuat duplikat. Sudah dites live ke Sumopod dan Neon: 51 chunk dalam 5,4 detik.
 - [x] `feat(rag): retrieve top-k chunks scoped to chat`. Pencarian exact lewat CTE `MATERIALIZED` per chat (k=8, similarity ≥ 0,25), supaya filter chat tidak memangkas hasil HNSW. Sudah dites live: jawaban relevan selalu di urutan pertama, lintas bahasa juga, dan tidak ada kebocoran antar chat.
-- [ ] `feat(ingest): parse pdf with llamaparse with page cap`
+- [x] `feat(ingest): parse pdf with llamaparse with page cap`. API v2 memakai `source_url`, maksimal 50 halaman, dan tabel keluar sebagai tabel markdown. Tier bisa diatur lewat `LLAMA_PARSE_TIER` (default `cost_effective`). Sudah dites live: PDF 10 halaman selesai dalam 71 detik.
 - [ ] `feat(ingest): track document status and advance ingestion on poll`
 - [ ] `feat(dashboard): show processing state until document is ready`
 - [ ] `chore: remove pinecone, langchain, gemini and pdf-parse`
