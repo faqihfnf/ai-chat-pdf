@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { chats } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
-import { deleteNamespace } from "@/lib/pinecone";
 import { createDownloadUrl, deleteObject } from "@/lib/r2";
 import { getSession } from "@/lib/session";
 
@@ -51,12 +50,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
 
-    // The row is gone, so leftovers can't be reached; log cleanup failures instead of failing
-    // the request (a chat that never finished indexing has no namespace to delete).
-    const cleanup = await Promise.allSettled([deleteObject(chat.fileKey), deleteNamespace(chat.id)]);
-    for (const result of cleanup) {
-      if (result.status === "rejected") console.log(result.reason);
-    }
+    // Chunks and messages go with the row (cascade). The row is gone, so a leftover object
+    // can't be reached; log a failed cleanup instead of failing the request.
+    await deleteObject(chat.fileKey).catch((error) => console.log(error));
 
     return NextResponse.json(chat, { status: 200 });
   } catch (error) {

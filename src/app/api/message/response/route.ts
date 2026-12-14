@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { messages } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
-import { getContext } from "@/lib/context";
+import { retrieveChunks } from "@/lib/rag/retrieve";
 import { llm } from "@/lib/gemini";
 import { getSession } from "@/lib/session";
 
@@ -20,13 +20,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Message is required" }, { status: 400 });
     }
 
-    // Only the user's own chat is searched; its id is the vector namespace.
+    // Only the user's own chat is searched.
     const chat = await getOwnedChat(chatId, session.user.id);
     if (!chat) {
       return NextResponse.json({ message: "Chat not found" }, { status: 404 });
     }
 
-    const context = await getContext(message, chat.id);
+    if (chat.status !== "ready") {
+      return NextResponse.json({ message: "This document is still being processed" }, { status: 409 });
+    }
+
+    const chunks = await retrieveChunks(chat.id, message);
+    const context = chunks.map((chunk) => `[Page ${chunk.pageNumber}]\n${chunk.content}`).join("\n\n---\n\n");
 
     const systemMessage = [
       new SystemMessage(`You are an intelligent PDF document assistant. Your role is to help users understand and extract information from their uploaded document.

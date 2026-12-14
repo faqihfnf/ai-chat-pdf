@@ -3,12 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { chats } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
-import { LoadToPinecone } from "@/lib/pinecone";
+import { startIngestion } from "@/lib/ingest";
 import { deleteObject, getObjectBytes, getObjectInfo } from "@/lib/r2";
 import { getSession } from "@/lib/session";
-
-// Indexing runs inside this request until ingest moves to LlamaParse in phase 5.
-export const maxDuration = 300;
 
 const PDF_MAGIC = "%PDF-";
 
@@ -52,9 +49,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json({ message: object ? "Only PDF files are supported" : "Upload not found, please try again" }, { status: 400 });
       }
 
-      const { pageCount } = await LoadToPinecone({ namespace: chat.id, fileKey: chat.fileKey });
-      const [ready] = await db.update(chats).set({ status: "ready", pageCount, updatedAt: new Date() }).where(eq(chats.id, chat.id)).returning();
-      return NextResponse.json(ready, { status: 200 });
+      // Parsing runs at LlamaParse; status polling picks the result up and indexes it.
+      const started = await startIngestion(chat);
+      if (started.status === "failed") {
+        return NextResponse.json({ message: "We could not read this PDF. Delete it and try another file." }, { status: 422 });
+      }
+      return NextResponse.json(started, { status: 202 });
     } catch (error) {
       console.log(error);
       await db
