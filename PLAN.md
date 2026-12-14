@@ -82,7 +82,7 @@ Yang perlu disiapkan:
 - Aturan CORS untuk `http://localhost:3000`
 
 - [x] `feat(storage): add r2 client with presigned url helpers`. Checksum CRC32 bawaan SDK dimatikan (`WHEN_REQUIRED`) karena merusak PUT presigned, dan `content-type` dipaksa ikut ditandatangani.
-- [ ] `feat(api): create chat and return presigned upload url`
+- [x] `feat(api): create chat and return presigned upload url`. `POST /api/chat` memvalidasi metadata file, membuat chat berstatus `uploading`, lalu mengembalikan presigned PUT (10 menit). Chat `uploading` yang lebih dari 15 menit dibersihkan otomatis sehingga tidak memakan kuota.
 - [ ] `feat(dashboard): upload pdf directly from browser to r2`. Proses ingest yang lama sementara membaca file dari R2.
 - [ ] `feat(chat): show pdf preview via short-lived signed url`
 - [ ] `chore: remove supabase`
