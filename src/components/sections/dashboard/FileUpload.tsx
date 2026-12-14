@@ -4,9 +4,9 @@ import { AlertCircle, Loader, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
+import { MAX_DOCUMENTS_PER_USER as MAX_CHATS, MAX_PDF_SIZE_BYTES, MAX_PDF_SIZE_MB } from "@/lib/upload-limits";
 
 export default function FileUpload() {
-  const MAX_CHATS = 3; // Batas maksimal chat per user
   const queryClient = useQueryClient();
 
   // Query untuk mendapatkan data chats dan menghitung credit
@@ -28,12 +28,19 @@ export default function FileUpload() {
       "application/pdf": [".pdf"],
     },
     maxFiles: 1,
-    onDrop: (file) => {
+    maxSize: MAX_PDF_SIZE_BYTES,
+    onDropAccepted: (files) => {
       if (isMaxReached) {
-        toast.error("Maximum document limit reached! You can only have 3 documents.");
+        toast.error(`Maximum document limit reached! You can only have ${MAX_CHATS} documents.`);
         return;
       }
-      mutation.mutate(file[0]);
+      mutation.mutate(files[0]);
+    },
+    onDropRejected: (rejections) => {
+      const code = rejections[0]?.errors[0]?.code;
+      if (code === "file-too-large") toast.error(`File is larger than ${MAX_PDF_SIZE_MB} MB`);
+      else if (code === "too-many-files") toast.error("Upload one PDF at a time");
+      else toast.error("Only PDF files are supported");
     },
     disabled: isMaxReached, // Disable dropzone jika sudah maksimal
   });
@@ -42,7 +49,7 @@ export default function FileUpload() {
     mutationFn: async (file: File) => {
       // Double check limit sebelum upload
       if (isMaxReached) {
-        throw new Error("Maximum document limit reached (3/3)");
+        throw new Error(`Maximum document limit reached (${MAX_CHATS}/${MAX_CHATS})`);
       }
 
       const formData = new FormData();
@@ -52,7 +59,8 @@ export default function FileUpload() {
         body: formData,
       });
       if (!res.ok) {
-        throw new Error("File upload failed");
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || "File upload failed");
       }
       return await res.json();
     },
