@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { useEffect } from "react";
 import { User, BotMessageSquare } from "lucide-react";
+import MarkdownMessage from "./MarkdownMessage";
 
 export type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
 
@@ -11,22 +12,6 @@ type Props = {
   isSending: boolean;
   isLoading: boolean;
 };
-
-// Function untuk render markdown-like text
-function renderMarkdownText(text: string) {
-  // Replace bold text (**text** atau *text*)
-  const formattedText = text
-    .replace(/\*\*\*(.*?)\*\*\*/g, "<strong><em>$1</em></strong>") // Bold + Italic
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") // Bold
-    .replace(/(?<!\*)\*(?!\*)([^*]+)\*(?!\*)/g, "<em>$1</em>") // Italic
-    .replace(
-      /`([^`]+)`/g,
-      '<code class="bg-slate-200 px-1 py-0.5 rounded text-sm font-mono">$1</code>'
-    ) // Inline code
-    .replace(/\n/g, "<br />"); // Line breaks
-
-  return { __html: formattedText };
-}
 
 export default function MessageList({ messages, isSending, isLoading }: Props) {
   useEffect(() => {
@@ -94,14 +79,12 @@ export default function MessageList({ messages, isSending, isLoading }: Props) {
                 ? "bg-indigo-50 rounded-md"
                 : "bg-orange-50 rounded-md"
             )}>
-            <div
-              className={clsx(
-                "text-sm leading-relaxed",
-                message.role === "assistant" &&
-                  "prose prose-sm max-w-none"
-              )}
-              dangerouslySetInnerHTML={renderMarkdownText(message.content)}
-            />
+            {message.role === "assistant" ? (
+              <MarkdownMessage content={message.content} />
+            ) : (
+              // User text is shown verbatim, never parsed.
+              <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+            )}
           </div>
         </div>
       ))}

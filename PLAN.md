@@ -109,7 +109,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `feat(chat): stream answers and persist messages server-side`. `POST /api/chat/[id]/messages`: pesan user disimpan sebelum generate, jawaban disimpan di `onEnd`, dan `consumeStream` menjaga jawaban tetap tersimpan walaupun client terputus. Reasoning `seed-2-0` disetel `minimal` lewat `AI_REASONING_EFFORT`, sehingga token pertama turun dari sekitar 12 detik menjadi sekitar 3 detik. Isi dokumen dibungkus `<document>` sebagai data (anti prompt injection). Sudah dites live.
 - [x] `feat(chat): include recent conversation history in prompt`. Memakai 10 pesan terakhir, masing-masing maksimal 2000 karakter. Pertanyaan lanjutan pendek (≤ 80 karakter) dicari bersama pertanyaan sebelumnya. Sudah dites live: "kalau tahun 2023?" dijawab benar.
 - [x] `refactor(chat): switch chat ui to usechat streaming`. Client hanya mengirim pesan terakhir. Riwayat dimuat dari `GET /api/chat/[id]/messages`. Ada tombol stop, dan error dari API tampil sebagai toast. Route `/api/message/*` dihapus. Sudah dites dengan `DefaultChatTransport` asli ke dev server.
-- [ ] `fix(chat): render messages with react-markdown`. Ini menutup celah XSS dari `dangerouslySetInnerHTML`.
+- [x] `fix(chat): render messages with react-markdown`. Ini menutup celah XSS dari `dangerouslySetInnerHTML`. HTML mentah dibuang dan gambar tidak dirender (mencegah kebocoran data lewat URL gambar dari prompt injection). Pesan user ditampilkan apa adanya. Sudah dites dengan payload `<script>`, `onerror`, `javascript:`, dan gambar ke URL penyerang.
 - [ ] `feat(chat): add daily message limit per user`
 
 ## Fase 7: PDF Tools
