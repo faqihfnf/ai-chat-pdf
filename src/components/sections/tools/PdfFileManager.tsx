@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useEffect } from "react";
+import React, { useCallback, useMemo } from "react";
 import { FileText, X, GripVertical, AlertCircle, Eraser } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -12,7 +12,17 @@ import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/format-file-size";
 import Image from "next/image";
 
-const generateFileId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+// Stable id per File object, so drag-and-drop keys survive re-renders.
+const fileIds = new WeakMap<File, string>();
+let nextFileId = 0;
+const getFileId = (file: File) => {
+  let id = fileIds.get(file);
+  if (!id) {
+    id = `file-${++nextFileId}`;
+    fileIds.set(file, id);
+  }
+  return id;
+};
 
 // Memoized Sortable Item
 const SortableItem = React.memo(({ fileData, index, onRemove, showReorder = true }: { fileData: PDFFileData; index: number; onRemove: (id: string) => void; showReorder?: boolean }) => {
@@ -99,8 +109,19 @@ interface PdfFileManagerProps {
 }
 
 export default function PdfFileManager({ files, onFilesChange, actions, title = "PDF Files", allowReorder = true, maxFiles, isProcessing = false, className = "" }: PdfFileManagerProps) {
-  const [fileData, setFileData] = useState<PDFFileData[]>([]);
-  const [pendingUpdate, setPendingUpdate] = useState<File[] | null>(null);
+  // Derived from the files prop; the parent page owns the list.
+  const fileData = useMemo<PDFFileData[]>(
+    () =>
+      files.map((file) => ({
+        id: getFileId(file),
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        lastModified: file.lastModified,
+        file,
+      })),
+    [files]
+  );
 
   // Sensors for drag and drop
   const sensors = useSensors(
@@ -114,58 +135,27 @@ export default function PdfFileManager({ files, onFilesChange, actions, title = 
     })
   );
 
-  // Convert files to fileData when files prop changes
-  useEffect(() => {
-    const newFileData: PDFFileData[] = files.map((file) => ({
-      id: generateFileId(),
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      lastModified: file.lastModified,
-      file,
-    }));
-    setFileData(newFileData);
-  }, [files]);
-
-  // Handle pending updates to avoid render conflicts
-  useEffect(() => {
-    if (pendingUpdate) {
-      onFilesChange(pendingUpdate);
-      setPendingUpdate(null);
-    }
-  }, [pendingUpdate, onFilesChange]);
-
   // Handle drag end with useCallback for performance
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
 
-    if (active.id !== over?.id) {
-      setFileData((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over?.id);
-
-        const reorderedItems = arrayMove(items, oldIndex, newIndex);
-
-        // Schedule update to avoid setState during render
-        setPendingUpdate(reorderedItems.map((item) => item.file));
-
-        return reorderedItems;
-      });
-    }
-  }, []);
+      const oldIndex = fileData.findIndex((item) => item.id === active.id);
+      const newIndex = fileData.findIndex((item) => item.id === over.id);
+      onFilesChange(arrayMove(fileData, oldIndex, newIndex).map((item) => item.file));
+    },
+    [fileData, onFilesChange]
+  );
 
   // Handle file removal with useCallback
-  const handleFileRemove = useCallback((fileId: string) => {
-    setFileData((prevFiles) => {
-      const newFiles = prevFiles.filter((file) => file.id !== fileId);
-
-      // Schedule update to avoid setState during render
-      setPendingUpdate(newFiles.map((item) => item.file));
-
-      return newFiles;
-    });
-    toast.info("File removed");
-  }, []);
+  const handleFileRemove = useCallback(
+    (fileId: string) => {
+      onFilesChange(fileData.filter((item) => item.id !== fileId).map((item) => item.file));
+      toast.info("File removed");
+    },
+    [fileData, onFilesChange]
+  );
 
   // Handle action clicks with useCallback
   const handleActionClick = useCallback(
@@ -181,10 +171,9 @@ export default function PdfFileManager({ files, onFilesChange, actions, title = 
 
   // Handle reset all files
   const handleResetAll = useCallback(() => {
-    setFileData([]);
-    setPendingUpdate([]);
+    onFilesChange([]);
     toast.info("All files removed");
-  }, []);
+  }, [onFilesChange]);
 
   // Memoized file validation
   const fileValidation = useMemo(() => {
@@ -196,7 +185,7 @@ export default function PdfFileManager({ files, onFilesChange, actions, title = 
 
   if (fileData.length === 0) return null;
 
-  const FileList = () => (
+  const fileList = (
     <div className="space-y-3">
       {fileData.map((file, index) => (
         <SortableItem key={file.id} fileData={file} index={index} onRemove={handleFileRemove} showReorder={allowReorder} />
@@ -224,11 +213,11 @@ export default function PdfFileManager({ files, onFilesChange, actions, title = 
       {allowReorder ? (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={fileData.map((file) => file.id)} strategy={verticalListSortingStrategy}>
-            <FileList />
+            {fileList}
           </SortableContext>
         </DndContext>
       ) : (
-        <FileList />
+        fileList
       )}
 
       {/* Action Buttons */}
