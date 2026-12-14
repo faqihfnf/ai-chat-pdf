@@ -63,7 +63,7 @@ Yang perlu disiapkan:
 - `RESEND_API_KEY` (opsional saat development, karena link akan dicetak di terminal)
 
 - [x] `feat(auth): add better-auth server config with drizzle adapter`
-- [ ] `feat(auth): mount handler at /api/auth/[...all]`
+- [x] `feat(auth): mount handler at /api/auth/[...all]`
 - [ ] `feat(auth): send magic link email via resend`
 - [ ] `feat(auth): add auth client and sign-in page with google and magic link`
 - [ ] `feat(auth): replace clerk ui in navbar and hero`
