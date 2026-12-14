@@ -8,6 +8,7 @@ import { getOwnedChat } from "@/lib/chat-access";
 import { buildSystemPrompt } from "@/lib/rag/prompt";
 import { retrieveChunks } from "@/lib/rag/retrieve";
 import { getSession } from "@/lib/session";
+import { MAX_MESSAGES_PER_DAY, messagesSentInLastDay } from "@/lib/usage-limits";
 
 export const maxDuration = 60;
 
@@ -94,6 +95,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     if (text.length > MAX_MESSAGE_CHARS) {
       return NextResponse.json({ message: `Messages are limited to ${MAX_MESSAGE_CHARS} characters` }, { status: 413 });
+    }
+
+    if ((await messagesSentInLastDay(session.user.id)) >= MAX_MESSAGES_PER_DAY) {
+      return NextResponse.json({ message: `You have reached the limit of ${MAX_MESSAGES_PER_DAY} questions per day. Try again later.` }, { status: 429 });
     }
 
     // Read before storing the new question, so it is not counted twice.
