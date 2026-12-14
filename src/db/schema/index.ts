@@ -1,3 +1,3 @@
 // Table definitions are re-exported from this file. drizzle.config.ts and
 // the db client both read the schema from here.
-export {};
+export * from "./auth";
