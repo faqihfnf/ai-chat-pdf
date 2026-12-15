@@ -111,6 +111,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `refactor(chat): switch chat ui to usechat streaming`. Client hanya mengirim pesan terakhir. Riwayat dimuat dari `GET /api/chat/[id]/messages`. Ada tombol stop, dan error dari API tampil sebagai toast. Route `/api/message/*` dihapus. Sudah dites dengan `DefaultChatTransport` asli ke dev server.
 - [x] `fix(chat): render messages with react-markdown`. Ini menutup celah XSS dari `dangerouslySetInnerHTML`. HTML mentah dibuang dan gambar tidak dirender (mencegah kebocoran data lewat URL gambar dari prompt injection). Pesan user ditampilkan apa adanya. Sudah dites dengan payload `<script>`, `onerror`, `javascript:`, dan gambar ke URL penyerang.
 - [x] `feat(chat): add daily message limit per user`. 50 pertanyaan per 24 jam bergulir (tidak bergantung zona waktu), dihitung lintas semua dokumen user. Melebihi batas mendapat 429, dan pesannya tampil di toast. Sudah dites live.
+- [x] `fix(ai): send reasoning effort only to seed models` (tambahan). `reasoning_effort: "minimal"` hanya dikirim untuk model `seed-*`. Model lain hanya mendapat parameter ini kalau `AI_REASONING_EFFORT` diisi, supaya mengganti `AI_CHAT_MODEL` tidak membuat request ditolak.
 
 ## Fase 7: PDF Tools
 

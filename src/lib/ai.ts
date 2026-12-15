@@ -19,16 +19,22 @@ function getProvider() {
   return provider;
 }
 
+function chatModelId() {
+  return process.env.AI_CHAT_MODEL || DEFAULT_CHAT_MODEL;
+}
+
 export function chatModel() {
-  return getProvider().chatModel(process.env.AI_CHAT_MODEL || DEFAULT_CHAT_MODEL);
+  return getProvider().chatModel(chatModelId());
 }
 
 export function embeddingModel() {
   return getProvider().embeddingModel(process.env.AI_EMBEDDING_MODEL || DEFAULT_EMBEDDING_MODEL);
 }
 
-// seed-2-0 models think before answering by default, which delays the first visible token by
-// ~12s on Sumopod. "minimal" brings it under a second; raise it via AI_REASONING_EFFORT.
-export function chatProviderOptions() {
-  return { sumopod: { reasoningEffort: process.env.AI_REASONING_EFFORT || "minimal" } };
+// seed models think before answering by default, which delays the first visible token by
+// ~12s on Sumopod. "minimal" brings it under a second. Other models may not accept that
+// value, so they only get a reasoning effort when AI_REASONING_EFFORT sets one.
+export function chatProviderOptions(): Record<string, Record<string, string>> | undefined {
+  const reasoningEffort = process.env.AI_REASONING_EFFORT || (chatModelId().startsWith("seed-") ? "minimal" : undefined);
+  return reasoningEffort ? { sumopod: { reasoningEffort } } : undefined;
 }
