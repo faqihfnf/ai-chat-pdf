@@ -1,8 +1,13 @@
 import "server-only";
-import { requireEnv } from "@/lib/require-env";
+import { env } from "@/env";
 
 const API_URL = "https://api.ilovepdf.com/v1";
 const STEP_TIMEOUT_MS = 120_000;
+
+/** The compress tool is optional: without a key it reports itself as unavailable. */
+export function isCompressAvailable() {
+  return Boolean(env.ILOVEPDF_PUBLIC_KEY);
+}
 
 export const COMPRESSION_LEVELS = ["low", "recommended", "extreme"] as const;
 export type CompressionLevel = (typeof COMPRESSION_LEVELS)[number];
@@ -22,7 +27,7 @@ export async function compressPdfFromUrl({ sourceUrl, fileName, level }: { sourc
   const authRes = await call("auth", `${API_URL}/auth`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ public_key: requireEnv("ILOVEPDF_PUBLIC_KEY") }),
+    body: JSON.stringify({ public_key: env.ILOVEPDF_PUBLIC_KEY! }),
   });
   const { token } = (await authRes.json()) as { token: string };
   const headers = { Authorization: `Bearer ${token}` };

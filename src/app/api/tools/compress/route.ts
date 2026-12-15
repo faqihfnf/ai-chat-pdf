@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import { db } from "@/db";
 import { toolRuns } from "@/db/schema";
+import { isCompressAvailable } from "@/lib/ilovepdf";
 import { buildToolKey, createUploadUrl } from "@/lib/r2";
 import { getSession } from "@/lib/session";
 import { MAX_COMPRESS_PER_DAY } from "@/lib/upload-limits";
@@ -19,6 +20,9 @@ export async function POST(request: NextRequest) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ message: "Please sign in to compress PDFs." }, { status: 401 });
+    }
+    if (!isCompressAvailable()) {
+      return NextResponse.json({ message: "Compression is not available right now." }, { status: 503 });
     }
     const userId = session.user.id;
 

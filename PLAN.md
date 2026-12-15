@@ -129,7 +129,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 
 ## Fase 8: Hardening & deploy
 
-- [ ] `feat: validate environment variables with zod`
+- [x] `feat: validate environment variables with zod`. Skema ada di `src/env.ts` dan di-import oleh `next.config.ts`, sehingga `next dev` dan `next build` langsung gagal dengan daftar variabel yang kurang atau salah format. Nilai kosong dianggap belum diisi. `RESEND_API_KEY` wajib di production. `ILOVEPDF_PUBLIC_KEY` opsional: tanpa key, compress membalas 503. `SKIP_ENV_VALIDATION=1` untuk melewati pengecekan.
 - [ ] `fix(api): return safe error messages instead of raw errors`
 - [ ] `perf: trim unused font weights`
 - [ ] `docs: rewrite readme with setup and deploy guide`

@@ -1,17 +1,16 @@
 import "server-only";
 import type { ParsedPage } from "@/lib/rag/chunk";
-import { requireEnv } from "@/lib/require-env";
+import { env } from "@/env";
 
 const API_URL = "https://api.cloud.llamaindex.ai/api/v2/parse";
 // cost_effective handles text PDFs and OCR for scans; agentic is pricier but better on complex tables.
-const DEFAULT_TIER = "cost_effective";
 /** Pages parsed per document; later pages are ignored to bound cost and ingest time. */
 export const MAX_PARSE_PAGES = 50;
 
 export type ParseJob = { status: "pending" } | { status: "completed"; pages: ParsedPage[] } | { status: "failed"; error: string };
 
 function headers() {
-  return { Authorization: `Bearer ${requireEnv("LLAMA_CLOUD_API_KEY")}`, "Content-Type": "application/json" };
+  return { Authorization: `Bearer ${env.LLAMA_CLOUD_API_KEY}`, "Content-Type": "application/json" };
 }
 
 async function readError(res: Response) {
@@ -26,7 +25,7 @@ export async function startParseJob(sourceUrl: string) {
     headers: headers(),
     body: JSON.stringify({
       source_url: sourceUrl,
-      tier: process.env.LLAMA_PARSE_TIER || DEFAULT_TIER,
+      tier: env.LLAMA_PARSE_TIER,
       version: "latest",
       page_ranges: { max_pages: MAX_PARSE_PAGES },
       // Pipe tables keep rows on separate lines, which the chunker splits cleanly.

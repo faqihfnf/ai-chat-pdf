@@ -1,10 +1,11 @@
 import { Resend } from "resend";
+import { env } from "@/env";
 
-const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
 // Resend only delivers from onboarding@resend.dev to the account owner's
 // own address. Set EMAIL_FROM to an address on a verified domain before launch.
-const EMAIL_FROM = process.env.EMAIL_FROM || "idief <onboarding@resend.dev>";
+const EMAIL_FROM = env.EMAIL_FROM ?? "idief <onboarding@resend.dev>";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -12,10 +13,8 @@ function escapeHtml(value: string) {
 
 export async function sendMagicLinkEmail({ to, url, expiresInMinutes }: { to: string; url: string; expiresInMinutes: number }) {
   if (!resend) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("RESEND_API_KEY is not set");
-    }
-    // Development fallback: print the link so sign-in can be tested without email.
+    // src/env.ts requires RESEND_API_KEY in production, so this only runs in development:
+    // print the link so sign-in can be tested without email.
     console.info(`\n[magic-link] sign-in link for ${to}:\n${url}\n`);
     return;
   }

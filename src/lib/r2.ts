@@ -1,7 +1,7 @@
 import "server-only";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { requireEnv } from "@/lib/require-env";
+import { env } from "@/env";
 
 const UPLOAD_URL_TTL_SECONDS = 10 * 60;
 const DOWNLOAD_URL_TTL_SECONDS = 15 * 60;
@@ -12,10 +12,10 @@ let client: S3Client | undefined;
 function getClient() {
   client ??= new S3Client({
     region: "auto",
-    endpoint: `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
+    endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
     credentials: {
-      accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
-      secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
+      accessKeyId: env.R2_ACCESS_KEY_ID,
+      secretAccessKey: env.R2_SECRET_ACCESS_KEY,
     },
     // The SDK's default CRC32 checksums would put a checksum of an empty body into
     // presigned PUT URLs, which makes every browser upload fail.
@@ -26,7 +26,7 @@ function getClient() {
 }
 
 function bucket() {
-  return requireEnv("R2_BUCKET");
+  return env.R2_BUCKET;
 }
 
 export function buildDocumentKey(userId: string, chatId: string) {
