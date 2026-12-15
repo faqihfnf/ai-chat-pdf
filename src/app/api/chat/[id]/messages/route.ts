@@ -68,7 +68,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .orderBy(asc(messages.createdAt));
     return NextResponse.json(chatMessages, { status: 200 });
   } catch (error) {
-    console.log(error);
+    console.error("Failed to load messages", error);
     return NextResponse.json({ message: "Could not load messages" }, { status: 500 });
   }
 }
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       onEnd: async ({ text: answer }) => {
         if (answer.trim()) await db.insert(messages).values({ chatId: chat.id, role: "assistant", content: answer });
       },
-      onError: ({ error }) => console.log(error),
+      onError: ({ error }) => console.error(`Chat ${chat.id}: answer failed`, error),
     });
 
     // Keep generating (and saving) even if the browser disconnects mid-answer.
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Reasoning, if any, is internal and may quote retrieved passages; only the answer is sent.
     return result.toUIMessageStreamResponse({ sendReasoning: false });
   } catch (error) {
-    console.log(error);
+    console.error("Failed to answer", error);
     return NextResponse.json({ message: "Could not answer right now" }, { status: 500 });
   }
 }

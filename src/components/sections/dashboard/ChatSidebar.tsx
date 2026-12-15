@@ -4,7 +4,7 @@ import { ResizableHandle, ResizablePanel } from "@/components/ui/resizable";
 import { Skeleton } from "@/components/ui/skeleton";
 import formatFileName from "@/lib/format-file-name";
 import { cn } from "@/lib/utils";
-import type { Chat } from "@/db/schema";
+import type { PublicChat } from "@/lib/public-chat";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GripVertical, Loader, Upload, AlertCircle, Trash } from "lucide-react";
 import Link from "next/link";
@@ -138,7 +138,7 @@ export default function ChatSidebar() {
             ) : (
               <>
                 <div className="w-full flex flex-col gap-2">
-                  {data?.map((chat: Chat) => (
+                  {data?.map((chat: PublicChat) => (
                     <div key={chat.id} className="relative group">
                       <Link
                         href={`/dashboard/chat/${chat.id}`}

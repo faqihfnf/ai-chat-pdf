@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { chats } from "@/db/schema";
 import { buildDocumentKey, createUploadUrl, deleteObject } from "@/lib/r2";
+import { toPublicChat } from "@/lib/public-chat";
 import { getSession } from "@/lib/session";
 import { MAX_DOCUMENTS_PER_USER, MAX_PDF_SIZE_BYTES, MAX_PDF_SIZE_MB } from "@/lib/upload-limits";
 
@@ -24,10 +25,10 @@ export async function GET() {
       .where(and(eq(chats.userId, session.user.id), ne(chats.status, "uploading")))
       .orderBy(desc(chats.createdAt));
 
-    return NextResponse.json(userChats, { status: 200 });
+    return NextResponse.json(userChats.map(toPublicChat), { status: 200 });
   } catch (error) {
-    console.log(error);
-    return NextResponse.json(error, { status: 500 });
+    console.error("Failed to list chats", error);
+    return NextResponse.json({ message: "Could not load your documents" }, { status: 500 });
   }
 }
 
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ chatId, uploadUrl, contentType: PDF_CONTENT_TYPE }, { status: 201 });
   } catch (error) {
-    console.log(error);
+    console.error("Failed to start upload", error);
     return NextResponse.json({ message: "Could not start the upload" }, { status: 500 });
   }
 }

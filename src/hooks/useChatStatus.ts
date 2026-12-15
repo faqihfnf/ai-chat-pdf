@@ -1,13 +1,13 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import type { Chat } from "@/db/schema";
+import type { PublicChat } from "@/lib/public-chat";
 
-type ChatStatus = Pick<Chat, "id" | "status" | "pageCount" | "errorMessage">;
+type ChatStatus = Pick<PublicChat, "id" | "status" | "pageCount" | "errorMessage">;
 
 const POLL_INTERVAL_MS = 3000;
 
-export function isSettled(status: Chat["status"] | undefined) {
+export function isSettled(status: PublicChat["status"] | undefined) {
   return status === "ready" || status === "failed";
 }
 

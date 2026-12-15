@@ -23,7 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const chat = await advanceIngestion(owned);
     return NextResponse.json({ id: chat.id, status: chat.status, pageCount: chat.pageCount, errorMessage: chat.errorMessage }, { status: 200 });
   } catch (error) {
-    console.log(error);
+    console.error("Failed to check document status", error);
     return NextResponse.json({ message: "Could not check the document status" }, { status: 500 });
   }
 }

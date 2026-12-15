@@ -130,7 +130,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 ## Fase 8: Hardening & deploy
 
 - [x] `feat: validate environment variables with zod`. Skema ada di `src/env.ts` dan di-import oleh `next.config.ts`, sehingga `next dev` dan `next build` langsung gagal dengan daftar variabel yang kurang atau salah format. Nilai kosong dianggap belum diisi. `RESEND_API_KEY` wajib di production. `ILOVEPDF_PUBLIC_KEY` opsional: tanpa key, compress membalas 503. `SKIP_ENV_VALIDATION=1` untuk melewati pengecekan.
-- [ ] `fix(api): return safe error messages instead of raw errors`
+- [x] `fix(api): return safe error messages instead of raw errors`. Tiga route yang masih mengirim objek error mentah (bisa memuat query SQL dari Neon) sekarang membalas pesan tetap. Respons chat hanya berisi field publik lewat `toPublicChat`, tanpa `fileKey`, `userId`, atau `parseJobId`. Log memakai `console.error` dengan konteks. Sekaligus dites: compress live lewat R2 dan iLovePDF berhasil (3,26 MB menjadi 180 KB).
 - [ ] `perf: trim unused font weights`
 - [ ] `docs: rewrite readme with setup and deploy guide`
 

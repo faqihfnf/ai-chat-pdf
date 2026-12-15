@@ -23,7 +23,7 @@ export async function startIngestion(chat: Chat) {
     const [updated] = await db.update(chats).set({ parseJobId: jobId, updatedAt: new Date() }).where(eq(chats.id, chat.id)).returning();
     return updated;
   } catch (error) {
-    console.log(error);
+    console.error(`Chat ${chat.id}: could not start parsing`, error);
     return markFailed(chat.id, FAILED_MESSAGE);
   }
 }
@@ -43,7 +43,7 @@ export async function advanceIngestion(chat: Chat): Promise<Chat> {
   const job = await getParseJob(chat.parseJobId);
   if (job.status === "pending") return chat;
   if (job.status === "failed") {
-    console.log(`Parse job ${chat.parseJobId} failed: ${job.error}`);
+    console.error(`Parse job ${chat.parseJobId} failed: ${job.error}`);
     return markFailed(chat.id, FAILED_MESSAGE);
   }
 
@@ -69,7 +69,7 @@ export async function advanceIngestion(chat: Chat): Promise<Chat> {
       .returning();
     return ready;
   } catch (error) {
-    console.log(error);
+    console.error(`Chat ${chat.id}: indexing failed`, error);
     return markFailed(chat.id, FAILED_MESSAGE);
   }
 }

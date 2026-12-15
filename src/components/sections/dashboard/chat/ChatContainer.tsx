@@ -5,14 +5,14 @@ import { FormEvent, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import type { Chat } from "@/db/schema";
+import type { PublicChat } from "@/lib/public-chat";
 import { toast } from "sonner";
 import Link from "next/link";
 import MessageList, { type ChatMessage } from "./MessageList";
 
 type Props = {
   chatId: string;
-  status: Chat["status"] | undefined;
+  status: PublicChat["status"] | undefined;
   errorMessage: string | null;
 };
 

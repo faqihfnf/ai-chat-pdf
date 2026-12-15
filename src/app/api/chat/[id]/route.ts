@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { chats } from "@/db/schema";
 import { getOwnedChat } from "@/lib/chat-access";
 import { createDownloadUrl, deleteObject } from "@/lib/r2";
+import { toPublicChat } from "@/lib/public-chat";
 import { getSession } from "@/lib/session";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -21,14 +22,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     // The bucket is private: hand out a short-lived link for the PDF viewer instead.
     const fileUrl = chat.status === "uploading" ? null : await createDownloadUrl(chat.fileKey, chat.fileName);
-    return NextResponse.json({ ...chat, fileUrl }, { status: 200 });
+    return NextResponse.json({ ...toPublicChat(chat), fileUrl }, { status: 200 });
   } catch (error) {
-    console.log(error);
-    return NextResponse.json(error, { status: 500 });
+    console.error("Failed to load chat", error);
+    return NextResponse.json({ message: "Could not load this document" }, { status: 500 });
   }
 }
 
-//# delete
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getSession();
@@ -52,10 +52,11 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     // Chunks and messages go with the row (cascade). The row is gone, so a leftover object
     // can't be reached; log a failed cleanup instead of failing the request.
-    await deleteObject(chat.fileKey).catch((error) => console.log(error));
+    await deleteObject(chat.fileKey).catch((error) => console.error(`Failed to delete ${chat.fileKey}`, error));
 
-    return NextResponse.json(chat, { status: 200 });
+    return NextResponse.json({ id: chat.id }, { status: 200 });
   } catch (error) {
-    return NextResponse.json(error, { status: 500 });
+    console.error("Failed to delete chat", error);
+    return NextResponse.json({ message: "Could not delete this document" }, { status: 500 });
   }
 }

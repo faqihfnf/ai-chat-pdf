@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel } from "@/components/ui/resizable";
-import type { Chat } from "@/db/schema";
+import type { PublicChat } from "@/lib/public-chat";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, GripVertical, Loader, Trash } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ export default function DetailChat() {
   const router = useRouter();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["chats", id],
-    queryFn: async (): Promise<Chat & { fileUrl: string | null }> => {
+    queryFn: async (): Promise<PublicChat & { fileUrl: string | null }> => {
       const res = await fetch(`/api/chat/${id}`);
       if (!res.ok) throw new Error("Chat not found");
       return await res.json();

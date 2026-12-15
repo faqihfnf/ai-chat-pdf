@@ -45,7 +45,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const valid = object !== null && object.size === chat.fileSize && (await hasPdfHeader(chat.fileKey));
       if (!valid) {
         await db.delete(chats).where(eq(chats.id, chat.id));
-        if (object) await deleteObject(chat.fileKey).catch((error) => console.log(error));
+        if (object) await deleteObject(chat.fileKey).catch((error) => console.error(`Failed to delete ${chat.fileKey}`, error));
         return NextResponse.json({ message: object ? "Only PDF files are supported" : "Upload not found, please try again" }, { status: 400 });
       }
 
@@ -54,9 +54,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (started.status === "failed") {
         return NextResponse.json({ message: "We could not read this PDF. Delete it and try another file." }, { status: 422 });
       }
-      return NextResponse.json(started, { status: 202 });
+      return NextResponse.json({ id: started.id, status: started.status }, { status: 202 });
     } catch (error) {
-      console.log(error);
+      console.error(`Failed to verify upload for chat ${chat.id}`, error);
       await db
         .update(chats)
         .set({ status: "failed", errorMessage: "We could not read this PDF.", updatedAt: new Date() })
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ message: "We could not read this PDF. Delete it and try another file." }, { status: 422 });
     }
   } catch (error) {
-    console.log(error);
+    console.error("Failed to complete upload", error);
     return NextResponse.json({ message: "Could not finish the upload" }, { status: 500 });
   }
 }
