@@ -9,7 +9,7 @@ export function PlusPoint() {
         {/* Section Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center mb-12">
           <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
-            Why Choose <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-rose-500">Pidief </span>Platform
+            Why Choose <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-rose-500">Pedeef </span>Platform
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">Discover the advantages that make our platform the best choice for all your PDF needs</p>
         </motion.div>

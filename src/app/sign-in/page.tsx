@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { getSafeCallbackURL } from "@/lib/safe-callback-url";
 
 export const metadata: Metadata = {
-  title: "Sign in | AI Chat PDF",
+  title: "Sign in | Pedeef",
 };
 
 type SignInPageProps = {

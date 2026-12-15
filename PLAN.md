@@ -133,6 +133,7 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 - [x] `fix(api): return safe error messages instead of raw errors`. Tiga route yang masih mengirim objek error mentah (bisa memuat query SQL dari Neon) sekarang membalas pesan tetap. Respons chat hanya berisi field publik lewat `toPublicChat`, tanpa `fileKey`, `userId`, atau `parseJobId`. Log memakai `console.error` dengan konteks. Sekaligus dites: compress live lewat R2 dan iLovePDF berhasil (3,26 MB menjadi 180 KB).
 - [x] `perf: trim unused font weights`. Inter dihapus: `<body>` memasang Inter dan Poppins sekaligus, dan aturan Poppins muncul belakangan di CSS, jadi Inter diunduh tapi tidak pernah tampil. Poppins dipangkas dari 9 weight menjadi 400–800, sesuai class yang dipakai.
 - [x] `docs: rewrite readme with setup and deploy guide`
+- [x] `chore: rename the app to pedeef` (tambahan). Nama lama (idief, Pidief, ChatPDF, AI Chat PDF) diganti Pedeef di navbar, judul halaman, landing page, email magic link, README, `.env.example`, dan nama package. Screenshot `public/showcase.jpg` dan `public/tools.jpg` masih memakai branding lama dan perlu diambil ulang.
 
 ### Langkah deploy (manual, tanpa commit)
 

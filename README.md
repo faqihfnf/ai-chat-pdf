@@ -1,4 +1,4 @@
-# AI Chat PDF
+# Pedeef
 
 Upload a PDF and ask questions about it. Answers stream in and cite the pages they come from. Scanned PDFs work too, because every document goes through OCR.
 

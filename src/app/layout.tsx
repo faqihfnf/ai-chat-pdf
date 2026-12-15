@@ -26,8 +26,8 @@ const macondo = Macondo({
 });
 
 export const metadata: Metadata = {
-  title: "AI Chat PDF",
-  description: "AI Chat PDF Application",
+  title: "Pedeef",
+  description: "Chat with your PDFs and use free PDF tools.",
 };
 
 export default function RootLayout({

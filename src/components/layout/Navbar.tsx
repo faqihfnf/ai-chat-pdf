@@ -25,8 +25,8 @@ export default function Navbar() {
     <div className="fixed items-center justify-between flex w-full p-3 top-0 z-50 bg-white/10 backdrop-blur-md border-b-[1px] border-slate-300/20 h-14">
       {/* Logo */}
       <Link href="/" className="flex">
-        <Image src="/logo.png" width={40} height={40} alt="logo" className="" />{" "}
-        <span className="text-3xl bg-clip-text text-transparent bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 font-righteous font-extrabold mt-1 -ml-1.5">idief.</span>
+        <Image src="/logo.png" width={40} height={40} alt="Pedeef logo" className="" />{" "}
+        <span className="text-3xl bg-clip-text text-transparent bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 font-righteous font-extrabold mt-1 -ml-1.5">Pedeef.</span>
       </Link>
 
       {/* Desktop Menu */}

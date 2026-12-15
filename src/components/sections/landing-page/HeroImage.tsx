@@ -26,7 +26,7 @@ export default function HeroImage() {
             <div className="relative p-1 bg-gradient-to-r from-orange-100 via-rose-100 to-amber-100 rounded-2xl">
               <div className="bg-white/80 backdrop-blur-sm rounded-xl p-1">
                 <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.5 }}>
-                  <Image src="/showcase.jpg" width={900} height={600} alt="ChatPDF Showcase" className="rounded-lg h-auto w-full shadow-2xl" priority />
+                  <Image src="/showcase.jpg" width={900} height={600} alt="Pedeef chat screen" className="rounded-lg h-auto w-full shadow-2xl" priority />
                 </motion.div>
               </div>
             </div>
@@ -78,7 +78,7 @@ export default function HeroImage() {
             <div className="relative p-1 bg-gradient-to-r from-sky-100 via-cyan-100 to-emerald-100 rounded-2xl">
               <div className="bg-white/80 backdrop-blur-sm rounded-xl p-1">
                 <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.5 }}>
-                  <Image src="/tools.jpg" width={900} height={600} alt="ChatPDF Tools" className="rounded-lg h-auto w-full shadow-2xl" priority />
+                  <Image src="/tools.jpg" width={900} height={600} alt="Pedeef PDF tools" className="rounded-lg h-auto w-full shadow-2xl" priority />
                 </motion.div>
               </div>
             </div>
