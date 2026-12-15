@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Macondo, Poppins, Righteous } from "next/font/google";
+import { Macondo, Poppins, Righteous } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import QueryProvider from "@/components/layout/QueryProvider";
@@ -7,11 +7,10 @@ import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 
-const inter = Inter({ subsets: ["latin"] });
-
+// Only the weights the UI uses: normal, medium, semibold, bold and extrabold.
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const righteous = Righteous({
@@ -39,7 +38,7 @@ export default function RootLayout({
   return (
     <QueryProvider>
       <html lang="en" className={`${righteous.variable} ${macondo.variable}`} suppressHydrationWarning>
-        <body className={` ${poppins.className} ${inter.className}  antialiased`}>
+        <body className={`${poppins.className} antialiased`}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Navbar />
             <main className="min-h-screen overflow-x-hidden">{children}</main>
