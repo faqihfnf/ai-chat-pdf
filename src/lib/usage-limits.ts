@@ -3,8 +3,7 @@ import { and, count, eq, gt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { chats, messages, toolRuns } from "@/db/schema";
 
-/** Questions a user may ask per rolling 24 hours, across all their documents. */
-export const MAX_MESSAGES_PER_DAY = 50;
+export { MAX_MESSAGES_PER_DAY } from "@/lib/upload-limits";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A rolling window needs no timezone and no reset job: it counts the user's own questions

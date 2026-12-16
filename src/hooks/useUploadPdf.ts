@@ -10,15 +10,15 @@ export type UploadStage = "uploading" | "processing";
 
 async function readJson(res: Response) {
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.message || "File upload failed");
+  if (!res.ok) throw new Error(body?.message || "Upload gagal, coba lagi");
   return body;
 }
 
 export function dropRejectionMessage(rejections: FileRejection[]) {
   const code = rejections[0]?.errors[0]?.code;
-  if (code === "file-too-large") return `File is larger than ${MAX_PDF_SIZE_MB} MB`;
-  if (code === "too-many-files") return "Upload one PDF at a time";
-  return "Only PDF files are supported";
+  if (code === "file-too-large") return `File ini lebih dari ${MAX_PDF_SIZE_MB} MB. Pilih file yang lebih kecil.`;
+  if (code === "too-many-files") return "Pilih satu file saja.";
+  return "Hanya file PDF yang bisa dibaca.";
 }
 
 // Browser → R2 upload: reserve a chat, PUT the file to the presigned URL, then ask the
@@ -40,19 +40,19 @@ export function useUploadPdf() {
       );
 
       const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: file });
-      if (!put.ok) throw new Error("Upload to storage failed, please try again");
+      if (!put.ok) throw new Error("Upload ke penyimpanan gagal, coba lagi");
 
       setStage("processing");
       await readJson(await fetch(`/api/chat/${chatId}/complete`, { method: "POST" }));
       return { chatId: chatId as string };
     },
     onSuccess: ({ chatId }) => {
-      toast.success("Uploaded. Reading your document…");
+      toast.success("Terunggah. Pedeef sedang membaca dokumenmu.");
       router.push(`/chat/${chatId}`);
     },
     onError: (err) => {
       console.error(err);
-      toast.error(err.message || "File upload failed");
+      toast.error(err.message || "Upload gagal, coba lagi");
     },
     onSettled: () => {
       setStage(null);

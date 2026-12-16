@@ -189,3 +189,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero background: a faint dot grid that fades out toward the edges. */
+.hero-dot-grid {
+  position: relative;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.hero-dot-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, var(--canvas) 100%);
+  pointer-events: none;
+}
