@@ -15,10 +15,12 @@ export type PdfThumbGridProps = {
   width?: number;
   onPageCount?: (count: number) => void;
   renderItem: (pageNumber: number, renderPage: RenderPage) => ReactNode;
+  /** Page numbers in the order to render them. Defaults to 1..N. */
+  order?: number[];
   className?: string;
 };
 
-export default function PdfThumbGridImpl({ file, width = 132, onPageCount, renderItem, className }: PdfThumbGridProps) {
+export default function PdfThumbGridImpl({ file, width = 132, onPageCount, renderItem, order, className }: PdfThumbGridProps) {
   const [pageCount, setPageCount] = useState(0);
   const pages = useMemo(() => Array.from({ length: pageCount }, (_, i) => i + 1), [pageCount]);
 
@@ -41,7 +43,7 @@ export default function PdfThumbGridImpl({ file, width = 132, onPageCount, rende
       }
       className={className}
     >
-      {pages.map((pageNumber) =>
+      {(order && order.length === pageCount ? order : pages).map((pageNumber) =>
         renderItem(pageNumber, (options) => (
           <Page
             pageNumber={pageNumber}

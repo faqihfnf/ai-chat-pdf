@@ -244,7 +244,7 @@ Tiga tools baru tanpa library tambahan (pdf-lib, pdf.js, jszip, dnd-kit sudah te
 
 - [x] `feat(tools): add page numbers`. Posisi, format ("1" atau "Halaman 1 dari N"), nomor awal, halaman pertama boleh dilewati, pratinjau langsung.
 - [x] `feat(tools): convert pdf pages to jpg`. Kualitas sedang atau tinggi, satu JPG atau ZIP, batas jumlah halaman supaya browser di HP tidak kehabisan memori.
-- [ ] `feat(tools): organize pages by drag and drop`. Urutkan ulang halaman, dengan tombol naik/turun untuk keyboard.
+- [x] `feat(tools): organize pages by drag and drop`. Urutkan ulang halaman, dengan tombol naik/turun untuk keyboard.
 - [ ] Uji Unlock dengan PDF yang dikunci aplikasi lain (Word, Acrobat, atau qpdf), lalu `next build`.
 
 ## Catatan teknis
