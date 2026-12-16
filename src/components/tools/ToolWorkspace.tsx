@@ -51,9 +51,10 @@ export function Stats({ rows }: { rows: { label: string; value: string; accent?:
   );
 }
 
-export function RunButton({ disabled, onClick, children }: { disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+// type="submit" (without onClick) lets a form run the tool on Enter.
+export function RunButton({ disabled, onClick, type = "button", children }: { disabled?: boolean; onClick?: () => void; type?: "button" | "submit"; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="h-11 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-40">
+    <button type={type} onClick={onClick} disabled={disabled} className="h-11 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-40">
       {children}
     </button>
   );

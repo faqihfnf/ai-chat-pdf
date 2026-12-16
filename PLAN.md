@@ -236,7 +236,7 @@ Keputusan: keduanya berjalan sepenuhnya di browser dengan `@cantoo/pdf-lib` (for
 PDF to Word, Excel, dan PowerPoint tetap "Segera": API iLovePDF tidak punya konversi PDF ke Office, jadi butuh layanan pihak ketiga baru. Dikerjakan setelah deploy kalau dibutuhkan.
 
 - [x] `feat(pdf): protect and unlock helpers`. `protectPdf(file, password)` dan `unlockPdf(file, password)` di `src/lib/pdf-tools`, dengan pesan error berbahasa Indonesia untuk kata sandi salah dan file yang tidak terkunci.
-- [ ] `feat(tools): protect pdf with a password`. Kata sandi, konfirmasi, tombol tampilkan kata sandi.
+- [x] `feat(tools): protect pdf with a password`. Kata sandi, konfirmasi, tombol tampilkan kata sandi.
 - [ ] `feat(tools): unlock a password-protected pdf`. Deteksi apakah file terkunci sebelum meminta kata sandi.
 - [ ] `feat(tools): move unlock and protect out of upcoming`. Masuk ke `TOOLS`, keluar dari `UPCOMING_TOOLS`. Cek teks beranda dan Kebijakan Privasi yang menyebut jumlah atau daftar tools.
 
