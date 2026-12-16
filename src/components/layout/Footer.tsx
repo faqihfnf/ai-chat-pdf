@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wordmark } from "./Logo";
+import { LogoLockup } from "./Logo";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -13,7 +13,7 @@ export default function Footer() {
     <footer className="border-t border-line px-4 py-7 sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
         <p className="text-sm text-ink-2">
-          <Wordmark className="text-sm" />
+          <LogoLockup size={22} />
           <span aria-hidden="true" className="mx-2">
             &bull;
           </span>

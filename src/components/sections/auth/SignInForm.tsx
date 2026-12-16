@@ -61,7 +61,7 @@ export default function SignInForm({ callbackURL, hasError }: Props) {
   return (
     <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_2px_12px_rgba(24,24,27,0.03)]">
       <div className="mb-6 flex flex-col items-center text-center">
-        <LogoMark className="size-10" />
+        <LogoMark size={44} eager />
         <h1 className="mt-3 text-2xl font-extrabold text-ink">Masuk ke Pedeef</h1>
         <p className="mt-1 text-sm text-ink-2">Dokumen dan riwayat chat-mu tersimpan di akunmu.</p>
       </div>
