@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Macondo, Poppins, Righteous } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import QueryProvider from "@/components/layout/QueryProvider";
@@ -7,22 +7,18 @@ import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 
-// Only the weights the UI uses: normal, medium, semibold, bold and extrabold.
-const poppins = Poppins({
+// Plus Jakarta Sans, from the Jakarta foundry Tokotype, for every piece of text.
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
 });
 
-const righteous = Righteous({
+// Only for the small code-style labels (page numbers, step labels).
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-righteous",
-});
-
-const macondo = Macondo({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-macondo",
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains",
 });
 
 export const metadata: Metadata = {
@@ -37,8 +33,8 @@ export default function RootLayout({
 }>) {
   return (
     <QueryProvider>
-      <html lang="en" className={`${righteous.variable} ${macondo.variable}`} suppressHydrationWarning>
-        <body className={`${poppins.className} antialiased`}>
+      <html lang="id" className={`${jakarta.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+        <body>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Navbar />
             <main className="min-h-screen overflow-x-hidden">{children}</main>
