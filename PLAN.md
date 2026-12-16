@@ -182,6 +182,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(ui): add design tokens for light and dark themes`. Warna prototype sebagai CSS variable di `globals.css`, dengan perbaikan kontras: tombol utama `#C2410C` (teks putih 5,2:1, bukan `#EA580C` 3,6:1), teks oranye kecil `#C2410C`/`#9A3412`, hijau `#047857`, teks redup di mode gelap `#A8A29E`.
 - [x] `feat(ui): switch fonts to plus jakarta sans`. Poppins, Righteous, dan Macondo dihapus. JetBrains Mono ditambahkan hanya untuk label bergaya kode.
 - [x] `feat(ui): new header and footer`. Logo, menu Beranda / Tools / Chat dengan garis aktif, tombol tema, Masuk atau menu akun. Menu tetap bisa dipakai di layar 360 px.
+- [x] `feat(auth): restyle sign-in page in indonesian` (tambahan). Tombol "Masuk" di header mengarah ke halaman ini.
 - [ ] `chore(ui): remove unused landing components`. `sparkles`, `hero-highlight`, `cover`, `HeroImage`, `PlusPoint`, halaman `coming-soon`, `public/showcase.jpg`, `public/tools.jpg`.
 
 ### 9B. Beranda

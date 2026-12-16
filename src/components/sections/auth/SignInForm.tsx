@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Image from "next/image";
 import { Loader, MailCheck } from "lucide-react";
+import { LogoMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
@@ -18,7 +19,7 @@ export default function SignInForm({ callbackURL, hasError }: Props) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [error, setError] = useState<string | null>(hasError ? "That sign-in attempt failed or the link has expired. Please try again." : null);
+  const [error, setError] = useState<string | null>(hasError ? "Gagal masuk, atau link-nya sudah kedaluwarsa. Coba lagi." : null);
 
   const errorCallbackURL = `/sign-in?callbackURL=${encodeURIComponent(callbackURL)}&error=1`;
 
@@ -32,7 +33,7 @@ export default function SignInForm({ callbackURL, hasError }: Props) {
     });
     // On success the browser is redirected to Google, so only errors land here.
     if (error) {
-      setError(error.message ?? "Could not start Google sign-in.");
+      setError(error.message ?? "Tidak bisa membuka login Google. Coba lagi.");
       setIsGoogleLoading(false);
     }
   }
@@ -47,7 +48,7 @@ export default function SignInForm({ callbackURL, hasError }: Props) {
       errorCallbackURL,
     });
     if (error) {
-      setError(error.message ?? "Could not send the sign-in link.");
+      setError(error.message ?? "Link masuk gagal dikirim. Coba lagi.");
       setStatus("idle");
       return;
     }
@@ -57,50 +58,50 @@ export default function SignInForm({ callbackURL, hasError }: Props) {
   const isBusy = status === "sending" || isGoogleLoading;
 
   return (
-    <div className="w-full max-w-sm rounded-xl border border-orange-200/60 bg-white/80 p-6 shadow-lg backdrop-blur-sm">
+    <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_2px_12px_rgba(24,24,27,0.03)]">
       <div className="mb-6 flex flex-col items-center text-center">
-        <Image src="/logo.png" width={48} height={48} alt="" />
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">Sign in</h1>
-        <p className="mt-1 text-sm text-slate-600">Chat with your PDFs and use every PDF tool.</p>
+        <LogoMark className="size-10" />
+        <h1 className="mt-3 text-2xl font-extrabold text-ink">Masuk ke Pedeef</h1>
+        <p className="mt-1 text-sm text-ink-2">Dokumen dan riwayat chat-mu tersimpan di akunmu.</p>
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="mb-4 rounded-lg border border-danger-line bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {error}
         </p>
       )}
 
       {status === "sent" ? (
         <div className="flex flex-col items-center gap-3 text-center" aria-live="polite">
-          <MailCheck className="size-10 text-orange-500" />
-          <p className="text-sm text-slate-700">
-            We sent a sign-in link to <strong className="break-all">{email.trim()}</strong>. Open it on this device within 10 minutes.
+          <MailCheck className="size-10 text-brand-ink" aria-hidden="true" />
+          <p className="text-sm text-ink">
+            Link masuk sudah dikirim ke <strong className="break-all">{email.trim()}</strong>. Buka link itu di perangkat ini dalam 10 menit.
           </p>
-          <Button variant="ghost" size="sm" className="text-slate-700" onClick={() => setStatus("idle")}>
-            Use a different email
+          <Button variant="ghost" onClick={() => setStatus("idle")}>
+            Pakai email lain
           </Button>
         </div>
       ) : (
         <>
-          <Button variant="outline" size="lg" className="w-full" onClick={handleGoogle} disabled={isBusy}>
-            {isGoogleLoading ? <Loader className="animate-spin" /> : <Image src="/google.svg" width={16} height={16} alt="" />}
-            Continue with Google
+          <Button variant="outline" className="w-full" onClick={handleGoogle} disabled={isBusy}>
+            {isGoogleLoading ? <Loader className="animate-spin" aria-hidden="true" /> : <Image src="/google.svg" width={18} height={18} alt="" />}
+            Lanjut dengan Google
           </Button>
 
-          <div className="my-5 flex items-center gap-3 text-xs uppercase text-slate-500">
-            <span className="h-px flex-1 bg-slate-200" />
-            or
-            <span className="h-px flex-1 bg-slate-200" />
+          <div className="my-5 flex items-center gap-3 text-xs text-ink-2">
+            <span className="h-px flex-1 bg-line" />
+            atau pakai email
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           <form onSubmit={handleMagicLink} className="flex flex-col gap-3">
-            <label htmlFor="email" className="text-sm font-medium text-slate-700">
+            <label htmlFor="email" className="text-xs font-semibold text-ink">
               Email
             </label>
-            <Input id="email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isBusy} className="h-10 bg-white text-slate-900" />
-            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={isBusy || !email.trim()}>
-              {status === "sending" && <Loader className="animate-spin" />}
-              Email me a sign-in link
+            <Input id="email" type="email" required autoComplete="email" placeholder="email@contoh.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isBusy} className="h-11 rounded-xl bg-surface text-ink" />
+            <Button type="submit" className="w-full" disabled={isBusy || !email.trim()}>
+              {status === "sending" && <Loader className="animate-spin" aria-hidden="true" />}
+              Kirim link masuk
             </Button>
           </form>
         </>

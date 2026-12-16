@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { getSafeCallbackURL } from "@/lib/safe-callback-url";
 
 export const metadata: Metadata = {
-  title: "Sign in | Pedeef",
+  title: "Masuk | Pedeef",
 };
 
 type SignInPageProps = {
@@ -23,8 +23,10 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 pt-20 pb-10 bg-gradient-to-tr from-amber-100 via-orange-100 to-rose-200">
-      <SignInForm callbackURL={callbackURL} hasError={Boolean(params.error)} />
+    <div className="hero-dot-grid flex min-h-[calc(100dvh-3.5rem)] items-center justify-center px-4 py-10">
+      <div className="relative z-10 flex w-full justify-center">
+        <SignInForm callbackURL={callbackURL} hasError={Boolean(params.error)} />
+      </div>
     </div>
   );
 }
