@@ -1,29 +1,43 @@
-import { degrees, rgb, StandardFonts, type RGB } from "pdf-lib";
+import { degrees, rgb, StandardFonts } from "pdf-lib";
 import type { ProcessedFile } from "@/hooks/usePdfProcessor";
 import { loadPdf, PdfToolError } from "./load";
 
-export type WatermarkOptions = { text: string; opacity: number; fontSize: number; position: string; color: string };
+export type WatermarkPosition = "diagonal" | "center" | "top" | "bottom" | "tile";
+export type WatermarkOptions = { text: string; opacity: number; fontSize: number; position: WatermarkPosition; color: string };
+/** Where one copy of the text goes: its centre in PDF points from the bottom-left, and its angle counter-clockwise. */
+export type WatermarkSpot = { x: number; y: number; angle: number };
 
-const NAMED_COLORS: Record<string, RGB> = {
-  red: rgb(1, 0, 0),
-  blue: rgb(0, 0, 1),
-  green: rgb(0, 1, 0),
-  black: rgb(0, 0, 0),
-  gray: rgb(0.5, 0.5, 0.5),
-  white: rgb(1, 1, 1),
-};
-const MARGIN = 50;
+const MARGIN = 40;
+// Helvetica's cap height relative to the font size; used to centre the text vertically.
+const CAP_HEIGHT = 0.72;
 
-function toColor(color: string) {
-  const hex = /^#?([0-9a-f]{6})$/i.exec(color)?.[1];
-  if (!hex) return NAMED_COLORS[color] ?? NAMED_COLORS.red;
-  const value = parseInt(hex, 16);
+// Shared by the PDF writer and the on-screen preview so both put the text in the same place.
+export function watermarkSpots(position: WatermarkPosition, width: number, height: number, fontSize: number): WatermarkSpot[] {
+  const diagonal = (Math.atan2(height, width) * 180) / Math.PI;
+  const half = (fontSize * CAP_HEIGHT) / 2;
+  switch (position) {
+    case "center":
+      return [{ x: width / 2, y: height / 2, angle: 0 }];
+    case "top":
+      return [{ x: width / 2, y: height - MARGIN - half, angle: 0 }];
+    case "bottom":
+      return [{ x: width / 2, y: MARGIN + half, angle: 0 }];
+    case "tile":
+      return [0, 1, 2].flatMap((row) => [0, 1].map((col) => ({ x: (width * (col * 2 + 1)) / 4, y: (height * (row * 2 + 1)) / 6, angle: diagonal })));
+    default:
+      return [{ x: width / 2, y: height / 2, angle: diagonal }];
+  }
+}
+
+function toColor(hex: string) {
+  const value = parseInt(/^#?([0-9a-f]{6})$/i.exec(hex)?.[1] ?? "78716c", 16);
   return rgb(((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255);
 }
 
-// Stamps the text on every page. "default" is a 45° diagonal from near the bottom-left corner.
+// Stamps the text on every page.
 export async function watermarkPdf(file: File, options: WatermarkOptions): Promise<ProcessedFile> {
-  const text = options.text.trim() || "WATERMARK";
+  const text = options.text.trim();
+  if (!text) throw new PdfToolError("Tulis teks watermark dulu");
   const doc = await loadPdf(file);
   const font = await doc.embedFont(StandardFonts.Helvetica);
 
@@ -34,28 +48,24 @@ export async function watermarkPdf(file: File, options: WatermarkOptions): Promi
     // The built-in PDF fonts only cover Latin characters (WinAnsi).
     throw new PdfToolError("Teks watermark berisi karakter yang tidak bisa digambar font PDF. Pakai huruf Latin, angka, dan simbol umum.");
   }
-  const textHeight = font.heightAtSize(options.fontSize);
+  const capHeight = options.fontSize * CAP_HEIGHT;
   const color = toColor(options.color);
 
   for (const page of doc.getPages()) {
     const { width, height } = page.getSize();
-    const positions: Record<string, [number, number]> = {
-      "top-left": [MARGIN, height - MARGIN],
-      "top-right": [width - textWidth - MARGIN, height - MARGIN],
-      "bottom-left": [MARGIN, MARGIN],
-      "bottom-right": [width - textWidth - MARGIN, MARGIN],
-      center: [(width - textWidth) / 2, (height - textHeight) / 2],
-    };
-    const [x, y] = positions[options.position] ?? [100, 100];
-    page.drawText(text, {
-      x,
-      y,
-      size: options.fontSize,
-      font,
-      color,
-      opacity: options.opacity,
-      rotate: options.position in positions ? undefined : degrees(45),
-    });
+    for (const spot of watermarkSpots(options.position, width, height, options.fontSize)) {
+      // drawText rotates around its start point, so walk back from the centre along the angle.
+      const radians = (spot.angle * Math.PI) / 180;
+      page.drawText(text, {
+        x: spot.x - (textWidth / 2) * Math.cos(radians) + (capHeight / 2) * Math.sin(radians),
+        y: spot.y - (textWidth / 2) * Math.sin(radians) - (capHeight / 2) * Math.cos(radians),
+        size: options.fontSize,
+        font,
+        color,
+        opacity: options.opacity,
+        rotate: degrees(spot.angle),
+      });
+    }
   }
   return { data: await doc.save(), extension: "pdf" };
 }
