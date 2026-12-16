@@ -21,6 +21,7 @@ export const TOOLS: Tool[] = [
   { slug: "watermark", name: "Watermark PDF", category: "Keamanan", icon: Stamp, desc: "Tambahkan tanda air teks pada setiap halaman dokumen." },
   { slug: "img-to-pdf", name: "Image to PDF", category: "Konversi", icon: Image, desc: "Gabungkan gambar JPG/PNG menjadi satu file PDF rapi." },
   { slug: "remove", name: "Remove Page", category: "Atur Halaman", icon: FileMinus2, desc: "Hapus halaman yang tidak diperlukan dari dokumen PDF." },
+  { slug: "unlock", name: "Unlock PDF", category: "Keamanan", icon: Unlock, desc: "Buka PDF yang dikunci kata sandi atau dibatasi cetak dan salin." },
   { slug: "protect", name: "Protect PDF", category: "Keamanan", icon: Lock, desc: "Kunci PDF dengan kata sandi. Kata sandinya tidak pernah meninggalkan browser-mu." },
 ];
 
@@ -29,7 +30,6 @@ export type UpcomingTool = Omit<Tool, "slug" | "needsSignIn"> & { id: string };
 // Shown in the tools directory with a "Segera" label. Not links: there is nothing to open yet.
 export const UPCOMING_TOOLS: UpcomingTool[] = [
   { id: "word", name: "PDF to Word", category: "Konversi", icon: FileText, desc: "Konversi PDF menjadi dokumen DOCX yang bisa diedit." },
-  { id: "unlock", name: "Unlock PDF", category: "Keamanan", icon: Unlock, desc: "Buka proteksi kata sandi pada file PDF." },
   { id: "excel", name: "PDF to Excel", category: "Konversi", icon: Sheet, desc: "Ekstrak tabel PDF ke lembar kerja spreadsheet." },
   { id: "ppt", name: "PDF to PowerPoint", category: "Konversi", icon: Presentation, desc: "Ubah halaman PDF menjadi slide presentasi." },
 ];

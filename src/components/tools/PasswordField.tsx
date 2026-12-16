@@ -10,8 +10,8 @@ type Props = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** "new-password" when setting one, "current-password" when typing an existing one. */
-  autoComplete: "new-password" | "current-password";
+  /** "new-password" when setting one; "off" for a file's password, which is not a site login. */
+  autoComplete: "new-password" | "off";
   /** Shown under the field and linked with aria-describedby. */
   hint?: string;
   invalid?: boolean;
