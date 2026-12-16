@@ -200,7 +200,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(tools): shared four-step tool layout`. Unggah, atur (pratinjau kiri + pengaturan kanan), proses, unduh.
 - [x] `feat(tools): new tools directory`. Kategori dan pencarian, hanya 7 tools yang ada.
 - [x] `fix(tools): indonesian error messages`. Pesan `PdfToolError` tampil langsung ke pengguna.
-- [ ] `feat(tools): merge with drag to reorder and output name`
+- [x] `feat(tools): merge with drag to reorder and output name`
 - [ ] `feat(tools): split by picking pages, ranges, or every page`
 - [ ] `feat(tools): rotate single pages or all pages`
 - [ ] `feat(tools): remove pages from thumbnails`
