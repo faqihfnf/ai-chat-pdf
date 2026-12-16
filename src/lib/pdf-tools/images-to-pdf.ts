@@ -20,13 +20,13 @@ export async function imagesToPdf(files: File[]): Promise<ProcessedFile> {
   for (const file of files) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const kind = imageKind(bytes);
-    if (!kind) throw new PdfToolError(`"${file.name}" is not a JPG or PNG image`);
+    if (!kind) throw new PdfToolError(`"${file.name}" bukan gambar JPG atau PNG`);
 
     let image;
     try {
       image = kind === "png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
     } catch {
-      throw new PdfToolError(`"${file.name}" could not be read. Make sure it is a valid image.`);
+      throw new PdfToolError(`"${file.name}" tidak bisa dibaca. Pastikan file-nya gambar yang valid.`);
     }
 
     const scale = Math.min(1, MAX_WIDTH / image.width, MAX_HEIGHT / image.height);

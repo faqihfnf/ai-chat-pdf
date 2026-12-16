@@ -19,11 +19,11 @@ export async function compressPdf(file: File, level: CompressionLevel): Promise<
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fileName: file.name, fileSize: file.size, contentType: "application/pdf" }),
     }),
-    "Could not start compression",
+    "Kompresi tidak bisa dimulai",
   );
 
   const upload = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: file });
-  if (!upload.ok) throw new PdfToolError("Upload failed. Please try again.");
+  if (!upload.ok) throw new PdfToolError("Upload gagal, coba lagi.");
 
   const { downloadUrl, originalSize, compressedSize } = await readJson(
     await fetch(`/api/tools/compress/${runId}`, {
@@ -31,16 +31,16 @@ export async function compressPdf(file: File, level: CompressionLevel): Promise<
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ level }),
     }),
-    "Compression failed",
+    "Kompresi gagal",
   );
 
   const download = await fetch(downloadUrl);
-  if (!download.ok) throw new PdfToolError("Could not download the compressed PDF. Please try again.");
+  if (!download.ok) throw new PdfToolError("PDF hasil kompresi tidak bisa diunduh, coba lagi.");
 
   const saved = originalSize - compressedSize;
   const message =
     saved > 0
-      ? `Reduced by ${Math.round((saved / originalSize) * 100)}% (${formatFileSize(originalSize)} → ${formatFileSize(compressedSize)})`
-      : "This PDF is already well compressed, so the size did not go down.";
+      ? `Berkurang ${Math.round((saved / originalSize) * 100)}% (${formatFileSize(originalSize)} menjadi ${formatFileSize(compressedSize)})`
+      : "PDF ini sudah cukup padat, jadi ukurannya tidak berkurang.";
   return { data: await download.blob(), extension: "pdf", message };
 }

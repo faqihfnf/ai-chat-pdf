@@ -5,7 +5,7 @@ import { parsePageSelection } from "./pages";
 
 // Rotates every page, or only the selected ones ("1-3,5"), clockwise by the given angle.
 export async function rotatePdf(file: File, angle: number, selection: "all" | string): Promise<ProcessedFile> {
-  if (![90, 180, 270].includes(angle)) throw new PdfToolError("Rotation must be 90, 180 or 270 degrees");
+  if (![90, 180, 270].includes(angle)) throw new PdfToolError("Rotasi harus 90, 180, atau 270 derajat");
   const doc = await loadPdf(file);
   const pages = doc.getPages();
   const indices = selection === "all" ? pages.map((_, i) => i) : parsePageSelection(selection, pages.length);

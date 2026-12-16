@@ -10,7 +10,7 @@ export async function loadPdf(file: File) {
   } catch (error) {
     const encrypted = error instanceof Error && /encrypt/i.test(error.message);
     throw new PdfToolError(
-      encrypted ? `"${file.name}" is password-protected. Remove the password and try again.` : `"${file.name}" could not be read. Make sure it is a valid PDF.`,
+      encrypted ? `"${file.name}" dilindungi kata sandi. Hapus kata sandinya lalu coba lagi.` : `"${file.name}" tidak bisa dibaca. Pastikan file-nya PDF yang valid.`,
     );
   }
 }

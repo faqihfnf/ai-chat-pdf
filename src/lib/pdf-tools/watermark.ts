@@ -32,7 +32,7 @@ export async function watermarkPdf(file: File, options: WatermarkOptions): Promi
     textWidth = font.widthOfTextAtSize(text, options.fontSize);
   } catch {
     // The built-in PDF fonts only cover Latin characters (WinAnsi).
-    throw new PdfToolError("The watermark text has characters the PDF font cannot draw. Use Latin letters, numbers and common symbols.");
+    throw new PdfToolError("Teks watermark berisi karakter yang tidak bisa digambar font PDF. Pakai huruf Latin, angka, dan simbol umum.");
   }
   const textHeight = font.heightAtSize(options.fontSize);
   const color = toColor(options.color);

@@ -10,7 +10,7 @@ const range = (start: number, end: number) => Array.from({ length: end - start +
 function parsePageNumber(text: string, totalPages: number) {
   const page = Number(text.trim());
   if (!Number.isInteger(page) || page < 1 || page > totalPages) {
-    throw new PdfToolError(`Page "${text.trim()}" is not between 1 and ${totalPages}`);
+    throw new PdfToolError(`Halaman "${text.trim()}" tidak ada di antara 1 dan ${totalPages}`);
   }
   return page;
 }
@@ -20,7 +20,7 @@ function planParts(method: SplitMethod, value: string, totalPages: number): Part
   switch (method) {
     case "pages": {
       const size = Number(value);
-      if (!Number.isInteger(size) || size < 1) throw new PdfToolError("Pages per file must be a whole number of at least 1");
+      if (!Number.isInteger(size) || size < 1) throw new PdfToolError("Halaman per file harus bilangan bulat, minimal 1");
       const parts: Part[] = [];
       for (let start = 1; start <= totalPages; start += size) {
         const end = Math.min(start + size - 1, totalPages);
@@ -33,7 +33,7 @@ function planParts(method: SplitMethod, value: string, totalPages: number): Part
         const [startText, endText = startText] = item.split("-");
         const start = parsePageNumber(startText, totalPages);
         const end = parsePageNumber(endText, totalPages);
-        if (start > end) throw new PdfToolError(`Range "${item.trim()}" starts after it ends`);
+        if (start > end) throw new PdfToolError(`Rentang "${item.trim()}" dimulai setelah akhirnya`);
         return { name: `pages_${start}-${end}`, indices: range(start - 1, end - 1) };
       });
     case "single":
@@ -50,7 +50,7 @@ function planParts(method: SplitMethod, value: string, totalPages: number): Part
 export async function splitPdf(file: File, method: SplitMethod, value: string): Promise<ProcessedFile> {
   const source = await loadPdf(file);
   const parts = planParts(method, value, source.getPageCount());
-  if (parts.length === 0) throw new PdfToolError("No valid page ranges to split");
+  if (parts.length === 0) throw new PdfToolError("Tidak ada rentang halaman yang valid untuk dipisah");
 
   const outputs: { name: string; data: Uint8Array }[] = [];
   for (const part of parts) {
