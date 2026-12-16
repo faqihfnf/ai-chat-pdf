@@ -145,6 +145,82 @@ Yang perlu disiapkan: `SUMOPOD_API_KEY` dan `LLAMA_CLOUD_API_KEY`.
 6. Di R2, tambahkan origin production ke CORS dan buat lifecycle rule yang menghapus prefix `tmp/` setelah 1 hari.
 7. Lakukan smoke test: login, upload, chat, semua tools.
 
+## Fase 9: Redesign UI (dari prototype `docs/pefeef.html`)
+
+Prototype adalah acuan tampilan dan alur, bukan kode yang disalin: isinya Tailwind CDN dan JavaScript manual, sedangkan aplikasinya Next.js 16 + Tailwind 4 + komponen React. Setiap halaman dibangun ulang sebagai komponen, memakai data asli dari API.
+
+Aturan tambahan untuk fase ini:
+
+- Antislop mode during. Setiap PR halaman diakhiri Delivery Gate (kontras AA, keyboard, mobile 360 px, light dan dark).
+- Tidak ada klaim, angka, atau dokumen contoh yang tidak nyata. Angka batas diambil dari `src/lib/upload-limits.ts` dan `src/lib/usage-limits.ts`, bukan ditulis ulang.
+- Tools yang belum ada tidak ditampilkan.
+
+### Keputusan (16 Desember 2026)
+
+- Semua bagian dan gaya prototype dipertahankan, termasuk latar titik-titik di hero, "Cara kerjanya" yang beranimasi, label bergaya kode, ikon di kartu, tab skenario, dan banner penutup. Ini pilihan pemilik walaupun antislop menandainya.
+- Animasi yang berjalan terus tetap ikut aturan aksesibilitas: berhenti saat `prefers-reduced-motion`, dan ada tombol jeda karena bergerak lebih dari 5 detik.
+- Font: Plus Jakarta Sans untuk semua teks. JetBrains Mono hanya untuk label bergaya kode yang dipertahankan.
+- Tidak ada dokumen contoh. Dibuang: baris "Atau coba contoh" di hero, tombol "Coba dengan file contoh" di halaman tool, dan "+ Tambah PDF Contoh" di sidebar chat.
+- Tools yang belum ada tidak ditampilkan. Dibuang: kartu "Segera", lencana "7 Aktif · 5 Segera", dan saklar "Tampilkan yang Segera Hadir". Jumlah tools di teks ("Lihat semua 7 tools") dihitung dari data.
+- Klaim yang tidak sesuai dibuang atau diganti dengan yang benar:
+
+| Di prototype | Diganti menjadi | Dasar |
+|---|---|---|
+| Judul `Pedeef. — AI Chat PDF & Tools` | `Pedeef, chat PDF dan tools PDF` | Tanpa em dash |
+| "Gratis 3 dokumen dan 50 pertanyaan per hari" | "Gratis: simpan sampai 3 dokumen, 50 pertanyaan per hari" | Batas dokumen per akun, bukan per hari |
+| FAQ: semua tools tanpa login | Enam tools tanpa login. Kompres perlu masuk, maksimal 10 kali per hari | Kompres memakai server |
+| "TLS 1.3 · AES-256" | "HTTPS · AES-256" | R2 mengenkripsi objek dengan AES-256. Versi TLS tidak bisa dijamin |
+| "Tidak dipakai melatih AI pihak mana pun" | "Penyedia AI kami, Sumopod dan LlamaParse, menyatakan tidak memakai isi dokumen untuk melatih model" | Halaman utama Sumopod dan dokumentasi LlamaParse. LlamaParse menyimpan file di cache hingga 48 jam, jadi ini dicantumkan di Kebijakan Privasi |
+| "File otomatis terhapus setelah selesai" (halaman tool) | "Diproses di browser-mu, file tidak di-upload". Khusus kompres: "Diproses lewat iLovePDF, file dihapus dari server kami dalam 24 jam" | Enam tools tidak meng-upload apa pun |
+| Kartu "Cara kerjanya" langkah 3: "Pendapatan naik 24,5% menjadi Rp 142,8 M" | Contoh tanya jawab tanpa angka | Angka karangan |
+| Tab skenario Bisnis dan Legal dengan jawaban, angka, dan pasal karangan | Tiap tab berisi contoh pertanyaan dan tools yang relevan, tanpa jawaban atau kutipan karangan | Tidak ada dokumen sungguhan di baliknya |
+| Hero setelah login: "Terindeks · 12 halaman siap ditanya" lalu "Buka di Chat AI" | Langsung diarahkan ke `/chat/<id>`, status baca halaman tampil di sana | Proses baca butuh beberapa detik, statusnya baru diketahui di halaman chat |
+| "15 halaman terindeks", "1 / 3" | Dari `pageCount` dan jumlah dokumen sungguhan | |
+
+### 9A. Fondasi
+
+- [ ] `feat(ui): add design tokens for light and dark themes`. Warna prototype sebagai CSS variable di `globals.css`, dengan perbaikan kontras: tombol utama `#C2410C` (teks putih 5,2:1, bukan `#EA580C` 3,6:1), teks oranye kecil `#C2410C`/`#9A3412`, hijau `#047857`, teks redup di mode gelap `#A8A29E`.
+- [ ] `feat(ui): switch fonts to plus jakarta sans`. Poppins, Righteous, dan Macondo dihapus. JetBrains Mono ditambahkan hanya untuk label bergaya kode.
+- [ ] `feat(ui): new header and footer`. Logo, menu Beranda / Tools / Chat dengan garis aktif, tombol tema, Masuk atau menu akun. Menu tetap bisa dipakai di layar 360 px.
+- [ ] `chore(ui): remove unused landing components`. `sparkles`, `hero-highlight`, `cover`, `HeroImage`, `PlusPoint`, halaman `coming-soon`, `public/showcase.jpg`, `public/tools.jpg`.
+
+### 9B. Beranda
+
+- [ ] `feat(home): hero with upload card`. Keadaan: kosong (dropzone), file dipilih + masuk, link email terkirim, error (bukan PDF, lebih dari 10 MB).
+- [ ] `feat(upload): keep the picked file across sign in`. File disimpan di IndexedDB sebelum redirect Google atau magic link, lalu diunggah otomatis setelah login dan pengguna diarahkan ke `/chat/<id>`. File dihapus dari IndexedDB setelah terunggah atau setelah 1 jam. Kalau link dibuka di browser lain, tampil "Pilih ulang file kamu".
+- [ ] `feat(home): citation demo section`. Sesuai prototype, nomor halaman bisa diklik.
+- [ ] `feat(home): how it works section`. Tiga langkah beranimasi, dengan tombol jeda dan `prefers-reduced-motion`.
+- [ ] `feat(home): use case tabs`. Mahasiswa dan riset, laporan bisnis, kontrak dan legal: contoh pertanyaan dan tools yang relevan.
+- [ ] `feat(home): tools, privacy, faq, and closing sections`. Teks privasi dan FAQ memakai versi yang sudah dikoreksi di tabel keputusan.
+
+### 9C. Tools
+
+- [ ] `feat(pdf): render page thumbnails with pdf.js`. Hook bersama untuk pisah, putar, hapus, dan pratinjau. `pdfjs-dist` dimuat hanya di halaman yang butuh.
+- [ ] `feat(tools): shared four-step tool layout`. Unggah, atur (pratinjau kiri + pengaturan kanan), proses, unduh.
+- [ ] `feat(tools): new tools directory`. Kategori dan pencarian, hanya 7 tools yang ada.
+- [ ] `feat(tools): merge with drag to reorder and output name`
+- [ ] `feat(tools): split by picking pages, ranges, or every page`
+- [ ] `feat(tools): rotate single pages or all pages`
+- [ ] `feat(tools): remove pages from thumbnails`
+- [ ] `feat(tools): watermark with live preview, position, opacity, size, color`
+- [ ] `feat(tools): image to pdf with paper size, orientation, margin`. Opsi baru di `imagesToPdf`.
+- [ ] `feat(tools): compress with level picker and real size comparison`. Ukuran sebelum dan sesudah diambil dari respons API, bukan perkiraan.
+
+### 9D. Chat
+
+- [ ] `refactor(routes): move dashboard to /chat`. `/dashboard` dan `/dashboard/chat/<id>` dialihkan permanen ke `/chat` dan `/chat/<id>`.
+- [ ] `feat(chat): pdf.js viewer with page jump and zoom`. Mengganti `<iframe>`, karena iframe tidak bisa diperintah lompat ke halaman tertentu.
+- [ ] `feat(ai): fixed citation format`. Prompt meminta format tetap `[hlm. N]`. Renderer mengubahnya jadi tombol yang membuka halaman itu dan menandai passage yang dipakai (dicocokkan lewat text layer pdf.js).
+- [ ] `feat(chat): three-pane workspace with mobile tabs`. Daftar dokumen, viewer, chat. Di HP menjadi dua tab: Dokumen dan Chat.
+- [ ] `feat(chat): show document and daily question quota`. Butuh endpoint kecil untuk jumlah pesan hari ini.
+- [ ] `feat(chat): suggested questions`. Mulai dengan pertanyaan umum ("Ringkas poin utama", "Apa kesimpulannya?").
+- [ ] `feat(chat): clear chat history`. Endpoint baru untuk menghapus pesan satu dokumen.
+
+### 9E. Penutup
+
+- [ ] `feat: privacy policy and terms pages`. Wajib ada karena aplikasi meminta email.
+- [ ] Click-through semua halaman di light dan dark, lebar 360 px dan 1440 px, hanya keyboard. Lalu `next build`.
+
 ## Catatan teknis
 
 ### Alur upload
