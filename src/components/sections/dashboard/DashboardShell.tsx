@@ -7,7 +7,7 @@ import ChatSidebar from "./ChatSidebar";
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const isMobile = UseMediaQuery("(max-width: 768px)");
   return (
-    <div className="h-[calc(100vh)] mt-10">
+    <div className="h-[calc(100dvh-3.5rem)]">
       <ResizablePanelGroup direction={isMobile ? "vertical" : "horizontal"}>
         <ChatSidebar />
         {children}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import QueryProvider from "@/components/layout/QueryProvider";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
@@ -37,8 +37,8 @@ export default function RootLayout({
         <body>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Navbar />
-            <main className="min-h-screen overflow-x-hidden">{children}</main>
-            <Toaster />
+            <main className="min-h-[calc(100dvh-3.5rem)] overflow-x-hidden">{children}</main>
+            <Toaster position="bottom-right" />
             <Footer />
           </ThemeProvider>
         </body>
