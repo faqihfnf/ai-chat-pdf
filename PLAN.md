@@ -183,7 +183,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(ui): switch fonts to plus jakarta sans`. Poppins, Righteous, dan Macondo dihapus. JetBrains Mono ditambahkan hanya untuk label bergaya kode.
 - [x] `feat(ui): new header and footer`. Logo, menu Beranda / Tools / Chat dengan garis aktif, tombol tema, Masuk atau menu akun. Menu tetap bisa dipakai di layar 360 px.
 - [x] `feat(auth): restyle sign-in page in indonesian` (tambahan). Tombol "Masuk" di header mengarah ke halaman ini.
-- [ ] `chore(ui): remove unused landing components`. `sparkles`, `hero-highlight`, `cover`, `HeroImage`, `PlusPoint`, halaman `coming-soon`, `public/showcase.jpg`, `public/tools.jpg`.
+- [x] `chore(ui): remove unused landing components`. `sparkles`, `hero-highlight`, `cover`, `HeroImage`, `PlusPoint`, halaman `coming-soon`, `public/showcase.jpg`, `public/tools.jpg`.
 
 ### 9B. Beranda
 
@@ -198,7 +198,7 @@ Aturan tambahan untuk fase ini:
 
 - [x] `feat(pdf): render page thumbnails with pdf.js`. Hook bersama untuk pisah, putar, hapus, dan pratinjau. `pdfjs-dist` dimuat hanya di halaman yang butuh.
 - [x] `feat(tools): shared four-step tool layout`. Unggah, atur (pratinjau kiri + pengaturan kanan), proses, unduh.
-- [ ] `feat(tools): new tools directory`. Kategori dan pencarian, hanya 7 tools yang ada.
+- [x] `feat(tools): new tools directory`. Kategori dan pencarian, hanya 7 tools yang ada.
 - [ ] `feat(tools): merge with drag to reorder and output name`
 - [ ] `feat(tools): split by picking pages, ranges, or every page`
 - [ ] `feat(tools): rotate single pages or all pages`
