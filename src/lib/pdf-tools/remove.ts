@@ -1,4 +1,4 @@
-import type { ProcessedFile } from "@/hooks/usePdfProcessor";
+import type { ProcessedFile } from "@/lib/pdf-tools/types";
 import { loadPdf, PdfToolError } from "./load";
 
 // Removes the pages at the given 0-based indices; at least one page must remain.

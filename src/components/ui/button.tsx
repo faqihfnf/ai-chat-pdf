@@ -23,8 +23,6 @@ const buttonVariants = cva(
         lg: "h-12 px-6 has-[>svg]:px-5",
         icon: "size-11",
         "icon-sm": "size-9",
-        // Legacy, removed with the old tool pages.
-        xl: "h-12 px-8",
       },
     },
     defaultVariants: {

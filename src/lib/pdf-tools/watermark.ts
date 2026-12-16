@@ -1,5 +1,5 @@
 import { degrees, rgb, StandardFonts } from "pdf-lib";
-import type { ProcessedFile } from "@/hooks/usePdfProcessor";
+import type { ProcessedFile } from "@/lib/pdf-tools/types";
 import { loadPdf, PdfToolError } from "./load";
 
 export type WatermarkPosition = "diagonal" | "center" | "top" | "bottom" | "tile";

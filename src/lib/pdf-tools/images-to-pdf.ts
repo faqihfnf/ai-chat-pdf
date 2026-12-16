@@ -1,5 +1,5 @@
 import { PageSizes, PDFDocument } from "pdf-lib";
-import type { ProcessedFile } from "@/hooks/usePdfProcessor";
+import type { ProcessedFile } from "@/lib/pdf-tools/types";
 import { PdfToolError } from "./load";
 
 export type PaperSize = "a4" | "letter" | "fit";

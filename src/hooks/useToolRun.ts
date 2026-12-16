@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import type { ProcessedFile } from "@/hooks/usePdfProcessor";
+import type { ProcessedFile } from "@/lib/pdf-tools/types";
 import { PdfToolError } from "@/lib/pdf-tools/load";
 
 export type ToolStage = "upload" | "workspace" | "processing" | "done";
