@@ -16,8 +16,6 @@ const buttonVariants = cva(
         secondary: "bg-subtle text-ink hover:bg-line",
         ghost: "text-ink-2 hover:bg-subtle hover:text-ink",
         link: "text-brand-ink underline-offset-4 hover:underline",
-        // Legacy, removed with the old landing page.
-        tertiary: "bg-primary text-primary-foreground hover:bg-primary-hover",
       },
       size: {
         default: "h-11 px-4 has-[>svg]:px-3.5",
