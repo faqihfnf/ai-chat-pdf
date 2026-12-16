@@ -161,7 +161,7 @@ Aturan tambahan untuk fase ini:
 - Animasi yang berjalan terus tetap ikut aturan aksesibilitas: berhenti saat `prefers-reduced-motion`, dan ada tombol jeda karena bergerak lebih dari 5 detik.
 - Font: Plus Jakarta Sans untuk semua teks. JetBrains Mono hanya untuk label bergaya kode yang dipertahankan.
 - Tidak ada dokumen contoh. Dibuang: baris "Atau coba contoh" di hero, tombol "Coba dengan file contoh" di halaman tool, dan "+ Tambah PDF Contoh" di sidebar chat.
-- Tools yang belum ada tidak ditampilkan. Dibuang: kartu "Segera", lencana "7 Aktif · 5 Segera", dan saklar "Tampilkan yang Segera Hadir". Jumlah tools di teks ("Lihat semua 7 tools") dihitung dari data.
+- Tools yang belum ada tetap tampil sebagai kartu "Segera" yang tidak bisa diklik, dengan lencana "7 Aktif · 5 Segera". Yang dibuang hanya saklar "Tampilkan yang Segera Hadir" (koreksi pengguna, 16 Desember 2026). Jumlah tools di teks ("Lihat semua 7 tools") dihitung dari data.
 - Klaim yang tidak sesuai dibuang atau diganti dengan yang benar:
 
 | Di prototype | Diganti menjadi | Dasar |
@@ -199,6 +199,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(pdf): render page thumbnails with pdf.js`. Hook bersama untuk pisah, putar, hapus, dan pratinjau. `pdfjs-dist` dimuat hanya di halaman yang butuh.
 - [x] `feat(tools): shared four-step tool layout`. Unggah, atur (pratinjau kiri + pengaturan kanan), proses, unduh.
 - [x] `feat(tools): new tools directory`. Kategori dan pencarian, hanya 7 tools yang ada.
+- [x] `feat(tools): show upcoming tools as cards`. Lima tools "Segera" tampil sebagai kartu non-link, ikut filter kategori dan pencarian.
 - [x] `fix(tools): indonesian error messages`. Pesan `PdfToolError` tampil langsung ke pengguna.
 - [x] `feat(tools): merge with drag to reorder and output name`
 - [x] `feat(tools): split by picking pages, ranges, or every page`

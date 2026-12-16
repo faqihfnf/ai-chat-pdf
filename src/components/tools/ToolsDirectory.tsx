@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { TOOL_CATEGORIES, TOOLS, type ToolCategory } from "@/lib/tools";
+import { TOOL_CATEGORIES, TOOLS, UPCOMING_TOOLS, type ToolCategory } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 type Filter = "Semua" | ToolCategory;
@@ -13,13 +13,18 @@ export default function ToolsDirectory() {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
 
-  const list = TOOLS.filter((tool) => (category === "Semua" || tool.category === category) && (!q || tool.name.toLowerCase().includes(q) || tool.desc.toLowerCase().includes(q)));
+  const matches = (tool: { name: string; desc: string; category: ToolCategory }) => (category === "Semua" || tool.category === category) && (!q || tool.name.toLowerCase().includes(q) || tool.desc.toLowerCase().includes(q));
+  const list = TOOLS.filter(matches);
+  const upcoming = UPCOMING_TOOLS.filter(matches);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <div className="mb-7">
         <h1 className="mb-1.5 text-3xl font-extrabold text-ink">Koleksi PDF Tools</h1>
         <p className="text-sm text-ink-2">Semua utilitas yang kamu butuhkan untuk mengatur, mengompres, dan mengonversi PDF.</p>
+        <p className="mt-2 font-mono text-[11px] text-ink-3">
+          {TOOLS.length} Aktif &bull; {UPCOMING_TOOLS.length} Segera
+        </p>
       </div>
 
       <div className="mb-7 flex flex-col justify-between gap-4 border-b border-line pb-4 lg:flex-row lg:items-center">
@@ -52,7 +57,7 @@ export default function ToolsDirectory() {
         </div>
       </div>
 
-      {list.length === 0 ? (
+      {list.length + upcoming.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line py-12 text-center text-sm text-ink-2">
           Tool &quot;{query.trim()}&quot; tidak ditemukan.{" "}
           <button
@@ -84,6 +89,21 @@ export default function ToolsDirectory() {
               </div>
               <span className="mt-4 font-mono text-[10px] text-ink-3 uppercase">{tool.category}</span>
             </Link>
+          ))}
+          {upcoming.map((tool) => (
+            <div key={tool.id} className="flex flex-col justify-between rounded-xl border border-dashed border-line-strong bg-canvas p-5">
+              <div>
+                <div className="mb-4 flex items-start justify-between">
+                  <div aria-hidden="true" className="flex size-9 items-center justify-center rounded-lg border border-line bg-subtle text-ink-3">
+                    <tool.icon className="size-[18px]" />
+                  </div>
+                  <span className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-2">Segera</span>
+                </div>
+                <h2 className="mb-1 text-[15px] font-bold text-ink-2">{tool.name}</h2>
+                <p className="text-xs leading-relaxed text-ink-2">{tool.desc}</p>
+              </div>
+              <span className="mt-4 font-mono text-[10px] text-ink-3 uppercase">{tool.category}</span>
+            </div>
           ))}
         </div>
       )}
