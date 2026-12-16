@@ -39,11 +39,11 @@ export default function HeroSection() {
           size={"xl"}
         >
           {session ? (
-            <Link href="/dashboard">
+            <Link href="/chat">
               <LayoutDashboard className="size-5" /> Dashboard
             </Link>
           ) : (
-            <Link href="/sign-in?callbackURL=%2Fdashboard">
+            <Link href="/sign-in?callbackURL=%2Fchat">
               <BotMessageSquare className="size-5" />
               Start Chat
             </Link>

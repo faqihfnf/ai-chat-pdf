@@ -32,7 +32,7 @@ export default function Navbar() {
       {/* Desktop Menu */}
       {isSignedIn && !isHome && (
         <div className="hidden md:flex items-center gap-4 dark:text-orange-500">
-          <Link href="/dashboard" className={linkClass("/dashboard")}>
+          <Link href="/chat" className={linkClass("/chat")}>
             Chat
           </Link>
           <Link href="/tools" className={linkClass("/tools")}>
@@ -64,7 +64,7 @@ export default function Navbar() {
       {/* Mobile Dropdown */}
       {isOpen && (
         <div className="absolute top-14 right-0 bg-white dark:bg-slate-900 w-full shadow-lg py-2 md:hidden">
-          <Link href="/dashboard" className={`block px-4 py-2 ${pathname === "/dashboard" ? "text-orange-500" : "hover:bg-slate-100 dark:hover:bg-slate-800"}`} onClick={() => setIsOpen(false)}>
+          <Link href="/chat" className={`block px-4 py-2 ${pathname === "/chat" ? "text-orange-500" : "hover:bg-slate-100 dark:hover:bg-slate-800"}`} onClick={() => setIsOpen(false)}>
             Chat
           </Link>
           <Link href="/tools" className={`block px-4 py-2 ${pathname === "/tools" ? "text-orange-500" : "hover:bg-slate-100 dark:hover:bg-slate-800"}`} onClick={() => setIsOpen(false)}>

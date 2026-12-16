@@ -208,7 +208,7 @@ Aturan tambahan untuk fase ini:
 
 ### 9D. Chat
 
-- [ ] `refactor(routes): move dashboard to /chat`. `/dashboard` dan `/dashboard/chat/<id>` dialihkan permanen ke `/chat` dan `/chat/<id>`.
+- [x] `refactor(routes): move dashboard to /chat`. `/dashboard` dan `/dashboard/chat/<id>` dialihkan permanen ke `/chat` dan `/chat/<id>`.
 - [ ] `feat(chat): pdf.js viewer with page jump and zoom`. Mengganti `<iframe>`, karena iframe tidak bisa diperintah lompat ke halaman tertentu.
 - [ ] `feat(ai): fixed citation format`. Prompt meminta format tetap `[hlm. N]`. Renderer mengubahnya jadi tombol yang membuka halaman itu dan menandai passage yang dipakai (dicocokkan lewat text layer pdf.js).
 - [ ] `feat(chat): three-pane workspace with mobile tabs`. Daftar dokumen, viewer, chat. Di HP menjadi dua tab: Dokumen dan Chat.

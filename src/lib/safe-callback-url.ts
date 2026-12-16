@@ -1,4 +1,4 @@
-export const DEFAULT_CALLBACK_URL = "/dashboard";
+export const DEFAULT_CALLBACK_URL = "/chat";
 
 // Only allow same-site relative paths, so a crafted ?callbackURL= cannot
 // send a user to another site after sign-in ("//evil.com" and "/\evil.com"

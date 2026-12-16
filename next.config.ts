@@ -3,7 +3,13 @@ import type { NextConfig } from "next";
 import "./src/env";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The signed-in pages moved from /dashboard to /chat; keep old links and bookmarks working.
+  async redirects() {
+    return [
+      { source: "/dashboard", destination: "/chat", permanent: true },
+      { source: "/dashboard/chat/:id", destination: "/chat/:id", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -139,7 +139,7 @@ src/
   app/
     api/chat/           upload, status, messages and delete routes
     api/tools/compress/ compress through R2 and iLovePDF
-    dashboard/          signed-in chat pages
+    chat/               signed-in chat pages
     tools/              PDF tool pages
   db/schema/            Drizzle tables (auth, chats, chunks, tool runs)
   lib/

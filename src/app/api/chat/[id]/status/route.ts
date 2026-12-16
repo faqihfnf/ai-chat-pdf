@@ -6,7 +6,7 @@ import { getSession } from "@/lib/session";
 // The poll that finds a finished parse job embeds the whole document inside this request.
 export const maxDuration = 300;
 
-// Polled by the dashboard while a document is processing. Each call also advances ingestion.
+// Polled by the chat page while a document is processing. Each call also advances ingestion.
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getSession();

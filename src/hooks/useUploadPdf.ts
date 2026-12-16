@@ -48,7 +48,7 @@ export function useUploadPdf() {
     },
     onSuccess: ({ chatId }) => {
       toast.success("Uploaded. Reading your document…");
-      router.push(`/dashboard/chat/${chatId}`);
+      router.push(`/chat/${chatId}`);
     },
     onError: (err) => {
       console.error(err);

@@ -7,7 +7,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // The proxy only checks that a session cookie exists; this confirms it is valid.
   const session = await getSession();
   if (!session) {
-    redirect("/sign-in?callbackURL=%2Fdashboard");
+    redirect("/sign-in?callbackURL=%2Fchat");
   }
 
   return <DashboardShell>{children}</DashboardShell>;

@@ -62,7 +62,7 @@ export default function ChatContainer({ chatId, status, errorMessage }: Props) {
             </div>
             <h2 className="font-semibold text-lg text-slate-900">Chat with AI</h2>
           </div>
-          <Link href="/dashboard">
+          <Link href="/chat">
             <Button size={"icon"} className="bg-green-500 hover:bg-green-600" aria-label="Back to dashboard">
               <LayoutDashboard />
             </Button>

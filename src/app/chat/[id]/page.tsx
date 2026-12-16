@@ -46,7 +46,7 @@ export default function DetailChat() {
     onSuccess: () => {
       toast.success("Chat deleted successfully");
       queryClient.invalidateQueries({ queryKey: ["chats"] });
-      router.push("/dashboard");
+      router.push("/chat");
     },
     onError: () => {
       toast.error("Failed to delete chat");

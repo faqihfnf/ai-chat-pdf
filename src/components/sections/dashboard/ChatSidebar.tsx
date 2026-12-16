@@ -52,7 +52,7 @@ export default function ChatSidebar() {
       queryClient.invalidateQueries({ queryKey: ["chats"] });
       // Redirect ke dashboard jika chat yang dihapus sedang aktif
       if (chatToDelete === id) {
-        router.push("/dashboard");
+        router.push("/chat");
       }
       setDeleteDialogOpen(false);
       setChatToDelete(null);
@@ -141,7 +141,7 @@ export default function ChatSidebar() {
                   {data?.map((chat: PublicChat) => (
                     <div key={chat.id} className="relative group">
                       <Link
-                        href={`/dashboard/chat/${chat.id}`}
+                        href={`/chat/${chat.id}`}
                         className={cn("w-full truncate text-xs bg-slate-900/10 text-slate-100 hover:bg-slate-900/30 hover:text-orange-300 p-2 mb-1 rounded-md flex items-center justify-between pr-8", {
                           "bg-slate-900/40 text-orange-400": chat.id === id,
                         })}

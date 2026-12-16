@@ -2,7 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 // Optimistic check only: it looks for the session cookie without hitting the
-// database. The dashboard layout and every API route still verify the session.
+// database. The chat layout and every API route still verify the session.
 export function proxy(request: NextRequest) {
   if (getSessionCookie(request)) {
     return NextResponse.next();
@@ -14,5 +14,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/chat/:path*"],
 };
