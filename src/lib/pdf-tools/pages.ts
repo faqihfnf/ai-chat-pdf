@@ -18,3 +18,14 @@ export function parsePageSelection(text: string, totalPages: number): number[] {
   }
   return [...pages].sort((a, b) => a - b);
 }
+
+// The reverse of parsePageSelection: sorted 0-based indices to "1-3, 5".
+export function formatPageSelection(indices: number[]): string {
+  const ranges: string[] = [];
+  for (let i = 0; i < indices.length; i++) {
+    const start = indices[i];
+    while (i + 1 < indices.length && indices[i + 1] === indices[i] + 1) i++;
+    ranges.push(start === indices[i] ? `${start + 1}` : `${start + 1}-${indices[i] + 1}`);
+  }
+  return ranges.join(", ");
+}

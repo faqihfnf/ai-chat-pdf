@@ -1,56 +1,36 @@
 import { PDFDocument } from "pdf-lib";
 import type { ProcessedFile } from "@/hooks/usePdfProcessor";
 import { loadPdf, PdfToolError } from "./load";
+import { formatPageSelection, parsePageSelection } from "./pages";
 
-export type SplitMethod = "pages" | "range" | "single" | "specific";
-type Part = { name: string; indices: number[] };
+export type SplitMode = "extract" | "ranges" | "every";
+export type SplitPart = { name: string; indices: number[] };
 
-const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
+const fileLabel = (text: string) => `halaman_${text.replace(/\s/g, "").replace(/,/g, "_")}`;
 
-function parsePageNumber(text: string, totalPages: number) {
-  const page = Number(text.trim());
-  if (!Number.isInteger(page) || page < 1 || page > totalPages) {
-    throw new PdfToolError(`Halaman "${text.trim()}" tidak ada di antara 1 dan ${totalPages}`);
-  }
-  return page;
-}
-
-// Turns the method and its value ("2", "1-3,4-6", "1,3,5") into the parts to extract.
-function planParts(method: SplitMethod, value: string, totalPages: number): Part[] {
-  switch (method) {
-    case "pages": {
-      const size = Number(value);
-      if (!Number.isInteger(size) || size < 1) throw new PdfToolError("Halaman per file harus bilangan bulat, minimal 1");
-      const parts: Part[] = [];
-      for (let start = 1; start <= totalPages; start += size) {
-        const end = Math.min(start + size - 1, totalPages);
-        parts.push({ name: `pages_${start}-${end}`, indices: range(start - 1, end - 1) });
-      }
-      return parts;
+/**
+ * Decides which output files a split makes. "extract" puts the selected pages in one file,
+ * "ranges" makes one file per comma-separated item ("1-3, 4-6"), "every" one file per page.
+ */
+export function planSplit(mode: SplitMode, input: { selected: number[]; ranges: string }, totalPages: number): SplitPart[] {
+  switch (mode) {
+    case "extract":
+      if (input.selected.length === 0) throw new PdfToolError("Pilih minimal 1 halaman");
+      return [{ name: fileLabel(formatPageSelection(input.selected)), indices: input.selected }];
+    case "ranges": {
+      const items = input.ranges.split(",").map((item) => item.trim()).filter(Boolean);
+      if (items.length === 0) throw new PdfToolError("Tulis rentang halaman, misalnya 1-3, 4-6");
+      return items.map((item) => ({ name: fileLabel(item), indices: parsePageSelection(item, totalPages) }));
     }
-    case "range":
-      return value.split(",").filter((item) => item.trim()).map((item) => {
-        const [startText, endText = startText] = item.split("-");
-        const start = parsePageNumber(startText, totalPages);
-        const end = parsePageNumber(endText, totalPages);
-        if (start > end) throw new PdfToolError(`Rentang "${item.trim()}" dimulai setelah akhirnya`);
-        return { name: `pages_${start}-${end}`, indices: range(start - 1, end - 1) };
-      });
-    case "single":
-      return range(1, totalPages).map((page) => ({ name: `page_${page}`, indices: [page - 1] }));
-    case "specific":
-      return value.split(",").filter((item) => item.trim()).map((item) => {
-        const page = parsePageNumber(item, totalPages);
-        return { name: `page_${page}`, indices: [page - 1] };
-      });
+    case "every":
+      return Array.from({ length: totalPages }, (_, index) => ({ name: `halaman_${index + 1}`, indices: [index] }));
   }
 }
 
 // One part downloads as a PDF; several are zipped together.
-export async function splitPdf(file: File, method: SplitMethod, value: string): Promise<ProcessedFile> {
+export async function splitPdf(file: File, parts: SplitPart[]): Promise<ProcessedFile> {
+  if (parts.length === 0) throw new PdfToolError("Tidak ada halaman yang dipisah");
   const source = await loadPdf(file);
-  const parts = planParts(method, value, source.getPageCount());
-  if (parts.length === 0) throw new PdfToolError("Tidak ada rentang halaman yang valid untuk dipisah");
 
   const outputs: { name: string; data: Uint8Array }[] = [];
   for (const part of parts) {
