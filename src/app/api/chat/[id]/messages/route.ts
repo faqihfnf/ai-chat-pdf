@@ -2,7 +2,7 @@ import { streamText, type ModelMessage } from "ai";
 import { asc, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { messages, type CitationSource } from "@/db/schema";
+import { messages, questionEvents, type CitationSource } from "@/db/schema";
 import { chatModel, chatProviderOptions } from "@/lib/ai";
 import { getOwnedChat } from "@/lib/chat-access";
 import { buildSystemPrompt } from "@/lib/rag/prompt";
@@ -52,13 +52,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const { id } = await params;
     const chat = await getOwnedChat(id, session.user.id);
     if (!chat) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
 
     const chatMessages = await db
@@ -69,7 +69,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json(chatMessages, { status: 200 });
   } catch (error) {
     console.error("Failed to load messages", error);
-    return NextResponse.json({ message: "Could not load messages" }, { status: 500 });
+    return NextResponse.json({ message: "Riwayat chat gagal dimuat." }, { status: 500 });
   }
 }
 
@@ -77,34 +77,35 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const { id } = await params;
     const chat = await getOwnedChat(id, session.user.id);
     if (!chat) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
     if (chat.status !== "ready") {
-      return NextResponse.json({ message: "This document is still being processed" }, { status: 409 });
+      return NextResponse.json({ message: "Dokumen masih dibaca. Tunggu sebentar lalu coba lagi." }, { status: 409 });
     }
 
     const text = readText(await request.json().catch(() => null));
     if (!text) {
-      return NextResponse.json({ message: "Message is required" }, { status: 400 });
+      return NextResponse.json({ message: "Tulis pertanyaan dulu." }, { status: 400 });
     }
     if (text.length > MAX_MESSAGE_CHARS) {
-      return NextResponse.json({ message: `Messages are limited to ${MAX_MESSAGE_CHARS} characters` }, { status: 413 });
+      return NextResponse.json({ message: `Pertanyaan maksimal ${MAX_MESSAGE_CHARS} karakter.` }, { status: 413 });
     }
 
     if ((await messagesSentInLastDay(session.user.id)) >= MAX_MESSAGES_PER_DAY) {
-      return NextResponse.json({ message: `You have reached the limit of ${MAX_MESSAGES_PER_DAY} questions per day. Try again later.` }, { status: 429 });
+      return NextResponse.json({ message: `Batas ${MAX_MESSAGES_PER_DAY} pertanyaan per 24 jam sudah tercapai. Coba lagi nanti.` }, { status: 429 });
     }
 
     // Read before storing the new question, so it is not counted twice.
     const history = await loadHistory(chat.id);
     // Stored before generating, so the question survives even if the model call fails.
     await db.insert(messages).values({ chatId: chat.id, role: "user", content: text });
+    await db.insert(questionEvents).values({ userId: session.user.id });
 
     const chunks = await retrieveChunks(chat.id, retrievalQuery(text, history));
     const sources: CitationSource[] = chunks.map((chunk) => ({ page: chunk.pageNumber, text: chunk.content }));
@@ -126,6 +127,28 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return result.toUIMessageStreamResponse({ sendReasoning: false, messageMetadata: ({ part }) => (part.type === "start" ? { sources } : undefined) });
   } catch (error) {
     console.error("Failed to answer", error);
-    return NextResponse.json({ message: "Could not answer right now" }, { status: 500 });
+    return NextResponse.json({ message: "Jawaban gagal dibuat. Coba lagi." }, { status: 500 });
+  }
+}
+
+// Clears a chat's history. The questions still count towards the daily limit (question_events).
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const chat = await getOwnedChat(id, session.user.id);
+    if (!chat) {
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
+    }
+
+    await db.delete(messages).where(eq(messages.chatId, chat.id));
+    return NextResponse.json({ ok: true }, { status: 200 });
+  } catch (error) {
+    console.error("Failed to clear messages", error);
+    return NextResponse.json({ message: "Riwayat chat gagal dihapus." }, { status: 500 });
   }
 }

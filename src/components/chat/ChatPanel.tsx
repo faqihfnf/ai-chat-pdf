@@ -2,10 +2,22 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { AlertCircle, Loader, Send, Square } from "lucide-react";
+import { AlertCircle, Loader, RotateCcw, Send, Square } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
 import type { CitationSource, MessageMetadata } from "@/lib/citations";
 import type { PublicChat } from "@/lib/public-chat";
 import MessageList, { type ChatMessage } from "./MessageList";
@@ -62,33 +74,96 @@ export default function ChatPanel(props: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-        <div>
-          <h2 className="text-sm font-bold text-ink">Chat dengan AI</h2>
-          <p className="font-mono text-[11px] text-ink-3">{subtitle}</p>
-        </div>
-      </div>
-
-      {history.isError ? (
-        <div role="alert" className="m-4 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
-          Riwayat chat gagal dimuat.{" "}
-          <button type="button" onClick={() => history.refetch()} className="min-h-6 font-semibold underline underline-offset-2">
-            Coba lagi
-          </button>
-        </div>
-      ) : history.data ? (
+      {history.data && !history.isError ? (
         // Keyed by chat so switching documents starts a fresh conversation state.
-        <Conversation key={props.chatId} {...props} initialMessages={history.data.map(toUIMessage)} />
+        <Conversation key={props.chatId} {...props} subtitle={subtitle} initialMessages={history.data.map(toUIMessage)} />
       ) : (
-        <p role="status" className="flex flex-1 items-center justify-center gap-2 text-sm text-ink-2">
-          <Loader className="size-4 animate-spin" aria-hidden="true" /> Memuat riwayat chat…
-        </p>
+        <>
+          <PanelHeader subtitle={subtitle} />
+          {history.isError ? (
+            <div role="alert" className="m-4 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+              Riwayat chat gagal dimuat.{" "}
+              <button type="button" onClick={() => history.refetch()} className="min-h-6 font-semibold underline underline-offset-2">
+                Coba lagi
+              </button>
+            </div>
+          ) : (
+            <p role="status" className="flex flex-1 items-center justify-center gap-2 text-sm text-ink-2">
+              <Loader className="size-4 animate-spin" aria-hidden="true" /> Memuat riwayat chat…
+            </p>
+          )}
+        </>
       )}
     </div>
   );
 }
 
-function Conversation({ chatId, status, errorMessage, onCite, initialMessages }: Props & { initialMessages: PedeefMessage[] }) {
+function PanelHeader({ subtitle, action }: { subtitle: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
+      <div className="min-w-0">
+        <h2 className="text-sm font-bold text-ink">Chat dengan AI</h2>
+        <p className="truncate font-mono text-[11px] text-ink-3">{subtitle}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; disabled: boolean; onCleared: () => void }) {
+  const [open, setOpen] = useState(false);
+  const clear = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/chat/${chatId}/messages`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Riwayat chat gagal dihapus");
+    },
+    onSuccess: () => {
+      onCleared();
+      toast.success("Riwayat chat dihapus.");
+    },
+    onError: () => toast.error("Riwayat chat gagal dihapus. Coba lagi."),
+    onSettled: () => setOpen(false),
+  });
+
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => !clear.isPending && setOpen(next)}>
+      <AlertDialogTrigger asChild>
+        <button
+          type="button"
+          disabled={disabled}
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:h-8"
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+          Hapus riwayat
+        </button>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="border-line bg-surface">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-ink">Hapus riwayat chat?</AlertDialogTitle>
+          <AlertDialogDescription className="text-ink-2">
+            Semua pertanyaan dan jawaban untuk dokumen ini dihapus permanen. Dokumennya tetap tersimpan. Pertanyaan yang sudah dikirim tetap dihitung dalam kuota 24 jam.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={clear.isPending}>Batal</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={clear.isPending}
+            className={buttonVariants({ variant: "destructive" })}
+            onClick={(event) => {
+              event.preventDefault();
+              clear.mutate();
+            }}
+          >
+            {clear.isPending && <Loader className="animate-spin" aria-hidden="true" />}
+            {clear.isPending ? "Menghapus…" : "Hapus Riwayat"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function Conversation({ chatId, status, errorMessage, onCite, subtitle, initialMessages }: Props & { subtitle: string; initialMessages: PedeefMessage[] }) {
   const [input, setInput] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
@@ -162,6 +237,19 @@ function Conversation({ chatId, status, errorMessage, onCite, initialMessages }:
 
   return (
     <>
+      <PanelHeader
+        subtitle={subtitle}
+        action={
+          <ClearHistoryButton
+            chatId={chatId}
+            disabled={isBusy || chat.messages.length === 0}
+            onCleared={() => {
+              chat.setMessages([]);
+              queryClient.setQueryData(["messages", chatId], []);
+            }}
+          />
+        }
+      />
       <MessageList messages={chat.messages.map(toChatMessage)} isSending={chat.status === "submitted"} onCite={onCite} empty={empty} />
 
       {status === "failed" ? (

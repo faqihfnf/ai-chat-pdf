@@ -217,7 +217,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(chat): three-pane workspace with mobile tabs`. Daftar dokumen, viewer, chat. Di HP menjadi dua tab: Dokumen dan Chat.
 - [x] `feat(chat): show document and daily question quota`. Butuh endpoint kecil untuk jumlah pesan hari ini.
 - [x] `feat(chat): suggested questions`. Mulai dengan pertanyaan umum ("Ringkas poin utama", "Apa kesimpulannya?").
-- [ ] `feat(chat): clear chat history`. Endpoint baru untuk menghapus pesan satu dokumen.
+- [x] `feat(chat): clear chat history`. Endpoint baru untuk menghapus pesan satu dokumen.
 
 ### 9E. Penutup
 

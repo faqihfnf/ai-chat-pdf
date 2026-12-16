@@ -1,19 +1,18 @@
 import "server-only";
 import { and, count, eq, gt, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { chats, messages, toolRuns } from "@/db/schema";
+import { questionEvents, toolRuns } from "@/db/schema";
 
 export { MAX_MESSAGES_PER_DAY } from "@/lib/upload-limits";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A rolling window needs no timezone and no reset job: it counts the user's own questions
-// sent in the last 24 hours.
+// asked in the last 24 hours, including ones in chats they have since cleared or deleted.
 export async function messagesSentInLastDay(userId: string) {
   const [{ total }] = await db
     .select({ total: count() })
-    .from(messages)
-    .innerJoin(chats, eq(messages.chatId, chats.id))
-    .where(and(eq(chats.userId, userId), eq(messages.role, "user"), gt(messages.createdAt, new Date(Date.now() - DAY_MS))));
+    .from(questionEvents)
+    .where(and(eq(questionEvents.userId, userId), gt(questionEvents.createdAt, new Date(Date.now() - DAY_MS))));
   return total;
 }
 
