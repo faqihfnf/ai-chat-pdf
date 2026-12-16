@@ -191,7 +191,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(home): citation demo section`. Sesuai prototype, nomor halaman bisa diklik.
 - [x] `feat(home): how it works section`. Tiga langkah beranimasi, dengan tombol jeda dan `prefers-reduced-motion`.
 - [x] `feat(home): use case tabs`. Mahasiswa dan riset, laporan bisnis, kontrak dan legal: contoh pertanyaan dan tools yang relevan.
-- [ ] `feat(home): tools, privacy, faq, and closing sections`. Teks privasi dan FAQ memakai versi yang sudah dikoreksi di tabel keputusan.
+- [x] `feat(home): tools, privacy, faq, and closing sections`. Teks privasi dan FAQ memakai versi yang sudah dikoreksi di tabel keputusan.
 
 ### 9C. Tools
 

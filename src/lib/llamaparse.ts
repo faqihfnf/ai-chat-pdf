@@ -1,11 +1,13 @@
 import "server-only";
 import type { ParsedPage } from "@/lib/rag/chunk";
 import { env } from "@/env";
+import { MAX_PARSE_PAGES } from "@/lib/upload-limits";
+
+// Pages parsed per document; later pages are ignored to bound cost and ingest time.
+export { MAX_PARSE_PAGES };
 
 const API_URL = "https://api.cloud.llamaindex.ai/api/v2/parse";
 // cost_effective handles text PDFs and OCR for scans; agentic is pricier but better on complex tables.
-/** Pages parsed per document; later pages are ignored to bound cost and ingest time. */
-export const MAX_PARSE_PAGES = 50;
 
 export type ParseJob = { status: "pending" } | { status: "completed"; pages: ParsedPage[] } | { status: "failed"; error: string };
 
