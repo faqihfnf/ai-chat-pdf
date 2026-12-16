@@ -208,6 +208,17 @@ export default function HeroUpload() {
                     </button>
                   </div>
                 </form>
+                <p className="mt-3 text-[11px] leading-relaxed text-ink-3">
+                  Dengan masuk, kamu setuju dengan{" "}
+                  <Link href="/ketentuan" className="font-medium text-brand-ink underline underline-offset-2">
+                    Ketentuan Layanan
+                  </Link>{" "}
+                  dan{" "}
+                  <Link href="/privasi" className="font-medium text-brand-ink underline underline-offset-2">
+                    Kebijakan Privasi
+                  </Link>
+                  .
+                </p>
               </>
             )}
           </div>

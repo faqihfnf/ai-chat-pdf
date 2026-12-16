@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Loader, MailCheck } from "lucide-react";
 import { LogoMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
@@ -104,6 +105,17 @@ export default function SignInForm({ callbackURL, hasError }: Props) {
               Kirim link masuk
             </Button>
           </form>
+          <p className="mt-5 text-center text-[11px] leading-relaxed text-ink-3">
+            Dengan masuk, kamu setuju dengan{" "}
+            <Link href="/ketentuan" className="font-medium text-brand-ink underline underline-offset-2">
+              Ketentuan Layanan
+            </Link>{" "}
+            dan{" "}
+            <Link href="/privasi" className="font-medium text-brand-ink underline underline-offset-2">
+              Kebijakan Privasi
+            </Link>
+            .
+          </p>
         </>
       )}
     </div>

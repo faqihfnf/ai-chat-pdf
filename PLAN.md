@@ -222,7 +222,7 @@ Aturan tambahan untuk fase ini:
 
 ### 9E. Penutup
 
-- [ ] `feat: privacy policy and terms pages`. Wajib ada karena aplikasi meminta email.
+- [x] `feat: privacy policy and terms pages`. Wajib ada karena aplikasi meminta email.
 - [ ] Click-through semua halaman di light dan dark, lebar 360 px dan 1440 px, hanya keyboard. Lalu `next build`.
 
 ## Catatan teknis
