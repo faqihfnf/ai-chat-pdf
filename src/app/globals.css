@@ -203,3 +203,26 @@
   background: radial-gradient(ellipse at center, transparent 55%, var(--canvas) 100%);
   pointer-events: none;
 }
+
+/* "Cara kerjanya": the active step card plays a small loop. The section's pause
+   button and prefers-reduced-motion both stop it. */
+@keyframes scan-beam {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(62px); opacity: 0; }
+}
+@keyframes doc-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes cite-blink {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(234 88 12 / 0.35); }
+  50% { box-shadow: 0 0 0 5px rgb(234 88 12 / 0); }
+}
+.flow-step-card.is-active .anim-doc-float { animation: doc-float 2s ease-in-out infinite; }
+.flow-step-card.is-active .anim-scan-beam { animation: scan-beam 2.1s ease-in-out infinite; }
+.flow-step-card.is-active .anim-cite-blink { animation: cite-blink 1.8s ease-in-out infinite; }
+.flow-paused .flow-step-card .anim-doc-float,
+.flow-paused .flow-step-card .anim-scan-beam,
+.flow-paused .flow-step-card .anim-cite-blink { animation-play-state: paused; }
