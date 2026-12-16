@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { AlertCircle, Loader, Send, Square } from "lucide-react";
 import { toast } from "sonner";
@@ -89,6 +89,7 @@ export default function ChatPanel(props: Props) {
 function Conversation({ chatId, status, errorMessage, onCite, initialMessages }: Props & { initialMessages: PedeefMessage[] }) {
   const [input, setInput] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const queryClient = useQueryClient();
   const isReady = status === "ready";
 
   const chat = useChat<PedeefMessage>({
@@ -102,7 +103,10 @@ function Conversation({ chatId, status, errorMessage, onCite, initialMessages }:
     onError: (error) => {
       console.error("AI response error:", error);
       toast.error(readableError(error));
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
     },
+    // The question is counted as soon as it is stored, so refresh the quota after each answer.
+    onFinish: () => queryClient.invalidateQueries({ queryKey: ["usage"] }),
   });
 
   const isBusy = chat.status === "submitted" || chat.status === "streaming";

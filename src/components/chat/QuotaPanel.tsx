@@ -1,12 +1,32 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { MAX_DOCUMENTS_PER_USER } from "@/lib/upload-limits";
 import { cn } from "@/lib/utils";
 
-function Meter({ label, used, max }: { label: string; used: number; max: number }) {
+type Usage = { questionsUsed: number; questionsMax: number };
+
+/** Questions asked in the last 24 hours. Refreshed after every answer (see ChatPanel). */
+export function useUsage() {
+  return useQuery({
+    queryKey: ["usage"],
+    queryFn: async (): Promise<Usage> => {
+      const res = await fetch("/api/usage");
+      if (!res.ok) throw new Error("Kuota gagal dimuat");
+      return res.json();
+    },
+  });
+}
+
+function Meter({ label, hint, used, max }: { label: string; hint?: string; used: number; max: number }) {
   const full = used >= max;
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between text-[11px]">
-        <span className="font-medium text-ink-2">{label}</span>
+      <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+        <span className="font-medium text-ink-2">
+          {label}
+          {hint && <span className="font-normal text-ink-3"> {hint}</span>}
+        </span>
         <span className={cn("font-mono font-semibold", full ? "text-danger" : "text-ink")}>
           {used} / {max}
         </span>
@@ -18,10 +38,20 @@ function Meter({ label, used, max }: { label: string; used: number; max: number 
   );
 }
 
+const Placeholder = () => <div className="h-7 animate-pulse rounded bg-subtle" />;
+
 export default function QuotaPanel({ used, loading }: { used: number; loading: boolean }) {
+  const usage = useUsage();
   return (
     <div className="space-y-3 rounded-xl border border-line bg-canvas p-3">
-      {loading ? <div className="h-7 animate-pulse rounded bg-subtle" /> : <Meter label="Kuota Dokumen" used={used} max={MAX_DOCUMENTS_PER_USER} />}
+      {loading ? <Placeholder /> : <Meter label="Kuota Dokumen" used={used} max={MAX_DOCUMENTS_PER_USER} />}
+      {usage.isLoading ? (
+        <Placeholder />
+      ) : usage.data ? (
+        <Meter label="Pertanyaan" hint="(24 jam)" used={usage.data.questionsUsed} max={usage.data.questionsMax} />
+      ) : (
+        <p className="text-[11px] text-ink-3">Kuota pertanyaan gagal dimuat.</p>
+      )}
     </div>
   );
 }
