@@ -229,6 +229,18 @@ Aturan tambahan untuk fase ini:
   - Belum: click-through visual di browser (light/dark, 360 px/1440 px, keyboard), karena sesi pengerjaan tidak punya akses browser. Perlu dicek manual, terutama viewer pdf.js, sitasi `[hlm. N]`, drawer dokumen di HP, dan pratinjau watermark.
   - Sebelum launch: isi `CONTACT_EMAIL` di `src/lib/site.ts`, dan pastikan lifecycle rule R2 untuk prefix `tmp/` (1 hari) sudah aktif, karena halaman Compress dan Kebijakan Privasi menjanjikan file dihapus dalam 1 hari.
 
+### 9F. Unlock dan Protect PDF (17 Desember 2026)
+
+Keputusan: keduanya berjalan sepenuhnya di browser dengan `@cantoo/pdf-lib` (fork pdf-lib yang mendukung enkripsi AES-256 dan membuka PDF berkata sandi). Tidak perlu masuk, tidak memakai kuota iLovePDF, dan kata sandi maupun file tidak pernah dikirim ke server. Fork hanya dipakai dua tool ini; tool lain tetap memakai `pdf-lib`.
+
+PDF to Word, Excel, dan PowerPoint tetap "Segera": API iLovePDF tidak punya konversi PDF ke Office, jadi butuh layanan pihak ketiga baru. Dikerjakan setelah deploy kalau dibutuhkan.
+
+- [ ] `feat(pdf): protect and unlock helpers`. `protectPdf(file, password)` dan `unlockPdf(file, password)` di `src/lib/pdf-tools`, dengan pesan error berbahasa Indonesia untuk kata sandi salah dan file yang tidak terkunci.
+- [ ] `feat(tools): protect pdf with a password`. Kata sandi, konfirmasi, tombol tampilkan kata sandi.
+- [ ] `feat(tools): unlock a password-protected pdf`. Deteksi apakah file terkunci sebelum meminta kata sandi.
+- [ ] `feat(tools): move unlock and protect out of upcoming`. Masuk ke `TOOLS`, keluar dari `UPCOMING_TOOLS`. Cek teks beranda dan Kebijakan Privasi yang menyebut jumlah atau daftar tools.
+- [ ] Uji dengan PDF yang dikunci aplikasi lain (Word, Acrobat, atau qpdf), lalu `next build`.
+
 ## Catatan teknis
 
 ### Alur upload
