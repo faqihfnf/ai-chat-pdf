@@ -197,7 +197,7 @@ Aturan tambahan untuk fase ini:
 ### 9C. Tools
 
 - [x] `feat(pdf): render page thumbnails with pdf.js`. Hook bersama untuk pisah, putar, hapus, dan pratinjau. `pdfjs-dist` dimuat hanya di halaman yang butuh.
-- [ ] `feat(tools): shared four-step tool layout`. Unggah, atur (pratinjau kiri + pengaturan kanan), proses, unduh.
+- [x] `feat(tools): shared four-step tool layout`. Unggah, atur (pratinjau kiri + pengaturan kanan), proses, unduh.
 - [ ] `feat(tools): new tools directory`. Kategori dan pencarian, hanya 7 tools yang ada.
 - [ ] `feat(tools): merge with drag to reorder and output name`
 - [ ] `feat(tools): split by picking pages, ranges, or every page`
