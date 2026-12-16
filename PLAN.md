@@ -202,7 +202,7 @@ Aturan tambahan untuk fase ini:
 - [x] `fix(tools): indonesian error messages`. Pesan `PdfToolError` tampil langsung ke pengguna.
 - [x] `feat(tools): merge with drag to reorder and output name`
 - [x] `feat(tools): split by picking pages, ranges, or every page`
-- [ ] `feat(tools): rotate single pages or all pages`
+- [x] `feat(tools): rotate single pages or all pages`
 - [ ] `feat(tools): remove pages from thumbnails`
 - [ ] `feat(tools): watermark with live preview, position, opacity, size, color`
 - [ ] `feat(tools): image to pdf with paper size, orientation, margin`. Opsi baru di `imagesToPdf`.
