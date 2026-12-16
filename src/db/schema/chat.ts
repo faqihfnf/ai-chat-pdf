@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 // uploading:  row created, browser is uploading the PDF to storage
@@ -9,6 +9,9 @@ import { user } from "./auth";
 export const chatStatus = pgEnum("chat_status", ["uploading", "processing", "ready", "failed"]);
 
 export const messageRole = pgEnum("message_role", ["user", "assistant"]);
+
+/** A retrieved passage an answer was based on; the viewer highlights it when its page is cited. */
+export type CitationSource = { page: number; text: string };
 
 export const chats = pgTable(
   "chats",
@@ -43,6 +46,8 @@ export const messages = pgTable(
       .references(() => chats.id, { onDelete: "cascade" }),
     role: messageRole("role").notNull(),
     content: text("content").notNull(),
+    // Assistant messages only: the passages given to the model for this answer.
+    sources: jsonb("sources").$type<CitationSource[]>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("messages_chat_id_created_at_idx").on(table.chatId, table.createdAt)]

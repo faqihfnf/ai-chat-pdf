@@ -9,22 +9,26 @@ import type { PublicChat } from "@/lib/public-chat";
 import { toast } from "sonner";
 import Link from "next/link";
 import MessageList, { type ChatMessage } from "./MessageList";
+import type { CitationSource, MessageMetadata } from "@/lib/citations";
+
+type PedeefMessage = UIMessage<MessageMetadata>;
 
 type Props = {
   chatId: string;
   status: PublicChat["status"] | undefined;
   errorMessage: string | null;
+  onCite?: (page: number, sources: CitationSource[]) => void;
 };
 
 const MAX_MESSAGE_CHARS = 4000;
 
-function toUIMessage(message: ChatMessage): UIMessage {
-  return { id: message.id, role: message.role, parts: [{ type: "text", text: message.content }] };
+function toUIMessage(message: ChatMessage): PedeefMessage {
+  return { id: message.id, role: message.role, parts: [{ type: "text", text: message.content }], metadata: { sources: message.sources ?? undefined } };
 }
 
-function toChatMessage(message: UIMessage): ChatMessage {
+function toChatMessage(message: PedeefMessage): ChatMessage {
   const content = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
-  return { id: message.id, role: message.role === "user" ? "user" : "assistant", content };
+  return { id: message.id, role: message.role === "user" ? "user" : "assistant", content, sources: message.metadata?.sources };
 }
 
 // The transport throws the raw response body; surface the API's { message } when there is one.
@@ -36,7 +40,7 @@ function readableError(error: Error) {
   return "Failed to get AI response";
 }
 
-export default function ChatContainer({ chatId, status, errorMessage }: Props) {
+export default function ChatContainer({ chatId, status, errorMessage, onCite }: Props) {
   const history = useQuery({
     queryKey: ["messages", chatId],
     queryFn: async (): Promise<ChatMessage[]> => {
@@ -79,7 +83,7 @@ export default function ChatContainer({ chatId, status, errorMessage }: Props) {
         </div>
       ) : history.data ? (
         // Keyed by chat so switching documents starts a fresh conversation state.
-        <ChatPanel key={chatId} chatId={chatId} initialMessages={history.data.map(toUIMessage)} status={status} errorMessage={errorMessage} />
+        <ChatPanel key={chatId} chatId={chatId} initialMessages={history.data.map(toUIMessage)} status={status} errorMessage={errorMessage} onCite={onCite} />
       ) : (
         <MessageList messages={[]} isSending={false} isLoading />
       )}
@@ -87,11 +91,11 @@ export default function ChatContainer({ chatId, status, errorMessage }: Props) {
   );
 }
 
-function ChatPanel({ chatId, initialMessages, status, errorMessage }: Props & { initialMessages: UIMessage[] }) {
+function ChatPanel({ chatId, initialMessages, status, errorMessage, onCite }: Props & { initialMessages: PedeefMessage[] }) {
   const [input, setInput] = useState("");
   const isReady = status === "ready";
 
-  const chat = useChat({
+  const chat = useChat<PedeefMessage>({
     id: chatId,
     messages: initialMessages,
     transport: new DefaultChatTransport({
@@ -135,7 +139,7 @@ function ChatPanel({ chatId, initialMessages, status, errorMessage }: Props & { 
   return (
     <>
       {/* Messages. The typing dots show until the first token arrives. */}
-      <MessageList messages={chat.messages.map(toChatMessage)} isSending={chat.status === "submitted"} isLoading={false} />
+      <MessageList messages={chat.messages.map(toChatMessage)} isSending={chat.status === "submitted"} isLoading={false} onCite={onCite} />
 
       {status === "failed" ? (
         <div role="alert" className="mx-2 mb-2 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

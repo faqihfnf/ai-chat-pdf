@@ -11,7 +11,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Skeleton } from "@/components/ui/skeleton";
 import formatFileName from "@/lib/format-file-name";
 import ChatContainer from "@/components/sections/dashboard/chat/ChatContainer";
-import PdfViewer from "@/components/pdf/PdfViewer";
+import PdfViewer, { type ViewerTarget } from "@/components/pdf/PdfViewer";
+import { passagesOnPage, type CitationSource } from "@/lib/citations";
 import { useChatStatus } from "@/hooks/useChatStatus";
 
 const PREVIEW_URL_STALE_MS = 10 * 60 * 1000;
@@ -33,6 +34,8 @@ export default function DetailChat() {
   });
 
   const ingestion = useChatStatus(id as string);
+  const [target, setTarget] = React.useState<ViewerTarget | null>(null);
+  const openCitation = (page: number, sources: CitationSource[]) => setTarget({ page, passages: passagesOnPage(sources, page), nonce: Date.now() });
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -107,7 +110,7 @@ export default function DetailChat() {
             </div>
             {data?.fileUrl ? (
               <div className="h-[calc(100%-3.5rem)]">
-                <PdfViewer url={data.fileUrl} target={null} />
+                <PdfViewer url={data.fileUrl} target={target} />
               </div>
             ) : (
               <p className="p-4 text-sm text-ink-2">Pratinjau belum tersedia.</p>
@@ -127,7 +130,7 @@ export default function DetailChat() {
       </div>
 
       <ResizablePanel defaultSize={50} minSize={20} className="h-full">
-        <ChatContainer chatId={id as string} status={ingestion.status} errorMessage={ingestion.errorMessage} />
+        <ChatContainer chatId={id as string} status={ingestion.status} errorMessage={ingestion.errorMessage} onCite={openCitation} />
       </ResizablePanel>
     </>
   );

@@ -4,16 +4,18 @@ import clsx from "clsx";
 import { useEffect } from "react";
 import { User, BotMessageSquare } from "lucide-react";
 import MarkdownMessage from "./MarkdownMessage";
+import type { CitationSource } from "@/lib/citations";
 
-export type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
+export type ChatMessage = { id: string; role: "user" | "assistant"; content: string; sources?: CitationSource[] | null };
 
 type Props = {
   messages: ChatMessage[];
   isSending: boolean;
   isLoading: boolean;
+  onCite?: (page: number, sources: CitationSource[]) => void;
 };
 
-export default function MessageList({ messages, isSending, isLoading }: Props) {
+export default function MessageList({ messages, isSending, isLoading, onCite }: Props) {
   useEffect(() => {
     const messageList = document.getElementById("message-list");
     if (messageList) {
@@ -80,7 +82,7 @@ export default function MessageList({ messages, isSending, isLoading }: Props) {
                 : "bg-orange-50 rounded-md"
             )}>
             {message.role === "assistant" ? (
-              <MarkdownMessage content={message.content} />
+              <MarkdownMessage content={message.content} onCite={onCite && ((page) => onCite(page, message.sources ?? []))} />
             ) : (
               // User text is shown verbatim, never parsed.
               <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>

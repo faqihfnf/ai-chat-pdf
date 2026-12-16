@@ -2,7 +2,7 @@ import { streamText, type ModelMessage } from "ai";
 import { asc, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { messages } from "@/db/schema";
+import { messages, type CitationSource } from "@/db/schema";
 import { chatModel, chatProviderOptions } from "@/lib/ai";
 import { getOwnedChat } from "@/lib/chat-access";
 import { buildSystemPrompt } from "@/lib/rag/prompt";
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const chatMessages = await db
-      .select({ id: messages.id, role: messages.role, content: messages.content })
+      .select({ id: messages.id, role: messages.role, content: messages.content, sources: messages.sources })
       .from(messages)
       .where(eq(messages.chatId, chat.id))
       .orderBy(asc(messages.createdAt));
@@ -107,13 +107,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await db.insert(messages).values({ chatId: chat.id, role: "user", content: text });
 
     const chunks = await retrieveChunks(chat.id, retrievalQuery(text, history));
+    const sources: CitationSource[] = chunks.map((chunk) => ({ page: chunk.pageNumber, text: chunk.content }));
     const result = streamText({
       model: chatModel(),
       providerOptions: chatProviderOptions(),
       system: buildSystemPrompt({ fileName: chat.fileName, chunks }),
       messages: [...history, { role: "user", content: text }],
       onEnd: async ({ text: answer }) => {
-        if (answer.trim()) await db.insert(messages).values({ chatId: chat.id, role: "assistant", content: answer });
+        if (answer.trim()) await db.insert(messages).values({ chatId: chat.id, role: "assistant", content: answer, sources });
       },
       onError: ({ error }) => console.error(`Chat ${chat.id}: answer failed`, error),
     });
@@ -121,7 +122,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Keep generating (and saving) even if the browser disconnects mid-answer.
     result.consumeStream();
     // Reasoning, if any, is internal and may quote retrieved passages; only the answer is sent.
-    return result.toUIMessageStreamResponse({ sendReasoning: false });
+    // The passages travel with the answer so a [hlm. N] citation can highlight them in the viewer.
+    return result.toUIMessageStreamResponse({ sendReasoning: false, messageMetadata: ({ part }) => (part.type === "start" ? { sources } : undefined) });
   } catch (error) {
     console.error("Failed to answer", error);
     return NextResponse.json({ message: "Could not answer right now" }, { status: 500 });
