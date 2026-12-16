@@ -1,5 +1,4 @@
 import type { ProcessedFile } from "@/hooks/usePdfProcessor";
-import { formatFileSize } from "@/lib/format-file-size";
 import { PdfToolError } from "./load";
 
 export type CompressionLevel = "low" | "recommended" | "extreme";
@@ -12,7 +11,9 @@ async function readJson(res: Response, fallback: string) {
 
 // Compression needs iLovePDF, so unlike the other tools it runs on the server: the PDF goes
 // to R2 through a presigned URL, the server compresses it and returns a download URL.
-export async function compressPdf(file: File, level: CompressionLevel): Promise<ProcessedFile> {
+export type CompressedFile = ProcessedFile & { originalSize: number; compressedSize: number };
+
+export async function compressPdf(file: File, level: CompressionLevel): Promise<CompressedFile> {
   const { runId, uploadUrl, contentType } = await readJson(
     await fetch("/api/tools/compress", {
       method: "POST",
@@ -38,9 +39,6 @@ export async function compressPdf(file: File, level: CompressionLevel): Promise<
   if (!download.ok) throw new PdfToolError("PDF hasil kompresi tidak bisa diunduh, coba lagi.");
 
   const saved = originalSize - compressedSize;
-  const message =
-    saved > 0
-      ? `Berkurang ${Math.round((saved / originalSize) * 100)}% (${formatFileSize(originalSize)} menjadi ${formatFileSize(compressedSize)})`
-      : "PDF ini sudah cukup padat, jadi ukurannya tidak berkurang.";
-  return { data: await download.blob(), extension: "pdf", message };
+  const message = saved > 0 ? `Ukuran berkurang ${Math.round((saved / originalSize) * 100)}%.` : "PDF ini sudah cukup padat, jadi ukurannya tidak berkurang.";
+  return { data: await download.blob(), extension: "pdf", message, originalSize, compressedSize };
 }

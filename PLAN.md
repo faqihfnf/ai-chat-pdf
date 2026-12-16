@@ -206,7 +206,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(tools): remove pages from thumbnails`
 - [x] `feat(tools): watermark with live preview, position, opacity, size, color`
 - [x] `feat(tools): image to pdf with paper size, orientation, margin`. Opsi baru di `imagesToPdf`.
-- [ ] `feat(tools): compress with level picker and real size comparison`. Ukuran sebelum dan sesudah diambil dari respons API, bukan perkiraan.
+- [x] `feat(tools): compress with level picker and real size comparison`. Ukuran sebelum dan sesudah diambil dari respons API, bukan perkiraan.
 
 ### 9D. Chat
 

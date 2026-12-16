@@ -19,10 +19,10 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Please sign in to compress PDFs." }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai Compress PDF." }, { status: 401 });
     }
     if (!isCompressAvailable()) {
-      return NextResponse.json({ message: "Compression is not available right now." }, { status: 503 });
+      return NextResponse.json({ message: "Compress PDF sedang tidak tersedia. Coba lagi nanti." }, { status: 503 });
     }
     const userId = session.user.id;
 
@@ -31,20 +31,20 @@ export async function POST(request: NextRequest) {
     const fileSize = body?.fileSize;
 
     if (!fileName || fileName.length > MAX_FILE_NAME_LENGTH) {
-      return NextResponse.json({ message: "A valid file name is required" }, { status: 400 });
+      return NextResponse.json({ message: "Nama file tidak valid" }, { status: 400 });
     }
     if (body?.contentType !== PDF_CONTENT_TYPE) {
-      return NextResponse.json({ message: "Only PDF files are supported" }, { status: 415 });
+      return NextResponse.json({ message: "Hanya file PDF yang didukung" }, { status: 415 });
     }
     if (!Number.isInteger(fileSize) || fileSize <= 0) {
-      return NextResponse.json({ message: "A valid file size is required" }, { status: 400 });
+      return NextResponse.json({ message: "Ukuran file tidak valid" }, { status: 400 });
     }
     if (fileSize > MAX_SIZE_BYTES) {
-      return NextResponse.json({ message: `File is larger than ${MAX_SIZE_BYTES / 1024 / 1024} MB` }, { status: 413 });
+      return NextResponse.json({ message: `File lebih dari ${MAX_SIZE_BYTES / 1024 / 1024} MB` }, { status: 413 });
     }
 
     if ((await toolRunsInLastDay(userId, "compress")) >= MAX_COMPRESS_PER_DAY) {
-      return NextResponse.json({ message: `You can compress up to ${MAX_COMPRESS_PER_DAY} PDFs per day. Please try again later.` }, { status: 429 });
+      return NextResponse.json({ message: `Batas Compress PDF adalah ${MAX_COMPRESS_PER_DAY} kali per hari. Coba lagi nanti.` }, { status: 429 });
     }
 
     const [run] = await db.insert(toolRuns).values({ userId, tool: "compress", fileName, fileSize }).returning({ id: toolRuns.id });
@@ -60,6 +60,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ runId: run.id, uploadUrl, contentType: PDF_CONTENT_TYPE }, { status: 201 });
   } catch (error) {
     console.error("Failed to start compress run", error);
-    return NextResponse.json({ message: "Could not start compression. Please try again." }, { status: 500 });
+    return NextResponse.json({ message: "Kompresi tidak bisa dimulai. Coba lagi." }, { status: 500 });
   }
 }
