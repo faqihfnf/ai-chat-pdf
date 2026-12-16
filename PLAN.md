@@ -218,6 +218,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(chat): show document and daily question quota`. Butuh endpoint kecil untuk jumlah pesan hari ini.
 - [x] `feat(chat): suggested questions`. Mulai dengan pertanyaan umum ("Ringkas poin utama", "Apa kesimpulannya?").
 - [x] `feat(chat): clear chat history`. Endpoint baru untuk menghapus pesan satu dokumen.
+- [x] `fix(api): indonesian error messages`. Pesan dari API chat dan proses baca dokumen tampil langsung ke pengguna.
 
 ### 9E. Penutup
 

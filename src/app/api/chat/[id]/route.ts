@@ -11,13 +11,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const { id } = await params;
     const chat = await getOwnedChat(id, session.user.id);
     if (!chat) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
 
     // The bucket is private: hand out a short-lived link for the PDF viewer instead.
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ ...toPublicChat(chat), fileUrl }, { status: 200 });
   } catch (error) {
     console.error("Failed to load chat", error);
-    return NextResponse.json({ message: "Could not load this document" }, { status: 500 });
+    return NextResponse.json({ message: "Dokumen gagal dimuat." }, { status: 500 });
   }
 }
 
@@ -33,13 +33,13 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const { id } = await params;
     const owned = await getOwnedChat(id, session.user.id);
     if (!owned) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
 
     const [chat] = await db
@@ -47,7 +47,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       .where(and(eq(chats.id, owned.id), eq(chats.userId, session.user.id)))
       .returning();
     if (!chat) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
 
     // Chunks and messages go with the row (cascade). The row is gone, so a leftover object
@@ -57,6 +57,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return NextResponse.json({ id: chat.id }, { status: 200 });
   } catch (error) {
     console.error("Failed to delete chat", error);
-    return NextResponse.json({ message: "Could not delete this document" }, { status: 500 });
+    return NextResponse.json({ message: "Dokumen gagal dihapus." }, { status: 500 });
   }
 }

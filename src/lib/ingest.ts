@@ -9,7 +9,7 @@ import { storeChunks } from "@/lib/rag/embed";
 
 // Indexing claimed by a request that then died (timeout, deploy) never finishes on its own.
 const STALE_INDEXING_MS = 5 * 60 * 1000;
-const FAILED_MESSAGE = "We could not read this PDF.";
+const FAILED_MESSAGE = "Pedeef tidak bisa membaca PDF ini.";
 
 async function markFailed(chatId: string, errorMessage: string) {
   const [chat] = await db.update(chats).set({ status: "failed", errorMessage, parseJobId: null, updatedAt: new Date() }).where(eq(chats.id, chatId)).returning();
@@ -36,7 +36,7 @@ export async function advanceIngestion(chat: Chat): Promise<Chat> {
   if (chat.status !== "processing") return chat;
 
   if (!chat.parseJobId) {
-    if (Date.now() - chat.updatedAt.getTime() > STALE_INDEXING_MS) return markFailed(chat.id, "Indexing took too long. Delete it and try again.");
+    if (Date.now() - chat.updatedAt.getTime() > STALE_INDEXING_MS) return markFailed(chat.id, "Pembacaan dokumen terlalu lama.");
     return chat;
   }
 
@@ -60,7 +60,7 @@ export async function advanceIngestion(chat: Chat): Promise<Chat> {
 
   try {
     const chunks = chunkPages(job.pages);
-    if (chunks.length === 0) return markFailed(chat.id, "No readable text was found in this PDF.");
+    if (chunks.length === 0) return markFailed(chat.id, "Tidak ada teks yang bisa dibaca di PDF ini.");
     await storeChunks(chat.id, chunks);
     const [ready] = await db
       .update(chats)

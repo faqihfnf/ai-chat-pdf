@@ -11,19 +11,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const { id } = await params;
     const owned = await getOwnedChat(id, session.user.id);
     if (!owned) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
 
     const chat = await advanceIngestion(owned);
     return NextResponse.json({ id: chat.id, status: chat.status, pageCount: chat.pageCount, errorMessage: chat.errorMessage }, { status: 200 });
   } catch (error) {
     console.error("Failed to check document status", error);
-    return NextResponse.json({ message: "Could not check the document status" }, { status: 500 });
+    return NextResponse.json({ message: "Status dokumen gagal diperiksa." }, { status: 500 });
   }
 }

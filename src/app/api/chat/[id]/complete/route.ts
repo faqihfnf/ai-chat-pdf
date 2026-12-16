@@ -19,13 +19,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const { id } = await params;
     const owned = await getOwnedChat(id, session.user.id);
     if (!owned) {
-      return NextResponse.json({ message: "Chat not found" }, { status: 404 });
+      return NextResponse.json({ message: "Dokumen tidak ditemukan." }, { status: 404 });
     }
 
     // Only one request may move a chat out of "uploading", so retries can't index twice.
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .where(and(eq(chats.id, owned.id), eq(chats.userId, session.user.id), eq(chats.status, "uploading")))
       .returning();
     if (!chat) {
-      return NextResponse.json({ message: `Upload already ${owned.status}` }, { status: 409 });
+      return NextResponse.json({ message: "Upload ini sudah diproses." }, { status: 409 });
     }
 
     // From here on the chat must leave "processing" whatever happens, or it would sit there forever.
@@ -46,13 +46,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (!valid) {
         await db.delete(chats).where(eq(chats.id, chat.id));
         if (object) await deleteObject(chat.fileKey).catch((error) => console.error(`Failed to delete ${chat.fileKey}`, error));
-        return NextResponse.json({ message: object ? "Only PDF files are supported" : "Upload not found, please try again" }, { status: 400 });
+        return NextResponse.json({ message: object ? "Hanya file PDF yang didukung." : "File belum terunggah. Coba lagi." }, { status: 400 });
       }
 
       // Parsing runs at LlamaParse; status polling picks the result up and indexes it.
       const started = await startIngestion(chat);
       if (started.status === "failed") {
-        return NextResponse.json({ message: "We could not read this PDF. Delete it and try another file." }, { status: 422 });
+        return NextResponse.json({ message: "Pedeef tidak bisa membaca PDF ini. Hapus dokumen ini lalu unggah file lain." }, { status: 422 });
       }
       return NextResponse.json({ id: started.id, status: started.status }, { status: 202 });
     } catch (error) {
@@ -61,10 +61,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         .update(chats)
         .set({ status: "failed", errorMessage: "We could not read this PDF.", updatedAt: new Date() })
         .where(eq(chats.id, chat.id));
-      return NextResponse.json({ message: "We could not read this PDF. Delete it and try another file." }, { status: 422 });
+      return NextResponse.json({ message: "Pedeef tidak bisa membaca PDF ini. Hapus dokumen ini lalu unggah file lain." }, { status: 422 });
     }
   } catch (error) {
     console.error("Failed to complete upload", error);
-    return NextResponse.json({ message: "Could not finish the upload" }, { status: 500 });
+    return NextResponse.json({ message: "Upload gagal diselesaikan. Coba lagi." }, { status: 500 });
   }
 }

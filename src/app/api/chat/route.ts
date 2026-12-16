@@ -16,7 +16,7 @@ export async function GET() {
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
 
     const userChats = await db
@@ -28,7 +28,7 @@ export async function GET() {
     return NextResponse.json(userChats.map(toPublicChat), { status: 200 });
   } catch (error) {
     console.error("Failed to list chats", error);
-    return NextResponse.json({ message: "Could not load your documents" }, { status: 500 });
+    return NextResponse.json({ message: "Daftar dokumen gagal dimuat." }, { status: 500 });
   }
 }
 
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ message: "Masuk dulu untuk memakai chat." }, { status: 401 });
     }
     const userId = session.user.id;
 
@@ -57,23 +57,23 @@ export async function POST(request: NextRequest) {
     const contentType = body?.contentType;
 
     if (!fileName || fileName.length > MAX_FILE_NAME_LENGTH) {
-      return NextResponse.json({ message: "A valid file name is required" }, { status: 400 });
+      return NextResponse.json({ message: "Nama file tidak valid." }, { status: 400 });
     }
     if (!Number.isSafeInteger(fileSize) || fileSize <= 0) {
-      return NextResponse.json({ message: "File is required" }, { status: 400 });
+      return NextResponse.json({ message: "Pilih file PDF dulu." }, { status: 400 });
     }
     if (fileSize > MAX_PDF_SIZE_BYTES) {
-      return NextResponse.json({ message: `File is larger than ${MAX_PDF_SIZE_MB} MB` }, { status: 413 });
+      return NextResponse.json({ message: `File lebih dari ${MAX_PDF_SIZE_MB} MB.` }, { status: 413 });
     }
     if (contentType !== PDF_CONTENT_TYPE) {
-      return NextResponse.json({ message: "Only PDF files are supported" }, { status: 415 });
+      return NextResponse.json({ message: "Hanya file PDF yang didukung." }, { status: 415 });
     }
 
     await removeStaleUploads(userId);
 
     const [{ total }] = await db.select({ total: count() }).from(chats).where(eq(chats.userId, userId));
     if (total >= MAX_DOCUMENTS_PER_USER) {
-      return NextResponse.json({ message: `You can only have ${MAX_DOCUMENTS_PER_USER} documents. Delete one to upload another.` }, { status: 403 });
+      return NextResponse.json({ message: `Kuota ${MAX_DOCUMENTS_PER_USER} dokumen sudah penuh. Hapus satu dokumen untuk mengunggah yang baru.` }, { status: 403 });
     }
 
     const chatId = crypto.randomUUID();
@@ -93,6 +93,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ chatId, uploadUrl, contentType: PDF_CONTENT_TYPE }, { status: 201 });
   } catch (error) {
     console.error("Failed to start upload", error);
-    return NextResponse.json({ message: "Could not start the upload" }, { status: 500 });
+    return NextResponse.json({ message: "Upload tidak bisa dimulai. Coba lagi." }, { status: 500 });
   }
 }
