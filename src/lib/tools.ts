@@ -39,6 +39,15 @@ export const UPCOMING_TOOLS: UpcomingTool[] = [
 
 export const TOOL_CATEGORIES: ToolCategory[] = ["Atur Halaman", "Optimasi", "Konversi", "Keamanan"];
 
+/** Tools that run fully in the browser, without an account. */
+export const BROWSER_TOOLS = TOOLS.filter((tool) => !tool.needsSignIn);
+
+/** "Merge, Split, dan Rotate". */
+export function listToolNames(tools: Tool[]) {
+  const names = tools.map((tool) => tool.name);
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")}, dan ${names[names.length - 1]}`;
+}
+
 export function getTool(slug: string) {
   return TOOLS.find((tool) => tool.slug === slug);
 }

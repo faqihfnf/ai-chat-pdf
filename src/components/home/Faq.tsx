@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { BROWSER_TOOLS, listToolNames } from "@/lib/tools";
 import { MAX_COMPRESS_PER_DAY, MAX_DOCUMENTS_PER_USER, MAX_MESSAGES_PER_DAY, MAX_PARSE_PAGES, MAX_PDF_SIZE_MB } from "@/lib/upload-limits";
 
 const FAQS = [
@@ -8,7 +9,7 @@ const FAQS = [
   },
   {
     q: "Apakah saya harus masuk akun untuk menggunakan PDF Tools?",
-    a: `Untuk enam tools tidak perlu: Merge, Split, Rotate, Watermark, Image to PDF, dan Remove Page diproses di browser-mu tanpa login. Compress perlu masuk karena diproses di server (maksimal ${MAX_COMPRESS_PER_DAY} kali per hari). Chat PDF juga perlu masuk agar dokumen dan riwayat chat tersimpan privat.`,
+    a: `Untuk ${BROWSER_TOOLS.length} tools tidak perlu: ${listToolNames(BROWSER_TOOLS)} diproses di browser-mu tanpa login. Compress perlu masuk karena diproses di server (maksimal ${MAX_COMPRESS_PER_DAY} kali per hari). Chat PDF juga perlu masuk agar dokumen dan riwayat chat tersimpan privat.`,
   },
   {
     q: "Berapa batas pemakaian gratis?",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { ContactEmail, Section } from "@/components/legal/LegalPage";
+import { BROWSER_TOOLS, listToolNames } from "@/lib/tools";
 import { MAX_COMPRESS_PER_DAY } from "@/lib/upload-limits";
 
 export const metadata: Metadata = {
@@ -16,9 +17,9 @@ export default function PrivacyPage() {
     >
       <Section title="Tools yang berjalan di browser">
         <p>
-          Merge, Split, Rotate, Remove Page, Watermark, dan Image to PDF diproses sepenuhnya di browser-mu. File yang kamu pilih tidak dikirim ke server Pedeef atau server mana pun, dan tools ini bisa dipakai tanpa
-          akun.
+          {listToolNames(BROWSER_TOOLS)} diproses sepenuhnya di browser-mu. File yang kamu pilih tidak dikirim ke server Pedeef atau server mana pun, dan tools ini bisa dipakai tanpa akun.
         </p>
+        <p>Kata sandi yang kamu ketik di Protect PDF dan Unlock PDF juga hanya dipakai di browser-mu. Kata sandi itu tidak dikirim dan tidak disimpan, jadi kami tidak bisa membantu memulihkannya.</p>
       </Section>
 
       <Section title="Data yang kami simpan">

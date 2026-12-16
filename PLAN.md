@@ -238,7 +238,7 @@ PDF to Word, Excel, dan PowerPoint tetap "Segera": API iLovePDF tidak punya konv
 - [x] `feat(pdf): protect and unlock helpers`. `protectPdf(file, password)` dan `unlockPdf(file, password)` di `src/lib/pdf-tools`, dengan pesan error berbahasa Indonesia untuk kata sandi salah dan file yang tidak terkunci.
 - [x] `feat(tools): protect pdf with a password`. Kata sandi, konfirmasi, tombol tampilkan kata sandi.
 - [x] `feat(tools): unlock a password-protected pdf`. Deteksi apakah file terkunci sebelum meminta kata sandi.
-- [ ] `feat(tools): move unlock and protect out of upcoming`. Masuk ke `TOOLS`, keluar dari `UPCOMING_TOOLS`. Cek teks beranda dan Kebijakan Privasi yang menyebut jumlah atau daftar tools.
+- [x] `fix(copy): list every browser tool in privacy and faq`. Daftar di Kebijakan Privasi dan FAQ kini diambil dari `TOOLS`, jadi ikut bertambah sendiri. Kebijakan Privasi menyebut kata sandi Protect/Unlock tidak meninggalkan browser; tanggal berlaku jadi 17 Desember 2026. (Tiap tool sudah dipindah dari "Segera" ke `TOOLS` di commit tool-nya sendiri.)
 
 Tiga tools baru tanpa library tambahan (pdf-lib, pdf.js, jszip, dnd-kit sudah terpasang), juga berjalan di browser:
 

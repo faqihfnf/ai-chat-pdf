@@ -2,4 +2,4 @@
 export const CONTACT_EMAIL = "";
 
 /** Date the privacy policy and terms take effect, as shown on those pages. */
-export const LEGAL_EFFECTIVE_DATE = "16 Desember 2026";
+export const LEGAL_EFFECTIVE_DATE = "17 Desember 2026";
