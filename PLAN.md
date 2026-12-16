@@ -214,7 +214,7 @@ Aturan tambahan untuk fase ini:
 - [x] `refactor(routes): move dashboard to /chat`. `/dashboard` dan `/dashboard/chat/<id>` dialihkan permanen ke `/chat` dan `/chat/<id>`.
 - [x] `feat(chat): pdf.js viewer with page jump and zoom`. Mengganti `<iframe>`, karena iframe tidak bisa diperintah lompat ke halaman tertentu.
 - [x] `feat(ai): fixed citation format`. Prompt meminta format tetap `[hlm. N]`. Renderer mengubahnya jadi tombol yang membuka halaman itu dan menandai passage yang dipakai (dicocokkan lewat text layer pdf.js).
-- [ ] `feat(chat): three-pane workspace with mobile tabs`. Daftar dokumen, viewer, chat. Di HP menjadi dua tab: Dokumen dan Chat.
+- [x] `feat(chat): three-pane workspace with mobile tabs`. Daftar dokumen, viewer, chat. Di HP menjadi dua tab: Dokumen dan Chat.
 - [ ] `feat(chat): show document and daily question quota`. Butuh endpoint kecil untuk jumlah pesan hari ini.
 - [ ] `feat(chat): suggested questions`. Mulai dengan pertanyaan umum ("Ringkas poin utama", "Apa kesimpulannya?").
 - [ ] `feat(chat): clear chat history`. Endpoint baru untuk menghapus pesan satu dokumen.

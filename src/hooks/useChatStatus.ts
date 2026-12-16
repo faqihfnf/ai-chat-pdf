@@ -32,5 +32,5 @@ export function useChatStatus(chatId: string) {
     if (isSettled(status)) queryClient.invalidateQueries({ queryKey: ["chats"], exact: true });
   }, [status, queryClient]);
 
-  return { status, errorMessage: query.data?.errorMessage ?? null, isLoading: query.isLoading };
+  return { status, pageCount: query.data?.pageCount ?? null, errorMessage: query.data?.errorMessage ?? null, isLoading: query.isLoading };
 }

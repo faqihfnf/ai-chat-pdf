@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import React, { Suspense } from "react";
-import DashboardShell from "@/components/sections/dashboard/DashboardShell";
-import ResumePendingUpload from "@/components/sections/dashboard/ResumePendingUpload";
+import { Suspense } from "react";
+import ChatShell from "@/components/chat/ChatShell";
+import ResumePendingUpload from "@/components/chat/ResumePendingUpload";
 import { getSession } from "@/lib/session";
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function ChatLayout({ children }: { children: React.ReactNode }) {
   // The proxy only checks that a session cookie exists; this confirms it is valid.
   const session = await getSession();
   if (!session) {
@@ -16,7 +16,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Suspense>
         <ResumePendingUpload />
       </Suspense>
-      <DashboardShell>{children}</DashboardShell>
+      <ChatShell>{children}</ChatShell>
     </>
   );
 }

@@ -47,7 +47,11 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
   const measure = useCallback((element: HTMLDivElement | null) => {
     scroller.current = element;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setBoxWidth(Math.floor(entry.contentRect.width)));
+    // A hidden pane (the other tab on phones) reports 0; keep the last width so the document stays loaded.
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.floor(entry.contentRect.width);
+      if (width > 0) setBoxWidth(width);
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);

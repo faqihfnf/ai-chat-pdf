@@ -1,0 +1,200 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { useChat } from "@ai-sdk/react";
+import { useQuery } from "@tanstack/react-query";
+import { DefaultChatTransport, type UIMessage } from "ai";
+import { AlertCircle, Loader, Send, Square } from "lucide-react";
+import { toast } from "sonner";
+import type { CitationSource, MessageMetadata } from "@/lib/citations";
+import type { PublicChat } from "@/lib/public-chat";
+import MessageList, { type ChatMessage } from "./MessageList";
+
+type PedeefMessage = UIMessage<MessageMetadata>;
+
+type Props = {
+  chatId: string;
+  status: PublicChat["status"] | undefined;
+  pageCount: number | null;
+  errorMessage: string | null;
+  onCite: (page: number, sources: CitationSource[]) => void;
+};
+
+const MAX_MESSAGE_CHARS = 4000;
+const MAX_TEXTAREA_HEIGHT = 160;
+
+function toUIMessage(message: ChatMessage): PedeefMessage {
+  return { id: message.id, role: message.role, parts: [{ type: "text", text: message.content }], metadata: { sources: message.sources ?? undefined } };
+}
+
+function toChatMessage(message: PedeefMessage): ChatMessage {
+  const content = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
+  return { id: message.id, role: message.role === "user" ? "user" : "assistant", content, sources: message.metadata?.sources };
+}
+
+// The transport throws the raw response body; surface the API's { message } when there is one.
+function readableError(error: Error) {
+  try {
+    const parsed = JSON.parse(error.message);
+    if (typeof parsed?.message === "string") return parsed.message;
+  } catch {}
+  return "Jawaban gagal dibuat. Coba lagi.";
+}
+
+export default function ChatPanel(props: Props) {
+  const history = useQuery({
+    queryKey: ["messages", props.chatId],
+    queryFn: async (): Promise<ChatMessage[]> => {
+      const res = await fetch(`/api/chat/${props.chatId}/messages`);
+      if (!res.ok) throw new Error("Riwayat chat gagal dimuat");
+      return res.json();
+    },
+    // useChat reads these once and owns the conversation after that, so never refetch while
+    // mounted, and drop the cache on unmount so returning to the chat loads the latest turns.
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+
+  const subtitle = props.status === "ready" ? (props.pageCount ? `${props.pageCount} halaman terindeks` : "Siap ditanya") : props.status === "failed" ? "Dokumen gagal dibaca" : "Sedang membaca dokumen…";
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+        <div>
+          <h2 className="text-sm font-bold text-ink">Chat dengan AI</h2>
+          <p className="font-mono text-[11px] text-ink-3">{subtitle}</p>
+        </div>
+      </div>
+
+      {history.isError ? (
+        <div role="alert" className="m-4 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+          Riwayat chat gagal dimuat.{" "}
+          <button type="button" onClick={() => history.refetch()} className="min-h-6 font-semibold underline underline-offset-2">
+            Coba lagi
+          </button>
+        </div>
+      ) : history.data ? (
+        // Keyed by chat so switching documents starts a fresh conversation state.
+        <Conversation key={props.chatId} {...props} initialMessages={history.data.map(toUIMessage)} />
+      ) : (
+        <p role="status" className="flex flex-1 items-center justify-center gap-2 text-sm text-ink-2">
+          <Loader className="size-4 animate-spin" aria-hidden="true" /> Memuat riwayat chat…
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Conversation({ chatId, status, errorMessage, onCite, initialMessages }: Props & { initialMessages: PedeefMessage[] }) {
+  const [input, setInput] = useState("");
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const isReady = status === "ready";
+
+  const chat = useChat<PedeefMessage>({
+    id: chatId,
+    messages: initialMessages,
+    transport: new DefaultChatTransport({
+      api: `/api/chat/${chatId}/messages`,
+      // History is stored server-side, so only the new message travels.
+      prepareSendMessagesRequest: ({ messages }) => ({ body: { message: messages[messages.length - 1] } }),
+    }),
+    onError: (error) => {
+      console.error("AI response error:", error);
+      toast.error(readableError(error));
+    },
+  });
+
+  const isBusy = chat.status === "submitted" || chat.status === "streaming";
+
+  function fitTextarea() {
+    const element = textarea.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
+  }
+
+  function send(text: string) {
+    const question = text.trim();
+    if (!question || isBusy || !isReady) return;
+    if (question.length > MAX_MESSAGE_CHARS) {
+      toast.error(`Pertanyaan maksimal ${MAX_MESSAGE_CHARS} karakter.`);
+      return;
+    }
+    chat.sendMessage({ text: question });
+    setInput("");
+    requestAnimationFrame(fitTextarea);
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    send(input);
+  }
+
+  const empty = isReady ? (
+    <div className="flex h-full flex-col justify-center text-center">
+      <p className="mb-1 text-sm font-bold text-ink">Tanya apa saja tentang dokumen ini</p>
+      <p className="mx-auto max-w-xs text-xs leading-relaxed text-ink-2">Setiap jawaban menyebut halaman sumbernya. Klik tanda halaman seperti &ldquo;hlm. 4&rdquo; untuk membukanya di dokumen.</p>
+    </div>
+  ) : null;
+
+  return (
+    <>
+      <MessageList messages={chat.messages.map(toChatMessage)} isSending={chat.status === "submitted"} onCite={onCite} empty={empty} />
+
+      {status === "failed" ? (
+        <div role="alert" className="mx-3 mb-2 flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{errorMessage || "Pedeef tidak bisa membaca PDF ini."} Hapus dokumen ini lalu unggah file lain.</span>
+        </div>
+      ) : !isReady ? (
+        <div role="status" className="mx-3 mb-2 flex items-start gap-2 rounded-lg border border-brand-line bg-brand-soft px-3 py-2 text-xs text-brand-ink">
+          <Loader className="mt-0.5 size-4 shrink-0 animate-spin" aria-hidden="true" />
+          <span>Pedeef sedang membaca dokumenmu. PDF yang panjang atau hasil scan bisa butuh sekitar satu menit.</span>
+        </div>
+      ) : null}
+
+      <div className="border-t border-line p-3">
+        <form onSubmit={onSubmit} className="flex items-end gap-2">
+          <label htmlFor="chat-input" className="sr-only">
+            Pertanyaan
+          </label>
+          <textarea
+            id="chat-input"
+            ref={textarea}
+            rows={1}
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value);
+              fitTextarea();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                send(input);
+              }
+            }}
+            placeholder={isReady ? "Tanyakan isi dokumen ini…" : "Bisa bertanya setelah dokumen siap"}
+            disabled={!isReady}
+            className="min-h-11 flex-1 resize-none rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-brand-ink disabled:opacity-60"
+          />
+          {isBusy ? (
+            <button type="button" onClick={() => chat.stop()} aria-label="Hentikan jawaban" className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-brand-ink">
+              <Square className="size-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!input.trim() || !isReady}
+              aria-label="Kirim pertanyaan"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-40"
+            >
+              <Send className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </form>
+        <p className="mt-1.5 hidden text-[11px] text-ink-3 sm:block">Enter untuk kirim, Shift + Enter untuk baris baru.</p>
+      </div>
+    </>
+  );
+}
