@@ -224,6 +224,9 @@ Aturan tambahan untuk fase ini:
 
 - [x] `feat: privacy policy and terms pages`. Wajib ada karena aplikasi meminta email.
 - [ ] Click-through semua halaman di light dan dark, lebar 360 px dan 1440 px, hanya keyboard. Lalu `next build`.
+  - Sudah (16 Desember 2026): `next build` lolos; `next start` menyajikan 13 halaman dengan status 200, judul unik, `lang="id"`, dan satu `h1`; `/chat` dialihkan ke sign-in tanpa sesi, `/dashboard` ke `/chat`, `/api/usage` 401 tanpa sesi. Tidak ada em dash di `src/`.
+  - Belum: click-through visual di browser (light/dark, 360 px/1440 px, keyboard), karena sesi pengerjaan tidak punya akses browser. Perlu dicek manual, terutama viewer pdf.js, sitasi `[hlm. N]`, drawer dokumen di HP, dan pratinjau watermark.
+  - Sebelum launch: isi `CONTACT_EMAIL` di `src/lib/site.ts`, dan pastikan lifecycle rule R2 untuk prefix `tmp/` (1 hari) sudah aktif, karena halaman Compress dan Kebijakan Privasi menjanjikan file dihapus dalam 1 hari.
 
 ## Catatan teknis
 
