@@ -229,7 +229,7 @@ Aturan tambahan untuk fase ini:
   - Belum: click-through visual di browser (light/dark, 360 px/1440 px, keyboard), karena sesi pengerjaan tidak punya akses browser. Perlu dicek manual, terutama viewer pdf.js, sitasi `[hlm. N]`, drawer dokumen di HP, dan pratinjau watermark.
   - Sebelum launch: isi `CONTACT_EMAIL` di `src/lib/site.ts`, dan pastikan lifecycle rule R2 untuk prefix `tmp/` (1 hari) sudah aktif, karena halaman Compress dan Kebijakan Privasi menjanjikan file dihapus dalam 1 hari.
 
-### 9F. Unlock dan Protect PDF (17 Desember 2026)
+### 9F. Tools tambahan (17 Desember 2026)
 
 Keputusan: keduanya berjalan sepenuhnya di browser dengan `@cantoo/pdf-lib` (fork pdf-lib yang mendukung enkripsi AES-256 dan membuka PDF berkata sandi). Tidak perlu masuk, tidak memakai kuota iLovePDF, dan kata sandi maupun file tidak pernah dikirim ke server. Fork hanya dipakai dua tool ini; tool lain tetap memakai `pdf-lib`.
 
@@ -239,7 +239,13 @@ PDF to Word, Excel, dan PowerPoint tetap "Segera": API iLovePDF tidak punya konv
 - [ ] `feat(tools): protect pdf with a password`. Kata sandi, konfirmasi, tombol tampilkan kata sandi.
 - [ ] `feat(tools): unlock a password-protected pdf`. Deteksi apakah file terkunci sebelum meminta kata sandi.
 - [ ] `feat(tools): move unlock and protect out of upcoming`. Masuk ke `TOOLS`, keluar dari `UPCOMING_TOOLS`. Cek teks beranda dan Kebijakan Privasi yang menyebut jumlah atau daftar tools.
-- [ ] Uji dengan PDF yang dikunci aplikasi lain (Word, Acrobat, atau qpdf), lalu `next build`.
+
+Tiga tools baru tanpa library tambahan (pdf-lib, pdf.js, jszip, dnd-kit sudah terpasang), juga berjalan di browser:
+
+- [ ] `feat(tools): add page numbers`. Posisi, format ("1" atau "Halaman 1 dari N"), nomor awal, halaman pertama boleh dilewati, pratinjau langsung.
+- [ ] `feat(tools): convert pdf pages to jpg`. Kualitas sedang atau tinggi, satu JPG atau ZIP, batas jumlah halaman supaya browser di HP tidak kehabisan memori.
+- [ ] `feat(tools): organize pages by drag and drop`. Urutkan ulang halaman, dengan tombol naik/turun untuk keyboard.
+- [ ] Uji Unlock dengan PDF yang dikunci aplikasi lain (Word, Acrobat, atau qpdf), lalu `next build`.
 
 ## Catatan teknis
 
