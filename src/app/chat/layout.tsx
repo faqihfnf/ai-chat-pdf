@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 import DashboardShell from "@/components/sections/dashboard/DashboardShell";
+import ResumePendingUpload from "@/components/sections/dashboard/ResumePendingUpload";
 import { getSession } from "@/lib/session";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -10,5 +11,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/sign-in?callbackURL=%2Fchat");
   }
 
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <>
+      <Suspense>
+        <ResumePendingUpload />
+      </Suspense>
+      <DashboardShell>{children}</DashboardShell>
+    </>
+  );
 }

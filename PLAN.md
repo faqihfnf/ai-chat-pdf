@@ -187,7 +187,7 @@ Aturan tambahan untuk fase ini:
 ### 9B. Beranda
 
 - [x] `feat(home): hero with upload card`. Keadaan: kosong (dropzone), file dipilih + masuk, link email terkirim, error (bukan PDF, lebih dari 10 MB).
-- [ ] `feat(upload): keep the picked file across sign in`. File disimpan di IndexedDB sebelum redirect Google atau magic link, lalu diunggah otomatis setelah login dan pengguna diarahkan ke `/chat/<id>`. File dihapus dari IndexedDB setelah terunggah atau setelah 1 jam. Kalau link dibuka di browser lain, tampil "Pilih ulang file kamu".
+- [x] `feat(upload): keep the picked file across sign in`. File disimpan di IndexedDB sebelum redirect Google atau magic link, lalu diunggah otomatis setelah login dan pengguna diarahkan ke `/chat/<id>`. File dihapus dari IndexedDB setelah terunggah atau setelah 1 jam. Kalau link dibuka di browser lain, tampil "Pilih ulang file kamu".
 - [ ] `feat(home): citation demo section`. Sesuai prototype, nomor halaman bisa diklik.
 - [ ] `feat(home): how it works section`. Tiga langkah beranimasi, dengan tombol jeda dan `prefers-reduced-motion`.
 - [ ] `feat(home): use case tabs`. Mahasiswa dan riset, laporan bisnis, kontrak dan legal: contoh pertanyaan dan tools yang relevan.
