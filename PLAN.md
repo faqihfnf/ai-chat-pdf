@@ -216,7 +216,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(ai): fixed citation format`. Prompt meminta format tetap `[hlm. N]`. Renderer mengubahnya jadi tombol yang membuka halaman itu dan menandai passage yang dipakai (dicocokkan lewat text layer pdf.js).
 - [x] `feat(chat): three-pane workspace with mobile tabs`. Daftar dokumen, viewer, chat. Di HP menjadi dua tab: Dokumen dan Chat.
 - [x] `feat(chat): show document and daily question quota`. Butuh endpoint kecil untuk jumlah pesan hari ini.
-- [ ] `feat(chat): suggested questions`. Mulai dengan pertanyaan umum ("Ringkas poin utama", "Apa kesimpulannya?").
+- [x] `feat(chat): suggested questions`. Mulai dengan pertanyaan umum ("Ringkas poin utama", "Apa kesimpulannya?").
 - [ ] `feat(chat): clear chat history`. Endpoint baru untuk menghapus pesan satu dokumen.
 
 ### 9E. Penutup

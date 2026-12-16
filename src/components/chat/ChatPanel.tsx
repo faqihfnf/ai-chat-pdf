@@ -21,6 +21,8 @@ type Props = {
 };
 
 const MAX_MESSAGE_CHARS = 4000;
+// Generic starters that work for any document; they only show before the first question.
+const SUGGESTED_QUESTIONS = ["Ringkas poin utama dokumen ini", "Apa kesimpulannya?", "Istilah penting apa saja yang dijelaskan?", "Buat 5 pertanyaan latihan dari isi dokumen ini"];
 const MAX_TEXTAREA_HEIGHT = 160;
 
 function toUIMessage(message: ChatMessage): PedeefMessage {
@@ -139,6 +141,22 @@ function Conversation({ chatId, status, errorMessage, onCite, initialMessages }:
     <div className="flex h-full flex-col justify-center text-center">
       <p className="mb-1 text-sm font-bold text-ink">Tanya apa saja tentang dokumen ini</p>
       <p className="mx-auto max-w-xs text-xs leading-relaxed text-ink-2">Setiap jawaban menyebut halaman sumbernya. Klik tanda halaman seperti &ldquo;hlm. 4&rdquo; untuk membukanya di dokumen.</p>
+      <div className="mt-5">
+        <p className="mb-2 font-mono text-[11px] tracking-wider text-ink-3 uppercase">Coba tanyakan</p>
+        <ul className="flex flex-col items-center gap-2">
+          {SUGGESTED_QUESTIONS.map((question) => (
+            <li key={question}>
+              <button
+                type="button"
+                onClick={() => send(question)}
+                className="min-h-11 rounded-xl border border-line bg-canvas px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-brand-ink hover:text-brand-ink sm:min-h-9"
+              >
+                {question}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   ) : null;
 
