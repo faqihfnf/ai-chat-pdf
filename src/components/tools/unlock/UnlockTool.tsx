@@ -18,7 +18,7 @@ import { getTool } from "@/lib/tools";
 const tool = getTool("unlock")!;
 const { maxFileSize } = FILE_UPLOAD_LIMITS.UNLOCK_PDF;
 
-type Check = { state: "checking" } | { state: LockState; pageCount: number } | { state: "error"; message: string };
+type Check = { state: "checking" } | { state: LockState; pageCount?: number } | { state: "error"; message: string };
 
 const STATUS: Record<Check["state"], (check: Check) => FileStatus> = {
   checking: () => ({ tone: "loading", title: "Memeriksa file…", text: "Melihat jenis kunci di PDF ini." }),

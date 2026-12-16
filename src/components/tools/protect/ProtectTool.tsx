@@ -18,7 +18,7 @@ import { getTool } from "@/lib/tools";
 const tool = getTool("protect")!;
 const { maxFileSize } = FILE_UPLOAD_LIMITS.PROTECT_PDF;
 
-type Check = { state: "checking" } | { state: "ready"; pageCount: number } | { state: "locked"; pageCount: number } | { state: "error"; message: string };
+type Check = { state: "checking" } | { state: "ready"; pageCount?: number } | { state: "locked"; pageCount?: number } | { state: "error"; message: string };
 
 export default function ProtectTool() {
   const { stage, setStage, result, run, reset } = useToolRun();

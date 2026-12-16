@@ -245,7 +245,10 @@ Tiga tools baru tanpa library tambahan (pdf-lib, pdf.js, jszip, dnd-kit sudah te
 - [x] `feat(tools): add page numbers`. Posisi, format ("1" atau "Halaman 1 dari N"), nomor awal, halaman pertama boleh dilewati, pratinjau langsung.
 - [x] `feat(tools): convert pdf pages to jpg`. Kualitas sedang atau tinggi, satu JPG atau ZIP, batas jumlah halaman supaya browser di HP tidak kehabisan memori.
 - [x] `feat(tools): organize pages by drag and drop`. Urutkan ulang halaman, dengan tombol naik/turun untuk keyboard.
-- [ ] Uji Unlock dengan PDF yang dikunci aplikasi lain (Word, Acrobat, atau qpdf), lalu `next build`.
+- [x] `fix(pdf): read the lock state of files with encrypted object streams`. Uji Unlock dengan PDF yang dikunci aplikasi lain, lalu `next build`.
+  - Sudah (17 Desember 2026): PDF dikunci dengan qpdf 12.4 (lewat pikepdf) dalam lima cara: AES-256, AES-128, RC4-128 (R4 dan R3), dan AES-256 yang hanya membatasi cetak/salin. Semua terbuka dengan kata sandi pengguna maupun pemilik, kata sandi salah ditolak dengan pesan yang jelas, dan qpdf memastikan hasilnya tidak terenkripsi lagi. Hasil Protect ditolak qpdf dan pdf.js tanpa kata sandi, terbuka dengan kata sandi, dan memakai AES-256 (R6). Uji ini menemukan bug: jumlah halaman file terkunci tidak bisa dibaca sebelum dibuka, sehingga pemeriksaan kunci gagal; sudah diperbaiki.
+  - `next build` lolos; `next start` menyajikan kelima halaman baru dengan status 200 dan judul unik.
+  - Belum: klik langsung di browser, terutama PDF to JPG (render canvas tidak bisa diuji di Node), seret halaman di Organize (mouse, sentuh, keyboard), dan pratinjau Page Numbers.
 
 ## Catatan teknis
 

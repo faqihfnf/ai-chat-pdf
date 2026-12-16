@@ -15,22 +15,22 @@ export const MIN_PASSWORD_LENGTH = 4;
 
 const unreadable = (file: File) => new PdfToolError(`"${file.name}" tidak bisa dibaca. Pastikan file-nya PDF yang valid.`);
 
-export async function inspectLock(file: File): Promise<{ state: LockState; pageCount: number }> {
+/** pageCount is unknown for files that need a password: their page tree can sit in encrypted object streams. */
+export async function inspectLock(file: File): Promise<{ state: LockState; pageCount?: number }> {
   const bytes = await file.arrayBuffer();
-  let doc: PDFDocument;
+  let encrypted: boolean;
   try {
-    doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    encrypted = (await PDFDocument.load(bytes, { ignoreEncryption: true })).isEncrypted;
   } catch {
     throw unreadable(file);
   }
-  const pageCount = doc.getPageCount();
-  if (!doc.isEncrypted) return { state: "none", pageCount };
   try {
     // An empty user password opens files that only carry owner restrictions.
-    await PDFDocument.load(bytes, { password: "" });
-    return { state: "restricted", pageCount };
+    const doc = await PDFDocument.load(bytes, encrypted ? { password: "" } : {});
+    return { state: encrypted ? "restricted" : "none", pageCount: doc.getPageCount() };
   } catch {
-    return { state: "password", pageCount };
+    if (!encrypted) throw unreadable(file);
+    return { state: "password" };
   }
 }
 
