@@ -203,7 +203,7 @@ Aturan tambahan untuk fase ini:
 - [x] `feat(tools): merge with drag to reorder and output name`
 - [x] `feat(tools): split by picking pages, ranges, or every page`
 - [x] `feat(tools): rotate single pages or all pages`
-- [ ] `feat(tools): remove pages from thumbnails`
+- [x] `feat(tools): remove pages from thumbnails`
 - [ ] `feat(tools): watermark with live preview, position, opacity, size, color`
 - [ ] `feat(tools): image to pdf with paper size, orientation, margin`. Opsi baru di `imagesToPdf`.
 - [ ] `feat(tools): compress with level picker and real size comparison`. Ukuran sebelum dan sesudah diambil dari respons API, bukan perkiraan.
