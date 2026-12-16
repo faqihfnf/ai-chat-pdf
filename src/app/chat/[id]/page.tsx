@@ -11,6 +11,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Skeleton } from "@/components/ui/skeleton";
 import formatFileName from "@/lib/format-file-name";
 import ChatContainer from "@/components/sections/dashboard/chat/ChatContainer";
+import PdfViewer from "@/components/pdf/PdfViewer";
 import { useChatStatus } from "@/hooks/useChatStatus";
 
 const PREVIEW_URL_STALE_MS = 10 * 60 * 1000;
@@ -105,9 +106,11 @@ export default function DetailChat() {
               </AlertDialog>
             </div>
             {data?.fileUrl ? (
-              <iframe src={`${data.fileUrl}#view=fitH`} title={fileName} className="w-full h-full"></iframe>
+              <div className="h-[calc(100%-3.5rem)]">
+                <PdfViewer url={data.fileUrl} target={null} />
+              </div>
             ) : (
-              <p className="p-4 text-sm text-muted-foreground">Preview is not available yet.</p>
+              <p className="p-4 text-sm text-ink-2">Pratinjau belum tersedia.</p>
             )}
           </div>
         )}

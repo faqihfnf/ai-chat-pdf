@@ -226,3 +226,13 @@
 .flow-paused .flow-step-card .anim-doc-float,
 .flow-paused .flow-step-card .anim-scan-beam,
 .flow-paused .flow-step-card .anim-cite-blink { animation-play-state: paused; }
+
+/* Cited passage in the PDF viewer. The text layer's text is transparent over the canvas,
+   so only the background shows. */
+.textLayer .pdf-cite-mark {
+  margin: -1px;
+  padding: 1px;
+  border-radius: 2px;
+  background: rgb(249 115 22 / 0.35);
+  color: transparent;
+}
