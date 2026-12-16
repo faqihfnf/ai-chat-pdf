@@ -118,7 +118,7 @@ export default function HowItWorks() {
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong">
                 <div className="anim-doc-float flex items-center gap-2 rounded-lg border border-brand-line bg-surface px-3 py-2 shadow-sm">
                   <span className="rounded bg-brand-soft px-1.5 py-0.5 font-mono text-[9px] font-bold text-brand-ink">PDF</span>
-                  <span className="font-mono text-[10px] font-medium text-ink">Laporan_2025.pdf</span>
+                  <span className="font-mono text-[10px] font-medium text-ink">Kebijakan_Kerja.pdf</span>
                 </div>
                 <span className="font-mono text-[10px] text-ink-3">2,4 MB &middot; Tarik atau pilih file</span>
               </div>
@@ -151,7 +151,7 @@ export default function HowItWorks() {
                   </div>
                 </div>
               </div>
-              <span className="absolute right-2.5 bottom-2 rounded border border-brand-line bg-brand-soft px-1.5 py-0.5 font-mono text-[9px] text-brand-ink">15 hlm terindeks</span>
+              <span className="absolute right-2.5 bottom-2 rounded border border-brand-line bg-brand-soft px-1.5 py-0.5 font-mono text-[9px] text-brand-ink">12 hlm terindeks</span>
             </div>
           }
         >
@@ -164,10 +164,10 @@ export default function HowItWorks() {
           title="Tanya, lalu cek sumbernya"
           visual={
             <div className="flex h-full flex-col justify-center gap-2 p-3.5">
-              <div className="self-end rounded-lg rounded-tr-sm border border-line bg-surface px-2.5 py-1.5 text-[10px] text-ink">Apa beda keputusan sebagai ilmu dan seni?</div>
+              <div className="self-end rounded-lg rounded-tr-sm border border-line bg-surface px-2.5 py-1.5 text-[10px] text-ink">Berapa hari boleh kerja dari rumah?</div>
               <div className="rounded-lg rounded-tl-sm border border-brand-line bg-surface px-3 py-2 text-[10px] leading-relaxed text-ink-2">
-                Sebagai <strong className="text-ink">ilmu</strong>, keputusan diambil secara sistematis dan terukur.
-                <span className="anim-cite-blink ml-1 inline-block rounded border border-brand-line bg-brand-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold text-brand-ink">hlm. 9</span>
+                Maksimal <strong className="text-ink">dua hari per minggu</strong>, di luar hari rapat tim.
+                <span className="anim-cite-blink ml-1 inline-block rounded border border-brand-line bg-brand-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold text-brand-ink">hlm. 3</span>
               </div>
             </div>
           }
