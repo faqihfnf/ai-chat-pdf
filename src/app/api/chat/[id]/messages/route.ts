@@ -1,5 +1,5 @@
 import { streamText, type ModelMessage } from "ai";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lt } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { messages, questionEvents, type CitationSource } from "@/db/schema";
@@ -19,11 +19,12 @@ const HISTORY_CHARS_PER_MESSAGE = 2000;
 // Follow-ups this short ("and in 2023?") are searched together with the previous question.
 const SHORT_FOLLOW_UP_CHARS = 80;
 
-async function loadHistory(chatId: string) {
+// before: only turns older than this moment (when answering an earlier question again).
+async function loadHistory(chatId: string, before?: Date) {
   const recent = await db
     .select({ role: messages.role, content: messages.content })
     .from(messages)
-    .where(eq(messages.chatId, chatId))
+    .where(before ? and(eq(messages.chatId, chatId), lt(messages.createdAt, before)) : eq(messages.chatId, chatId))
     .orderBy(desc(messages.createdAt))
     .limit(HISTORY_MESSAGES);
   return recent.reverse().map((message): ModelMessage => ({ role: message.role, content: message.content.slice(0, HISTORY_CHARS_PER_MESSAGE) }));
@@ -36,10 +37,11 @@ function retrievalQuery(text: string, history: ModelMessage[]) {
 }
 
 type IncomingMessage = { parts?: { type?: string; text?: string }[] };
+type IncomingBody = { message?: IncomingMessage; trigger?: string } | null;
 
 // The client sends only its newest message (AI SDK UIMessage); history lives in the database.
-function readText(body: unknown) {
-  const message = (body as { message?: IncomingMessage } | null)?.message;
+function readText(body: IncomingBody) {
+  const message = body?.message;
   const parts = Array.isArray(message?.parts) ? message.parts : [];
   return parts
     .filter((part) => part?.type === "text" && typeof part.text === "string")
@@ -89,7 +91,25 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ message: "Dokumen masih dibaca. Tunggu sebentar lalu coba lagi." }, { status: 409 });
     }
 
-    const text = readText(await request.json().catch(() => null));
+    const body: IncomingBody = await request.json().catch(() => null);
+    // "Buat ulang": answer the last stored question again. Its text comes from the database,
+    // not from the request, so only a question that was really asked can be answered again.
+    const regenerate = body?.trigger === "regenerate-message";
+    const lastQuestion = regenerate
+      ? (
+          await db
+            .select({ content: messages.content, createdAt: messages.createdAt })
+            .from(messages)
+            .where(and(eq(messages.chatId, chat.id), eq(messages.role, "user")))
+            .orderBy(desc(messages.createdAt))
+            .limit(1)
+        )[0]
+      : undefined;
+    if (regenerate && !lastQuestion) {
+      return NextResponse.json({ message: "Belum ada pertanyaan untuk dijawab ulang." }, { status: 400 });
+    }
+
+    const text = lastQuestion?.content ?? readText(body);
     if (!text) {
       return NextResponse.json({ message: "Tulis pertanyaan dulu." }, { status: 400 });
     }
@@ -102,9 +122,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Read before storing the new question, so it is not counted twice.
-    const history = await loadHistory(chat.id);
+    const history = await loadHistory(chat.id, lastQuestion?.createdAt);
+    // The answers being replaced. Deleted only once the new answer is saved, so a failed
+    // attempt keeps the old one.
+    const replaced = lastQuestion
+      ? (
+          await db
+            .select({ id: messages.id })
+            .from(messages)
+            .where(and(eq(messages.chatId, chat.id), eq(messages.role, "assistant"), gt(messages.createdAt, lastQuestion.createdAt)))
+        ).map((row) => row.id)
+      : [];
     // Stored before generating, so the question survives even if the model call fails.
-    await db.insert(messages).values({ chatId: chat.id, role: "user", content: text });
+    if (!lastQuestion) await db.insert(messages).values({ chatId: chat.id, role: "user", content: text });
+    // Answering again costs a model call, so it counts like a new question.
     await db.insert(questionEvents).values({ userId: session.user.id });
 
     const chunks = await retrieveChunks(chat.id, retrievalQuery(text, history));
@@ -115,7 +146,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       system: buildSystemPrompt({ fileName: chat.fileName, chunks }),
       messages: [...history, { role: "user", content: text }],
       onEnd: async ({ text: answer }) => {
-        if (answer.trim()) await db.insert(messages).values({ chatId: chat.id, role: "assistant", content: answer, sources });
+        if (!answer.trim()) return;
+        await db.insert(messages).values({ chatId: chat.id, role: "assistant", content: answer, sources });
+        if (replaced.length) await db.delete(messages).where(and(eq(messages.chatId, chat.id), inArray(messages.id, replaced)));
       },
       onError: ({ error }) => console.error(`Chat ${chat.id}: answer failed`, error),
     });

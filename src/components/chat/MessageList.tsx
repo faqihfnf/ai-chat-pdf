@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import type { CitationSource } from "@/lib/citations";
 import MarkdownMessage from "./MarkdownMessage";
@@ -15,6 +15,8 @@ type Props = {
   /** The answer still streaming in; its actions stay hidden until it is complete. */
   streamingId?: string;
   onCite?: (page: number, sources: CitationSource[]) => void;
+  /** Answers the last question again; offered only when nothing is in flight. */
+  onRegenerate?: () => void;
   /** Shown when there are no messages yet. */
   empty?: React.ReactNode;
 };
@@ -52,7 +54,7 @@ function AssistantLabel() {
   return <p className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-brand-ink uppercase">Pedeef</p>;
 }
 
-export default function MessageList({ messages, isSending, streamingId, onCite, empty }: Props) {
+export default function MessageList({ messages, isSending, streamingId, onCite, onRegenerate, empty }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const lastContent = messages.at(-1)?.content;
 
@@ -67,7 +69,7 @@ export default function MessageList({ messages, isSending, streamingId, onCite, 
         empty
       ) : (
         <div className="space-y-5">
-          {messages.map((message) =>
+          {messages.map((message, index) =>
             message.role === "user" ? (
               <div key={message.id} className="flex justify-end">
                 {/* User text is shown verbatim, never parsed. */}
@@ -80,10 +82,25 @@ export default function MessageList({ messages, isSending, streamingId, onCite, 
                 {message.id !== streamingId && message.content.trim() && (
                   <div className="mt-1.5 flex items-center gap-1">
                     <CopyButton text={message.content} />
+                    {onRegenerate && index === messages.length - 1 && (
+                      <button type="button" onClick={onRegenerate} className={answerAction}>
+                        <RefreshCw className="size-3.5" aria-hidden="true" />
+                        Buat ulang
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
             )
+          )}
+          {onRegenerate && !isSending && messages.at(-1)?.role === "user" && (
+            <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-2">
+              Pertanyaan ini belum terjawab.
+              <button type="button" onClick={onRegenerate} className={answerAction}>
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                Coba lagi
+              </button>
+            </p>
           )}
           {isSending && (
             <div role="status">

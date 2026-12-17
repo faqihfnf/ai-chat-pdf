@@ -174,8 +174,9 @@ function Conversation({ chatId, status, errorMessage, onCite, subtitle, initialM
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api: `/api/chat/${chatId}/messages`,
-      // History is stored server-side, so only the new message travels.
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { message: messages[messages.length - 1] } }),
+      // History is stored server-side, so only the new message travels. On "Buat ulang" the
+      // server answers its own copy of the last question.
+      prepareSendMessagesRequest: ({ messages, trigger }) => ({ body: { message: messages[messages.length - 1], trigger } }),
     }),
     onError: (error) => {
       console.error("AI response error:", error);
@@ -255,6 +256,7 @@ function Conversation({ chatId, status, errorMessage, onCite, subtitle, initialM
         isSending={chat.status === "submitted"}
         streamingId={chat.status === "streaming" ? chat.messages.at(-1)?.id : undefined}
         onCite={onCite}
+        onRegenerate={isReady && !isBusy ? () => chat.regenerate() : undefined}
         empty={empty}
       />
 
