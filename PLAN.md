@@ -294,6 +294,13 @@ Laporan: penampil di chat berkedip parah saat PDF pertama tampil dan saat lompat
 - [x] `fix(pdf): keep the viewer steady while pages load`. Matikan Suspense react-pdf 11 (penyebab penampil disembunyikan dan scroll ter-reset), beri setiap halaman ukuran final dari awal, kunci lebar area scroll saat scrollbar muncul, dan lompatan jauh langsung tanpa animasi.
 - [x] `fix(tools): load page thumbnails without suspense`. Grid thumbnail di tool juga tidak lagi berkedip, dan PDF rusak menampilkan pesan error di tempat, bukan melempar ke halaman error.
 
+### 9I. Sorotan rujukan yang lebih tepat (17 Desember 2026)
+
+Sekarang klik rujukan mewarnai seluruh potongan sumber (sampai 1.500 karakter, sering beberapa paragraf), dan warnanya putus-putus karena spasi dan kata pendek tidak ikut ditandai.
+
+- [x] `feat(pdf): match cited sentences to page text`. Helper tanpa UI: ambil kalimat jawaban di sekitar chip rujukan, pilih 1 sampai 2 kalimat sumber yang paling cocok, lalu temukan letak kalimat dan potongan itu di urutan teks halaman sebagai rentang item yang utuh. Uji Node.
+- [ ] `feat(chat): highlight the cited sentence in the viewer`. Klik rujukan ikut mengirim kalimat jawabannya. Kalimat yang paling cocok diwarnai kuat, sisa potongan diwarnai tipis, dan celah antar-kata ikut terwarnai. Kalau tidak ada yang cocok, tetap memakai cara lama.
+
 ## Catatan teknis
 
 ### Alur upload

@@ -1,0 +1,158 @@
+// Decides what a citation highlights in the PDF: the sentences of the cited passage that are
+// closest to the claim the answer made, and where those sentences and the passage sit among the
+// page's text items. Pure functions, so they run the same in the browser and in tests.
+
+/** A text item of a pdf.js page, in getTextContent() order. */
+export type PageTextItem = { str: string; hasEOL?: boolean };
+/** First and last text item index of a located span, inclusive. */
+export type ItemRange = [number, number];
+export type CitationMarks = { strong: ItemRange[]; context: ItemRange[] };
+
+// Citation chips as they read inside an answer ("hlm. 4", "dok. 2 hlm. 7").
+const CHIP = /(?:dok\.?\s*\d+\s*,?\s*)?hlm\.?\s*\d+/gi;
+// A sentence ends at . ! ? followed by a space or the end; "3.5" and "hlm.4" do not end one.
+const SENTENCE_END = /[.!?](?=\s|$)/g;
+const MARKDOWN = /[*_`#>|~]+|\[|\]|\(\s*\)/g;
+
+// Words that appear in almost every sentence and say nothing about which one was cited.
+const STOPWORDS = new Set(
+  (
+    "yang dan di ke dari untuk dengan dalam ini itu atau pada adalah sebagai juga oleh akan tidak ada " +
+    "karena agar bahwa saat secara serta para bagi hal tersebut dapat bisa sudah telah lebih per " +
+    "the and for with that this from are was were has have been not but its"
+  ).split(" ")
+);
+
+export function tokens(text: string) {
+  return (
+    text
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
+}
+
+const contentWords = (text: string) => tokens(text).filter((word) => /\d/.test(word) || (word.length >= 3 && !STOPWORDS.has(word)));
+
+/** The answer sentence a citation chip belongs to, from the text before and after the chip. */
+export function claimAround(before: string, after: string) {
+  const clean = (text: string) => text.replace(CHIP, " ").replace(/\s+/g, " ");
+  const head = clean(before);
+  const tail = clean(after);
+  const ends = [...head.matchAll(SENTENCE_END)];
+  const start = ends.length ? ends[ends.length - 1].index + 1 : 0;
+  const stop = tail.search(SENTENCE_END);
+  return `${head.slice(start)} ${stop === -1 ? tail : tail.slice(0, stop)}`.replace(/\s+/g, " ").trim();
+}
+
+export function splitSentences(passage: string) {
+  return passage
+    .replace(MARKDOWN, " ")
+    .split(/\n+|(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
+    .filter((sentence) => tokens(sentence).length >= 2);
+}
+
+/**
+ * The one or two passage sentences that share the most content words with the claim. Empty when
+ * nothing matches well enough, so a weak guess never gets the strong highlight.
+ */
+export function bestSentences(passages: string[], claim: string) {
+  const wanted = new Set(contentWords(claim));
+  if (wanted.size === 0) return [];
+  const required = wanted.size < 2 ? 1 : Math.min(Math.max(2, Math.ceil(wanted.size * 0.3)), 4);
+  const seen = new Set<string>();
+  const scored: { sentence: string; score: number }[] = [];
+  for (const sentence of passages.flatMap(splitSentences)) {
+    const key = tokens(sentence).join(" ");
+    if (seen.has(key)) continue; // chunks overlap, so a sentence can arrive twice
+    seen.add(key);
+    const words = new Set(contentWords(sentence));
+    let hits = 0;
+    for (const word of words) if (wanted.has(word)) hits++;
+    // Dividing by the square root keeps a long sentence from winning on length alone.
+    if (hits >= required) scored.push({ sentence, score: hits / Math.sqrt(Math.max(words.size, 4)) });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.filter((entry, index) => index === 0 || (index === 1 && entry.score >= scored[0].score * 0.85)).map((entry) => entry.sentence);
+}
+
+type PageWord = { word: string; first: number; last: number };
+
+/** Words of a page in reading order, each with the text items it starts and ends in. */
+export function pageWords(items: PageTextItem[]): PageWord[] {
+  let text = "";
+  const owner: number[] = [];
+  items.forEach((item, index) => {
+    // Normalized per item, since NFKD can lengthen text and shift positions off their item.
+    const piece = (item.str + (item.hasEOL ? "\n" : "")).toLowerCase().normalize("NFKD");
+    text += piece;
+    for (let i = 0; i < piece.length; i++) owner.push(index);
+  });
+  const words: PageWord[] = [];
+  for (const match of text.matchAll(/[\p{L}\p{N}\p{M}]+/gu)) {
+    const word = match[0].replace(/\p{M}/gu, "");
+    if (word) words.push({ word, first: owner[match.index], last: owner[match.index + match[0].length - 1] });
+  }
+  return words;
+}
+
+/**
+ * Where target text sits on the page: the window of page words that contains the most of the
+ * target's words, trimmed to words the target has. Null when under minShare of them are found.
+ */
+export function locate(page: PageWord[], target: string, minShare = 0.6): ItemRange | null {
+  const want = tokens(target.replace(MARKDOWN, " "));
+  if (want.length < 2 || page.length === 0) return null;
+  const need = new Map<string, number>();
+  for (const word of want) need.set(word, (need.get(word) ?? 0) + 1);
+  const size = Math.min(want.length, page.length);
+  const have = new Map<string, number>();
+  let score = 0;
+  let best = -1;
+  let bestStart = 0;
+  for (let i = 0; i < page.length; i++) {
+    const added = page[i].word;
+    const count = (have.get(added) ?? 0) + 1;
+    have.set(added, count);
+    if (count <= (need.get(added) ?? 0)) score++;
+    if (i >= size) {
+      const dropped = page[i - size].word;
+      const left = have.get(dropped)!;
+      have.set(dropped, left - 1);
+      if (left <= (need.get(dropped) ?? 0)) score--;
+    }
+    if (i >= size - 1 && score > best) {
+      best = score;
+      bestStart = i - size + 1;
+    }
+  }
+  if (best < size * minShare) return null;
+  let start = bestStart;
+  let end = bestStart + size - 1;
+  // Trim edge words the target does not need, or has fewer of than the window: a page heading
+  // can share a word with the passage without belonging to it.
+  const inWindow = new Map<string, number>();
+  for (let i = start; i <= end; i++) inWindow.set(page[i].word, (inWindow.get(page[i].word) ?? 0) + 1);
+  const dropIfSurplus = (index: number) => {
+    const word = page[index].word;
+    const count = inWindow.get(word)!;
+    if (count <= (need.get(word) ?? 0)) return false;
+    inWindow.set(word, count - 1);
+    return true;
+  };
+  while (start < end && dropIfSurplus(start)) start++;
+  while (end > start && dropIfSurplus(end)) end--;
+  return [page[start].first, page[end].last];
+}
+
+/** Item ranges to highlight on a cited page: the best-matching sentences, and the whole passages. */
+export function citationMarks(items: PageTextItem[], passages: string[], claim: string | undefined): CitationMarks {
+  const words = pageWords(items);
+  const context = passages.map((passage) => locate(words, passage, 0.5)).filter((range): range is ItemRange => range !== null);
+  const strong = claim ? bestSentences(passages, claim).map((sentence) => locate(words, sentence)).filter((range): range is ItemRange => range !== null) : [];
+  return { strong, context };
+}
+
+export const inRanges = (ranges: ItemRange[], index: number) => ranges.some(([first, last]) => index >= first && index <= last);
