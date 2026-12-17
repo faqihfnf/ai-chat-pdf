@@ -281,7 +281,7 @@ Besar (chat dengan beberapa dokumen):
 - [x] `feat(db): link documents to a chat`. Tabel `chat_documents` (chat utama, dokumen tambahan) dengan migrasi. Dokumen tetap milik satu pengguna; riwayat pesan tetap di chat utama.
 - [x] `feat(api): add and remove documents in a chat`. Endpoint tambah/lepas dokumen, hanya dokumen milik sendiri yang sudah siap, maksimal 5 dokumen per chat.
 - [x] `feat(ai): answer across linked documents`. Pencarian passage di semua dokumen yang terhubung. Rujukan menjadi `[dok. 2 hlm. 4]` kalau ada lebih dari satu dokumen; chat satu dokumen tetap `[hlm. 4]`.
-- [ ] `feat(chat): pick documents and open citations in the right file`. Pemilih dokumen di header chat; klik rujukan membuka dokumen yang benar di penampil, lalu melompat ke halamannya.
+- [x] `feat(chat): pick documents and open citations in the right file`. Pemilih dokumen di header chat; klik rujukan membuka dokumen yang benar di penampil, lalu melompat ke halamannya.
 
 - [ ] Verifikasi 9G: `tsc`, lint, `next build`, `next start` untuk semua halaman tool baru, dan uji Node untuk setiap helper PDF baru.
 

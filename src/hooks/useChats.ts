@@ -32,6 +32,8 @@ export function useDeleteChat() {
       toast.success("Dokumen dihapus.");
       if (chatId === openId) router.push("/chat");
       queryClient.invalidateQueries({ queryKey: ["chats"] });
+      // The document may be linked into other chats; their lists drop it too.
+      queryClient.invalidateQueries({ queryKey: ["linked"] });
     },
     onError: () => toast.error("Dokumen gagal dihapus. Coba lagi."),
   });

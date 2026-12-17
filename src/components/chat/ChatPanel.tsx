@@ -18,10 +18,12 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { useLinkedDocuments } from "@/hooks/useLinkedDocuments";
 import { downloadBlob } from "@/hooks/useToolRun";
 import { conversationToMarkdown } from "@/lib/chat-export";
 import type { CitationSource, MessageMetadata } from "@/lib/citations";
 import type { PublicChat } from "@/lib/public-chat";
+import LinkedDocuments from "./LinkedDocuments";
 import MessageList, { type ChatMessage } from "./MessageList";
 
 type PedeefMessage = UIMessage<MessageMetadata>;
@@ -34,7 +36,7 @@ type Props = {
   errorMessage: string | null;
   onCite: (page: number, sources: CitationSource[], document: number) => void;
   /** Text selected in the viewer to ask about; a new nonce puts it in the question box. */
-  quote?: { text: string; page: number; nonce: number } | null;
+  quote?: { text: string; page: number; fileName?: string; nonce: number } | null;
 };
 
 const MAX_MESSAGE_CHARS = 4000;
@@ -45,9 +47,10 @@ const MAX_TEXTAREA_HEIGHT = 160;
 // Long selections are cut so the question still fits in MAX_MESSAGE_CHARS.
 const MAX_QUOTE_CHARS = 1200;
 
-function quoteBlock({ text, page }: { text: string; page: number }) {
+// fileName is set when the quote comes from a linked document rather than the chat's own.
+function quoteBlock({ text, page, fileName }: { text: string; page: number; fileName?: string }) {
   const cut = text.length > MAX_QUOTE_CHARS ? `${text.slice(0, MAX_QUOTE_CHARS).trimEnd()}…` : text;
-  return `Tentang bagian ini (hlm. ${page}):\n"${cut}"\n\n`;
+  return `Tentang bagian ini (${fileName ? `${fileName}, ` : ""}hlm. ${page}):\n"${cut}"\n\n`;
 }
 
 function toUIMessage(message: ChatMessage): PedeefMessage {
@@ -83,13 +86,15 @@ export default function ChatPanel(props: Props) {
     refetchOnWindowFocus: false,
   });
 
-  const subtitle = props.status === "ready" ? (props.pageCount ? `${props.pageCount} halaman terindeks` : "Siap ditanya") : props.status === "failed" ? "Dokumen gagal dibaca" : "Sedang membaca dokumen…";
+  const linkedCount = useLinkedDocuments(props.chatId).linked.data?.length ?? 0;
+  const ready = props.pageCount ? `${props.pageCount} halaman terindeks` : "Siap ditanya";
+  const subtitle = props.status === "ready" ? (linkedCount ? `${linkedCount + 1} dokumen ditanya bersama` : ready) : props.status === "failed" ? "Dokumen gagal dibaca" : "Sedang membaca dokumen…";
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       {history.data && !history.isError ? (
         // Keyed by chat so switching documents starts a fresh conversation state.
-        <Conversation key={props.chatId} {...props} subtitle={subtitle} initialMessages={history.data.map(toUIMessage)} />
+        <Conversation key={props.chatId} {...props} subtitle={subtitle} multiple={linkedCount > 0} initialMessages={history.data.map(toUIMessage)} />
       ) : (
         <>
           <PanelHeader subtitle={subtitle} />
@@ -123,7 +128,8 @@ function PanelHeader({ subtitle, action }: { subtitle: string; action?: React.Re
   );
 }
 
-const headerAction = "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:h-8";
+// Icon-only: the header also holds the document picker, and the panel is 400 px wide.
+const headerAction = "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:size-8";
 
 function DownloadButton({ fileName, messages, disabled }: { fileName: string; messages: ChatMessage[]; disabled: boolean }) {
   function download() {
@@ -133,9 +139,8 @@ function DownloadButton({ fileName, messages, disabled }: { fileName: string; me
   }
 
   return (
-    <button type="button" onClick={download} disabled={disabled} className={headerAction} aria-label="Unduh percakapan sebagai Markdown">
+    <button type="button" onClick={download} disabled={disabled} className={headerAction} aria-label="Unduh percakapan sebagai Markdown" title="Unduh percakapan (.md)">
       <Download className="size-3.5" aria-hidden="true" />
-      Unduh
     </button>
   );
 }
@@ -158,9 +163,8 @@ function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; d
   return (
     <AlertDialog open={open} onOpenChange={(next) => !clear.isPending && setOpen(next)}>
       <AlertDialogTrigger asChild>
-        <button type="button" disabled={disabled} className={headerAction}>
+        <button type="button" disabled={disabled} className={headerAction} aria-label="Hapus riwayat chat" title="Hapus riwayat chat">
           <RotateCcw className="size-3.5" aria-hidden="true" />
-          Hapus riwayat
         </button>
       </AlertDialogTrigger>
       <AlertDialogContent className="border-line bg-surface">
@@ -189,7 +193,7 @@ function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; d
   );
 }
 
-function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, subtitle, initialMessages }: Props & { subtitle: string; initialMessages: PedeefMessage[] }) {
+function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, subtitle, multiple, initialMessages }: Props & { subtitle: string; multiple: boolean; initialMessages: PedeefMessage[] }) {
   const [input, setInput] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
@@ -271,8 +275,12 @@ function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, s
 
   const empty = isReady ? (
     <div className="flex h-full flex-col justify-center text-center">
-      <p className="mb-1 text-sm font-bold text-ink">Tanya apa saja tentang dokumen ini</p>
-      <p className="mx-auto max-w-xs text-xs leading-relaxed text-ink-2">Setiap jawaban menyebut halaman sumbernya. Klik tanda halaman seperti &ldquo;hlm. 4&rdquo; untuk membukanya di dokumen.</p>
+      <p className="mb-1 text-sm font-bold text-ink">{multiple ? "Tanya apa saja tentang dokumen-dokumen ini" : "Tanya apa saja tentang dokumen ini"}</p>
+      <p className="mx-auto max-w-xs text-xs leading-relaxed text-ink-2">
+        {multiple
+          ? "Setiap jawaban menyebut dokumen dan halaman sumbernya. Klik tanda seperti \u201cdok. 2 hlm. 4\u201d untuk membukanya."
+          : "Setiap jawaban menyebut halaman sumbernya. Klik tanda halaman seperti \u201chlm. 4\u201d untuk membukanya di dokumen."}
+      </p>
       <div className="mt-5">
         <p className="mb-2 font-mono text-[11px] tracking-wider text-ink-3 uppercase">Coba tanyakan</p>
         {suggestions.isLoading ? (
@@ -304,6 +312,7 @@ function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, s
         subtitle={subtitle}
         action={
           <div className="flex items-center">
+            <LinkedDocuments chatId={chatId} fileName={fileName} disabled={!isReady} />
             <DownloadButton fileName={fileName} messages={chat.messages.map(toChatMessage)} disabled={isBusy || chat.messages.length === 0} />
             <ClearHistoryButton
               chatId={chatId}
