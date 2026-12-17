@@ -1,4 +1,4 @@
-import { ArrowDownUp, ClipboardCheck, FileCog, Signature, PanelTop, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
+import { ArrowDownUp, ClipboardCheck, Crop, FileCog, Signature, PanelTop, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
 
 export type ToolCategory = "Atur Halaman" | "Optimasi" | "Konversi" | "Keamanan";
 
@@ -22,6 +22,7 @@ export const TOOLS: Tool[] = [
   { slug: "img-to-pdf", name: "Image to PDF", category: "Konversi", icon: Image, desc: "Gabungkan gambar JPG/PNG menjadi satu file PDF rapi." },
   { slug: "remove", name: "Remove Page", category: "Atur Halaman", icon: FileMinus2, desc: "Hapus halaman yang tidak diperlukan dari dokumen PDF." },
   { slug: "organize", name: "Organize PDF", category: "Atur Halaman", icon: ArrowDownUp, desc: "Urutkan ulang halaman PDF dengan seret dan lepas." },
+  { slug: "crop", name: "Crop PDF", category: "Atur Halaman", icon: Crop, desc: "Potong margin halaman dengan menarik kotak atau mengisi ukuran dalam mm." },
   { slug: "pdf-to-jpg", name: "PDF to JPG", category: "Konversi", icon: FileImage, desc: "Ubah halaman PDF menjadi gambar JPG, satu file per halaman." },
   { slug: "pdf-to-png", name: "PDF to PNG", category: "Konversi", icon: ImageDown, desc: "Ubah halaman PDF menjadi gambar PNG yang tajam untuk teks dan diagram." },
   { slug: "page-numbers", name: "Page Numbers", category: "Atur Halaman", icon: Hash, desc: "Tambahkan nomor halaman di posisi dan format pilihanmu." },
