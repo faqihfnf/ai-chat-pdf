@@ -1,9 +1,9 @@
-import { AlertTriangle, FileText, Loader, Lock, LockOpen } from "lucide-react";
+import { AlertTriangle, CircleCheck, FileText, Info, Loader, Lock, LockOpen } from "lucide-react";
 import { formatFileSize } from "@/lib/format-file-size";
 import { cn } from "@/lib/utils";
 
 export type FileStatus = {
-  tone: "loading" | "locked" | "unlocked" | "error";
+  tone: "loading" | "locked" | "unlocked" | "ready" | "info" | "error";
   title: string;
   text: string;
 };
@@ -12,10 +12,12 @@ const tones = {
   loading: { icon: Loader, box: "border-line bg-canvas text-ink-2", spin: true },
   locked: { icon: Lock, box: "border-brand-line bg-brand-soft text-brand-ink", spin: false },
   unlocked: { icon: LockOpen, box: "border-success-line bg-success-soft text-success", spin: false },
+  ready: { icon: CircleCheck, box: "border-success-line bg-success-soft text-success", spin: false },
+  info: { icon: Info, box: "border-line bg-canvas text-ink", spin: false },
   error: { icon: AlertTriangle, box: "border-danger-line bg-danger-soft text-danger", spin: false },
 };
 
-// Canvas for tools that act on the whole file (protect, unlock, metadata), where page thumbnails add nothing.
+// Canvas for tools that act on the whole file (protect, unlock, metadata, flatten), where page thumbnails add nothing.
 export default function FileStatusCard({ file, pageCount, status, children }: { file: File; pageCount?: number; status?: FileStatus; children?: React.ReactNode }) {
   const tone = status && tones[status.tone];
   return (

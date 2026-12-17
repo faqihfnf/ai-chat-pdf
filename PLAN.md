@@ -262,7 +262,7 @@ Sangat kecil:
 Kecil:
 
 - [x] `feat(tools): edit pdf metadata`. Judul, penulis, subjek, kata kunci. Nilai lama dibaca dulu supaya bisa diedit, bukan ditulis dari nol.
-- [ ] `feat(tools): flatten pdf forms`. Isian formulir dikunci jadi teks biasa. Kalau PDF tidak punya formulir, beri tahu sebelum diproses.
+- [x] `feat(tools): flatten pdf forms`. Isian formulir dikunci jadi teks biasa. Kalau PDF tidak punya formulir, beri tahu sebelum diproses.
 - [ ] `refactor(pdf): share page text placement`. Hitungan posisi teks untuk halaman yang diputar dan crop box dipindah dari Page Numbers ke helper bersama.
 - [ ] `feat(tools): header and footer text`. Teks bebas di atas dan/atau bawah, rata kiri/tengah/kanan, ukuran, lewati halaman pertama, pratinjau langsung.
 - [ ] `feat(chat): regenerate the last answer`. Tombol "Buat ulang" di jawaban terakhir. Jawaban lama dihapus, pertanyaan yang sama dijawab lagi, dan dihitung sebagai satu pertanyaan di kuota.
