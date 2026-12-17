@@ -38,8 +38,9 @@ type Props = {
 };
 
 const MAX_MESSAGE_CHARS = 4000;
-// Generic starters that work for any document; they only show before the first question.
-const SUGGESTED_QUESTIONS = ["Ringkas poin utama dokumen ini", "Apa kesimpulannya?", "Istilah penting apa saja yang dijelaskan?", "Buat 5 pertanyaan latihan dari isi dokumen ini"];
+// Starters for any document, used until (or instead of, if that fails) the questions written
+// from this document's content arrive. They only show before the first question.
+const GENERIC_QUESTIONS = ["Ringkas poin utama dokumen ini", "Apa kesimpulannya?", "Istilah penting apa saja yang dijelaskan?", "Buat 5 pertanyaan latihan dari isi dokumen ini"];
 const MAX_TEXTAREA_HEIGHT = 160;
 // Long selections are cut so the question still fits in MAX_MESSAGE_CHARS.
 const MAX_QUOTE_CHARS = 1200;
@@ -214,6 +215,20 @@ function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, s
 
   const isBusy = chat.status === "submitted" || chat.status === "streaming";
 
+  const suggestions = useQuery({
+    queryKey: ["suggestions", chatId],
+    queryFn: async (): Promise<string[]> => {
+      const res = await fetch(`/api/chat/${chatId}/suggestions`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data?.questions) ? data.questions.filter((item: unknown) => typeof item === "string") : [];
+    },
+    enabled: isReady && chat.messages.length === 0,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const starters = suggestions.data?.length ? suggestions.data : GENERIC_QUESTIONS;
+
   // A new quote from the viewer replaces the draft with the quote, ready for the question.
   // Starts unset, so a quote picked while the history was still loading is applied on mount.
   const [quoteNonce, setQuoteNonce] = useState<number>();
@@ -260,19 +275,25 @@ function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, s
       <p className="mx-auto max-w-xs text-xs leading-relaxed text-ink-2">Setiap jawaban menyebut halaman sumbernya. Klik tanda halaman seperti &ldquo;hlm. 4&rdquo; untuk membukanya di dokumen.</p>
       <div className="mt-5">
         <p className="mb-2 font-mono text-[11px] tracking-wider text-ink-3 uppercase">Coba tanyakan</p>
-        <ul className="flex flex-col items-center gap-2">
-          {SUGGESTED_QUESTIONS.map((question) => (
-            <li key={question}>
-              <button
-                type="button"
-                onClick={() => send(question)}
-                className="min-h-11 rounded-xl border border-line bg-canvas px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-brand-ink hover:text-brand-ink sm:min-h-9"
-              >
-                {question}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {suggestions.isLoading ? (
+          <p role="status" className="flex items-center justify-center gap-2 text-xs text-ink-2">
+            <Loader className="size-3.5 animate-spin" aria-hidden="true" /> Menyiapkan saran dari isi dokumen…
+          </p>
+        ) : (
+          <ul className="flex flex-col items-center gap-2">
+            {starters.map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  onClick={() => send(question)}
+                  className="min-h-11 rounded-xl border border-line bg-canvas px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-brand-ink hover:text-brand-ink sm:min-h-9"
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   ) : null;

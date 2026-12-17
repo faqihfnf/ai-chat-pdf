@@ -28,6 +28,9 @@ export const chats = pgTable(
     parseJobId: text("parse_job_id"),
     pageCount: integer("page_count"),
     errorMessage: text("error_message"),
+    // Starter questions written by the model from the document's opening chunks; null until
+    // the chat is first opened after indexing (see /api/chat/[id]/suggestions).
+    suggestedQuestions: jsonb("suggested_questions").$type<string[]>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
