@@ -10,4 +10,4 @@ const PdfViewer = dynamic<PdfViewerProps>(() => import("./PdfViewerImpl"), {
 });
 
 export default PdfViewer;
-export type { ViewerTarget } from "./PdfViewerImpl";
+export type { ViewerQuote, ViewerTarget } from "./PdfViewerImpl";

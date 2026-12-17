@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -33,12 +33,21 @@ type Props = {
   pageCount: number | null;
   errorMessage: string | null;
   onCite: (page: number, sources: CitationSource[]) => void;
+  /** Text selected in the viewer to ask about; a new nonce puts it in the question box. */
+  quote?: { text: string; page: number; nonce: number } | null;
 };
 
 const MAX_MESSAGE_CHARS = 4000;
 // Generic starters that work for any document; they only show before the first question.
 const SUGGESTED_QUESTIONS = ["Ringkas poin utama dokumen ini", "Apa kesimpulannya?", "Istilah penting apa saja yang dijelaskan?", "Buat 5 pertanyaan latihan dari isi dokumen ini"];
 const MAX_TEXTAREA_HEIGHT = 160;
+// Long selections are cut so the question still fits in MAX_MESSAGE_CHARS.
+const MAX_QUOTE_CHARS = 1200;
+
+function quoteBlock({ text, page }: { text: string; page: number }) {
+  const cut = text.length > MAX_QUOTE_CHARS ? `${text.slice(0, MAX_QUOTE_CHARS).trimEnd()}…` : text;
+  return `Tentang bagian ini (hlm. ${page}):\n"${cut}"\n\n`;
+}
 
 function toUIMessage(message: ChatMessage): PedeefMessage {
   return { id: message.id, role: message.role, parts: [{ type: "text", text: message.content }], metadata: { sources: message.sources ?? undefined } };
@@ -179,7 +188,7 @@ function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; d
   );
 }
 
-function Conversation({ chatId, fileName, status, errorMessage, onCite, subtitle, initialMessages }: Props & { subtitle: string; initialMessages: PedeefMessage[] }) {
+function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, subtitle, initialMessages }: Props & { subtitle: string; initialMessages: PedeefMessage[] }) {
   const [input, setInput] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
@@ -204,6 +213,22 @@ function Conversation({ chatId, fileName, status, errorMessage, onCite, subtitle
   });
 
   const isBusy = chat.status === "submitted" || chat.status === "streaming";
+
+  // A new quote from the viewer replaces the draft with the quote, ready for the question.
+  // Starts unset, so a quote picked while the history was still loading is applied on mount.
+  const [quoteNonce, setQuoteNonce] = useState<number>();
+  if (quote && quote.nonce !== quoteNonce) {
+    setQuoteNonce(quote.nonce);
+    setInput(quoteBlock(quote));
+  }
+  useEffect(() => {
+    const element = textarea.current;
+    if (!quote || !element) return;
+    element.focus();
+    element.setSelectionRange(element.value.length, element.value.length);
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
+  }, [quote]);
 
   function fitTextarea() {
     const element = textarea.current;

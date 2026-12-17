@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, Loader, Minus, Plus, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader, MessageSquareQuote, Minus, Plus, Search, X } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -13,9 +13,14 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.m
 /** A page to scroll to, and the passages on it to highlight. nonce makes a repeat click jump again. */
 export type ViewerTarget = { page: number; passages: string[]; nonce: number };
 
+/** Text the reader selected in the document, and the page it starts on. */
+export type ViewerQuote = { text: string; page: number };
+
 export type PdfViewerProps = {
   url: string;
   target: ViewerTarget | null;
+  /** When set, selecting text shows a "Tanyakan ini" button that hands the selection over. */
+  onAsk?: (quote: ViewerQuote) => void;
   onPageCount?: (count: number) => void;
   /** Rendered at the start and end of the toolbar (sidebar toggle, file name, delete). */
   toolbarStart?: ReactNode;
@@ -47,7 +52,7 @@ function markMatches(str: string, needle: string) {
 
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, toolbarEnd }: PdfViewerProps) {
+export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbarStart, toolbarEnd }: PdfViewerProps) {
   const [numPages, setNumPages] = useState(0);
   const [zoom, setZoom] = useState(100);
   const [boxWidth, setBoxWidth] = useState(0);
@@ -62,6 +67,7 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
   const [activeHit, setActiveHit] = useState({ needle: "", index: 0 });
   const searchToggle = useRef<HTMLButtonElement>(null);
   const search = usePdfSearch(pdf, query);
+  const [selection, setSelection] = useState<(ViewerQuote & { top: number; left: number }) | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef(new Map<number, HTMLDivElement>());
 
@@ -136,6 +142,49 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
     },
     [passageText]
   );
+
+  // Reads the selection once the pointer or key is released, so the button does not chase a
+  // selection still being dragged. Collapsing the selection hides it again.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!onAsk || !root) return;
+    const read = () => {
+      const picked = document.getSelection();
+      if (!picked || picked.isCollapsed || picked.rangeCount === 0) return setSelection(null);
+      const range = picked.getRangeAt(0);
+      if (!root.contains(range.commonAncestorContainer)) return setSelection(null);
+      const text = picked.toString().replace(/\s+/g, " ").trim();
+      const start = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement;
+      const page = Number(start?.closest<HTMLElement>("[data-page]")?.dataset.page);
+      if (text.length < 3 || !page) return setSelection(null);
+      const rect = range.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      setSelection({
+        text,
+        page,
+        top: rect.bottom - box.top + root.scrollTop + 6,
+        left: Math.max(8, Math.min(rect.left - box.left + root.scrollLeft, root.scrollWidth - 160)),
+      });
+    };
+    const clearIfCollapsed = () => {
+      if (document.getSelection()?.isCollapsed) setSelection(null);
+    };
+    root.addEventListener("pointerup", read);
+    root.addEventListener("keyup", read);
+    document.addEventListener("selectionchange", clearIfCollapsed);
+    return () => {
+      root.removeEventListener("pointerup", read);
+      root.removeEventListener("keyup", read);
+      document.removeEventListener("selectionchange", clearIfCollapsed);
+    };
+  }, [onAsk, numPages]);
+
+  function askAboutSelection() {
+    if (!selection || !onAsk) return;
+    onAsk({ text: selection.text, page: selection.page });
+    document.getSelection()?.removeAllRanges();
+    setSelection(null);
+  }
 
   const renderSearch = useCallback(({ str }: { str: string }) => markMatches(str, search.needle), [search.needle]);
   const hitPages = new Set(search.hits.map((hit) => hit.page));
@@ -310,6 +359,19 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
               );
             })}
           </Document>
+        )}
+        {selection && onAsk && (
+          <button
+            type="button"
+            // Keep the selection alive while the button is pressed.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={askAboutSelection}
+            style={{ top: selection.top, left: selection.left }}
+            className="absolute z-10 inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-md transition-colors hover:bg-primary-hover sm:h-9"
+          >
+            <MessageSquareQuote className="size-4" aria-hidden="true" />
+            Tanyakan ini
+          </button>
         )}
       </div>
     </div>

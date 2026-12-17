@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, Loader, MessageSquare, Trash2 } from "lucide-react";
-import PdfViewer, { type ViewerTarget } from "@/components/pdf/PdfViewer";
+import PdfViewer, { type ViewerQuote, type ViewerTarget } from "@/components/pdf/PdfViewer";
 import { useChatStatus } from "@/hooks/useChatStatus";
 import { passagesOnPage, type CitationSource } from "@/lib/citations";
 import type { PublicChat } from "@/lib/public-chat";
@@ -22,6 +22,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
   const [tab, setTab] = useState<Tab>("chat");
   const [target, setTarget] = useState<ViewerTarget | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [quote, setQuote] = useState<(ViewerQuote & { nonce: number }) | null>(null);
   const ingestion = useChatStatus(chatId);
 
   const chat = useQuery({
@@ -40,6 +41,12 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
     // On phones only one pane shows at a time.
     setTab("document");
   }
+
+  // Selected text goes into the question box; on phones that means switching to the chat tab.
+  const askAbout = useCallback((selected: ViewerQuote) => {
+    setQuote({ ...selected, nonce: Date.now() });
+    setTab("chat");
+  }, []);
 
   if (chat.isError) {
     return (
@@ -91,6 +98,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
             <PdfViewer
               url={chat.data.fileUrl}
               target={target}
+              onAsk={ingestion.status === "ready" ? askAbout : undefined}
               toolbarStart={
                 <>
                   <SidebarToggle />
@@ -116,7 +124,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
         </section>
 
         <section aria-label="Chat" className={cn("min-h-0 w-full flex-col border-line bg-surface lg:flex lg:w-[400px] lg:shrink-0 lg:border-l xl:w-[440px]", tab === "chat" ? "flex" : "hidden")}>
-          <ChatPanel chatId={chatId} fileName={fileName} status={ingestion.status} pageCount={ingestion.pageCount ?? chat.data?.pageCount ?? null} errorMessage={ingestion.errorMessage} onCite={openCitation} />
+          <ChatPanel chatId={chatId} fileName={fileName} status={ingestion.status} pageCount={ingestion.pageCount ?? chat.data?.pageCount ?? null} errorMessage={ingestion.errorMessage} onCite={openCitation} quote={quote} />
         </section>
       </div>
 
