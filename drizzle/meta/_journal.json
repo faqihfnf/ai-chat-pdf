@@ -43,6 +43,13 @@
       "when": 1797507332704,
       "tag": "0005_add_suggested_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797507947167,
+      "tag": "0006_add_chat_documents",
+      "breakpoints": true
     }
   ]
 }
