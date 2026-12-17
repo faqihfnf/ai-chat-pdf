@@ -51,14 +51,14 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
   const viewing = viewingId === chatId ? chat : other;
   const viewingMain = viewingId === chatId;
 
-  function openCitation(page: number, sources: CitationSource[], document: number) {
+  function openCitation(page: number, sources: CitationSource[], document: number, claim?: string) {
     const documentId = document === 1 ? chatId : documentIdOf(sources, document);
     if (!documentId) {
       toast.error(`Dokumen ${document} tidak ada di sumber jawaban ini.`);
       return;
     }
     setViewingId(documentId);
-    setTarget({ page, passages: passagesOnPage(sources, page, document), nonce: Date.now() });
+    setTarget({ page, passages: passagesOnPage(sources, page, document), claim, nonce: Date.now() });
     // On phones only one pane shows at a time.
     setTab("document");
   }

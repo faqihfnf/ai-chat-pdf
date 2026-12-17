@@ -227,14 +227,19 @@
 .flow-paused .flow-step-card .anim-scan-beam,
 .flow-paused .flow-step-card .anim-cite-blink { animation-play-state: paused; }
 
-/* Cited passage in the PDF viewer. The text layer's text is transparent over the canvas,
-   so only the background shows. */
+/* Cited text in the PDF viewer. The text layer's text is transparent over the canvas, so only
+   the background shows. Words and the spaces between them are marked one by one, so there is no
+   horizontal margin: overlapping edges would stack into darker seams. */
 .textLayer .pdf-cite-mark {
-  margin: -1px;
-  padding: 1px;
-  border-radius: 2px;
-  background: rgb(249 115 22 / 0.35);
+  margin: -1px 0;
+  padding: 1px 0;
+  background: rgb(249 115 22 / 0.4);
   color: transparent;
+}
+
+/* The rest of the cited passage, around the sentence that matches the answer. */
+.textLayer .pdf-cite-mark.pdf-cite-context {
+  background: rgb(249 115 22 / 0.13);
 }
 
 /* Search matches: yellow, so they read differently from the orange cited passages. */

@@ -5,13 +5,17 @@ import { ChevronDown, ChevronUp, Loader, MessageSquareQuote, Minus, Plus, Search
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
+import { citationMarks, itemSegments, type CitationMarks } from "@/lib/cite-highlight";
 import { MIN_SEARCH_CHARS, usePdfSearch } from "./usePdfSearch";
 
 // Must be set in the module that renders react-pdf components.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
-/** A page to scroll to, and the passages on it to highlight. nonce makes a repeat click jump again. */
-export type ViewerTarget = { page: number; passages: string[]; nonce: number };
+/**
+ * A page to scroll to, the passages on it to highlight, and the answer sentence that cited them
+ * (its closest passage sentence gets the strong highlight). nonce makes a repeat click jump again.
+ */
+export type ViewerTarget = { page: number; passages: string[]; claim?: string; nonce: number };
 
 /** Text the reader selected in the document, and the page it starts on. */
 export type ViewerQuote = { text: string; page: number };
@@ -148,14 +152,44 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
 
   const highlight = target?.passages.length ? target : null;
   const passageText = highlight ? normalize(highlight.passages.join(" ")) : "";
-  // Marks the text-layer pieces that appear in the cited passages. Returned as HTML, so the
-  // PDF's own text is escaped first.
+
+  // Reads the cited page's text once per click and works out which text items to mark.
+  const [marks, setMarks] = useState<(CitationMarks & { nonce: number }) | null>(null);
+  useEffect(() => {
+    if (!pdf || !highlight) return;
+    let live = true;
+    const none = { nonce: highlight.nonce, strong: [], context: [] };
+    pdf
+      .getPage(Math.min(highlight.page, pdf.numPages))
+      .then((page) => page.getTextContent())
+      .then((content) => {
+        // Same item order as react-pdf's text layer, so indexes line up with itemIndex below.
+        const items = content.items.map((item) => ("str" in item ? { str: item.str, hasEOL: item.hasEOL } : { str: "" }));
+        if (live) setMarks({ nonce: highlight.nonce, ...citationMarks(items, highlight.passages, highlight.claim) });
+      })
+      .catch(() => live && setMarks(none));
+    return () => {
+      live = false;
+    };
+  }, [pdf, highlight]);
+  const ready = highlight && marks?.nonce === highlight.nonce ? marks : null;
+  const located = !!ready && (ready.strong.length > 0 || ready.context.length > 0);
+
+  // Returned as HTML, so the PDF's own text is escaped first.
   const renderHighlighted = useCallback(
-    ({ str }: { str: string }) => {
+    ({ str, itemIndex }: { str: string; itemIndex: number }) => {
+      const text = escapeHtml(str);
+      if (!ready) return text;
+      if (located) {
+        return itemSegments(str, itemIndex, ready)
+          .map(({ text: part, kind }) => (kind ? `<mark class="pdf-cite-mark${kind === "context" ? " pdf-cite-context" : ""}">${escapeHtml(part)}</mark>` : escapeHtml(part)))
+          .join("");
+      }
+      // Nothing located (the page text differs from the parsed passage): mark matching pieces.
       const piece = normalize(str);
-      return piece.length >= 3 && passageText.includes(piece) ? `<mark class="pdf-cite-mark">${escapeHtml(str)}</mark>` : escapeHtml(str);
+      return piece.length >= 3 && passageText.includes(piece) ? `<mark class="pdf-cite-mark">${text}</mark>` : text;
     },
-    [passageText]
+    [ready, located, passageText]
   );
 
   // Reads the selection once the pointer or key is released, so the button does not chase a

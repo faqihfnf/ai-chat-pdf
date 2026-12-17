@@ -299,7 +299,7 @@ Laporan: penampil di chat berkedip parah saat PDF pertama tampil dan saat lompat
 Sekarang klik rujukan mewarnai seluruh potongan sumber (sampai 1.500 karakter, sering beberapa paragraf), dan warnanya putus-putus karena spasi dan kata pendek tidak ikut ditandai.
 
 - [x] `feat(pdf): match cited sentences to page text`. Helper tanpa UI: ambil kalimat jawaban di sekitar chip rujukan, pilih 1 sampai 2 kalimat sumber yang paling cocok, lalu temukan letak kalimat dan potongan itu di urutan teks halaman sebagai rentang item yang utuh. Uji Node.
-- [ ] `feat(chat): highlight the cited sentence in the viewer`. Klik rujukan ikut mengirim kalimat jawabannya. Kalimat yang paling cocok diwarnai kuat, sisa potongan diwarnai tipis, dan celah antar-kata ikut terwarnai. Kalau tidak ada yang cocok, tetap memakai cara lama.
+- [x] `feat(chat): highlight the cited sentence in the viewer`. Klik rujukan ikut mengirim kalimat jawabannya. Kalimat yang paling cocok diwarnai kuat, sisa potongan diwarnai tipis, dan celah antar-kata ikut terwarnai. Kalau tidak ada yang cocok, tetap memakai cara lama.
 
 ## Catatan teknis
 

@@ -4,9 +4,12 @@
 
 /** A text item of a pdf.js page, in getTextContent() order. */
 export type PageTextItem = { str: string; hasEOL?: boolean };
-/** First and last text item index of a located span, inclusive. */
-export type ItemRange = [number, number];
-export type CitationMarks = { strong: ItemRange[]; context: ItemRange[] };
+/** A position in the page text: a text item, and a character offset in its str. */
+export type TextPoint = { item: number; char: number };
+/** A located stretch of page text; `to` is exclusive. It can start or end inside an item, since pdf.js often puts a whole line in one. */
+export type TextSpan = { from: TextPoint; to: TextPoint };
+export type CitationMarks = { strong: TextSpan[]; context: TextSpan[] };
+export type MarkKind = "strong" | "context";
 
 // Citation chips as they read inside an answer ("hlm. 4", "dok. 2 hlm. 7").
 const CHIP = /(?:dok\.?\s*\d+\s*,?\s*)?hlm\.?\s*\d+/gi;
@@ -78,31 +81,46 @@ export function bestSentences(passages: string[], claim: string) {
   return scored.filter((entry, index) => index === 0 || (index === 1 && entry.score >= scored[0].score * 0.85)).map((entry) => entry.sentence);
 }
 
-type PageWord = { word: string; first: number; last: number };
+type PageWord = { word: string; from: TextPoint; to: TextPoint };
+/** A page's text items, and its words in reading order with where each starts and ends. */
+export type PageText = { items: PageTextItem[]; words: PageWord[] };
 
-/** Words of a page in reading order, each with the text items it starts and ends in. */
-export function pageWords(items: PageTextItem[]): PageWord[] {
+export function pageText(items: PageTextItem[]): PageText {
   let text = "";
-  const owner: number[] = [];
+  // For every character of the normalized text: the item and original character range it came from.
+  // Normalized one character at a time, since NFKD and lowercasing can change the length.
+  const owner: { item: number; char: number; end: number }[] = [];
   items.forEach((item, index) => {
-    // Normalized per item, since NFKD can lengthen text and shift positions off their item.
-    const piece = (item.str + (item.hasEOL ? "\n" : "")).toLowerCase().normalize("NFKD");
-    text += piece;
-    for (let i = 0; i < piece.length; i++) owner.push(index);
+    let char = 0;
+    for (const original of item.str) {
+      const normalized = original.toLowerCase().normalize("NFKD");
+      text += normalized;
+      for (let i = 0; i < normalized.length; i++) owner.push({ item: index, char, end: char + original.length });
+      char += original.length;
+    }
+    if (item.hasEOL) {
+      text += "\n";
+      owner.push({ item: index, char, end: char });
+    }
   });
   const words: PageWord[] = [];
   for (const match of text.matchAll(/[\p{L}\p{N}\p{M}]+/gu)) {
     const word = match[0].replace(/\p{M}/gu, "");
-    if (word) words.push({ word, first: owner[match.index], last: owner[match.index + match[0].length - 1] });
+    const first = owner[match.index];
+    const last = owner[match.index + match[0].length - 1];
+    if (word) words.push({ word, from: { item: first.item, char: first.char }, to: { item: last.item, char: last.end } });
   }
-  return words;
+  return { items, words };
 }
 
+// Punctuation that belongs to the words next to it, so a marked sentence keeps its full stop.
+const OPENING = /[(["'\u201c\u2018\u00ab]/;
+const CLOSING = /[.,;:!?)\]"'%\u201d\u2019\u00bb]/;
 /**
  * Where target text sits on the page: the window of page words that contains the most of the
  * target's words, trimmed to words the target has. Null when under minShare of them are found.
  */
-export function locate(page: PageWord[], target: string, minShare = 0.6): ItemRange | null {
+export function locate({ items, words: page }: PageText, target: string, minShare = 0.6): TextSpan | null {
   const want = tokens(target.replace(MARKDOWN, " "));
   if (want.length < 2 || page.length === 0) return null;
   const need = new Map<string, number>();
@@ -144,15 +162,39 @@ export function locate(page: PageWord[], target: string, minShare = 0.6): ItemRa
   };
   while (start < end && dropIfSurplus(start)) start++;
   while (end > start && dropIfSurplus(end)) end--;
-  return [page[start].first, page[end].last];
+  const from = { ...page[start].from };
+  const to = { ...page[end].to };
+  while (from.char > 0 && OPENING.test(items[from.item].str[from.char - 1])) from.char--;
+  while (to.char < items[to.item].str.length && CLOSING.test(items[to.item].str[to.char])) to.char++;
+  return { from, to };
 }
 
-/** Item ranges to highlight on a cited page: the best-matching sentences, and the whole passages. */
+/** Where to highlight on a cited page: the best-matching sentences, and the whole passages. */
 export function citationMarks(items: PageTextItem[], passages: string[], claim: string | undefined): CitationMarks {
-  const words = pageWords(items);
-  const context = passages.map((passage) => locate(words, passage, 0.5)).filter((range): range is ItemRange => range !== null);
-  const strong = claim ? bestSentences(passages, claim).map((sentence) => locate(words, sentence)).filter((range): range is ItemRange => range !== null) : [];
+  const page = pageText(items);
+  const found = (span: TextSpan | null): span is TextSpan => span !== null;
+  const context = passages.map((passage) => locate(page, passage, 0.5)).filter(found);
+  const strong = claim ? bestSentences(passages, claim).map((sentence) => locate(page, sentence)).filter(found) : [];
   return { strong, context };
 }
 
-export const inRanges = (ranges: ItemRange[], index: number) => ranges.some(([first, last]) => index >= first && index <= last);
+/** One text item split into runs to mark; strong wins where it overlaps context. */
+export function itemSegments(str: string, item: number, marks: CitationMarks) {
+  const kinds: (MarkKind | null)[] = Array(str.length).fill(null);
+  const paint = (spans: TextSpan[], kind: MarkKind) => {
+    for (const { from, to } of spans) {
+      if (item < from.item || item > to.item) continue;
+      const end = item === to.item ? to.char : str.length;
+      for (let i = item === from.item ? from.char : 0; i < end; i++) kinds[i] = kind;
+    }
+  };
+  paint(marks.context, "context");
+  paint(marks.strong, "strong");
+  const segments: { text: string; kind: MarkKind | null }[] = [];
+  for (let i = 0; i < str.length; i++) {
+    const last = segments[segments.length - 1];
+    if (last && last.kind === kinds[i]) last.text += str[i];
+    else segments.push({ text: str[i], kind: kinds[i] });
+  }
+  return segments;
+}

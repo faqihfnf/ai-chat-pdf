@@ -14,7 +14,7 @@ type Props = {
   isSending: boolean;
   /** The answer still streaming in; its actions stay hidden until it is complete. */
   streamingId?: string;
-  onCite?: (page: number, sources: CitationSource[], document: number) => void;
+  onCite?: (page: number, sources: CitationSource[], document: number, claim?: string) => void;
   /** Answers the last question again; offered only when nothing is in flight. */
   onRegenerate?: () => void;
   /** Shown when there are no messages yet. */
@@ -78,7 +78,7 @@ export default function MessageList({ messages, isSending, streamingId, onCite, 
             ) : (
               <div key={message.id} className="max-w-full text-ink">
                 <AssistantLabel />
-                <MarkdownMessage content={message.content} onCite={onCite && ((page, document) => onCite(page, message.sources ?? [], document))} />
+                <MarkdownMessage content={message.content} onCite={onCite && ((page, document, claim) => onCite(page, message.sources ?? [], document, claim))} />
                 {message.id !== streamingId && message.content.trim() && (
                   <div className="mt-1.5 flex items-center gap-1">
                     <CopyButton text={message.content} />
