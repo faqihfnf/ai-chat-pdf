@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Loader, Minus, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader, Minus, Plus, Search, X } from "lucide-react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
+import { MIN_SEARCH_CHARS, usePdfSearch } from "./usePdfSearch";
 
 // Must be set in the module that renders react-pdf components.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
@@ -30,6 +32,19 @@ const DOCUMENT_OPTIONS = { disableRange: true };
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Wraps each case-insensitive occurrence of needle in a text-layer piece. Matches that span two
+// pieces are found by the search but not marked.
+function markMatches(str: string, needle: string) {
+  const lower = str.toLowerCase();
+  let html = "";
+  let from = 0;
+  for (let at = lower.indexOf(needle); at !== -1; at = lower.indexOf(needle, at + needle.length)) {
+    html += `${escapeHtml(str.slice(from, at))}<mark class="pdf-search-mark">${escapeHtml(str.slice(at, at + needle.length))}</mark>`;
+    from = at + needle.length;
+  }
+  return html + escapeHtml(str.slice(from));
+}
+
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, toolbarEnd }: PdfViewerProps) {
@@ -41,6 +56,12 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
   // hundreds of MB otherwise.
   const [mounted, setMounted] = useState<Set<number>>(() => new Set([1]));
   const [current, setCurrent] = useState(1);
+  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [activeHit, setActiveHit] = useState({ needle: "", index: 0 });
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  const search = usePdfSearch(pdf, query);
   const scroller = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef(new Map<number, HTMLDivElement>());
 
@@ -116,6 +137,39 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
     [passageText]
   );
 
+  const renderSearch = useCallback(({ str }: { str: string }) => markMatches(str, search.needle), [search.needle]);
+  const hitPages = new Set(search.hits.map((hit) => hit.page));
+  const hitIndex = activeHit.needle === search.needle ? Math.min(activeHit.index, Math.max(search.hits.length - 1, 0)) : 0;
+  const totalMatches = search.hits.reduce((sum, hit) => sum + hit.count, 0);
+
+  // New results: go to the first page that has the query.
+  const firstHitPage = search.hits[0]?.page;
+  useEffect(() => {
+    if (firstHitPage) scrollToPage(firstHitPage);
+  }, [firstHitPage, search.needle, scrollToPage]);
+
+  function goToHit(step: number) {
+    if (!search.hits.length) return;
+    const index = (hitIndex + step + search.hits.length) % search.hits.length;
+    setActiveHit({ needle: search.needle, index });
+    scrollToPage(search.hits[index].page);
+  }
+
+  function closeSearch() {
+    setSearchOpen(false);
+    setQuery("");
+    searchToggle.current?.focus();
+  }
+
+  const searchStatus =
+    query.trim().length < MIN_SEARCH_CHARS
+      ? `Ketik minimal ${MIN_SEARCH_CHARS} huruf.`
+      : search.searching
+        ? `Mencari… ${search.scanned ? `(hal. ${search.scanned} dari ${numPages})` : ""}`
+        : search.hits.length === 0
+          ? "Tidak ditemukan. PDF hasil scan bisa saja tidak punya teks yang bisa dicari."
+          : `Hal. ${search.hits[hitIndex].page}, ${hitIndex + 1} dari ${search.hits.length} halaman (${totalMatches} kali)`;
+
   const zoomIndex = ZOOMS.indexOf(zoom);
   const zoomButton = "flex size-11 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-35 sm:size-8";
 
@@ -124,6 +178,18 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-2 py-1.5 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">{toolbarStart}</div>
         <div className="flex items-center gap-1 text-xs">
+          <button
+            ref={searchToggle}
+            type="button"
+            onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+            disabled={!numPages}
+            aria-expanded={searchOpen}
+            aria-controls="pdf-search"
+            aria-label="Cari teks di dokumen"
+            className={zoomButton}
+          >
+            <Search className="size-3.5" aria-hidden="true" />
+          </button>
           <label htmlFor="pdf-page" className="sr-only">
             Lompat ke halaman
           </label>
@@ -153,12 +219,54 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
         {toolbarEnd && <div className="flex items-center gap-1">{toolbarEnd}</div>}
       </div>
 
+      {searchOpen && (
+        <div id="pdf-search" role="search" className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface px-2 py-1.5 sm:px-3">
+          <label htmlFor="pdf-search-input" className="sr-only">
+            Cari di dokumen
+          </label>
+          <input
+            id="pdf-search-input"
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                goToHit(event.shiftKey ? -1 : 1);
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}
+            placeholder="Cari di dokumen…"
+            className="h-11 min-w-0 flex-1 rounded-md border border-line bg-canvas px-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-brand-ink sm:h-8 sm:text-xs"
+          />
+          <div className="flex items-center">
+            <button type="button" onClick={() => goToHit(-1)} disabled={search.hits.length === 0} aria-label="Halaman hasil sebelumnya" className={zoomButton}>
+              <ChevronUp className="size-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => goToHit(1)} disabled={search.hits.length === 0} aria-label="Halaman hasil berikutnya" className={zoomButton}>
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={closeSearch} aria-label="Tutup pencarian" className={zoomButton}>
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+          <p role="status" className="w-full text-[11px] text-ink-2">
+            {searchStatus}
+          </p>
+        </div>
+      )}
+
       <div ref={measure} tabIndex={0} aria-label="Isi dokumen" className="relative min-h-0 flex-1 overflow-auto bg-subtle">
         {boxWidth > 0 && (
           <Document
             file={url}
             options={DOCUMENT_OPTIONS}
-            onLoadSuccess={({ numPages: count }) => {
+            onLoadSuccess={(loaded) => {
+              const count = loaded.numPages;
+              setPdf(loaded);
               setNumPages(count);
               onPageCount?.(count);
             }}
@@ -193,7 +301,7 @@ export default function PdfViewerImpl({ url, target, onPageCount, toolbarStart, 
                       pageNumber={page}
                       width={pageWidth}
                       renderAnnotationLayer={false}
-                      customTextRenderer={highlight?.page === page ? renderHighlighted : undefined}
+                      customTextRenderer={highlight?.page === page ? renderHighlighted : hitPages.has(page) ? renderSearch : undefined}
                       onLoadSuccess={page === 1 ? (loaded) => setRatio(loaded.originalHeight / loaded.originalWidth) : undefined}
                       loading={<div style={placeholder} />}
                     />

@@ -267,7 +267,7 @@ Kecil:
 - [x] `feat(tools): header and footer text`. Teks bebas di atas dan/atau bawah, rata kiri/tengah/kanan, ukuran, lewati halaman pertama, pratinjau langsung.
 - [x] `feat(chat): regenerate the last answer`. Tombol "Buat ulang" di jawaban terakhir. Jawaban lama dihapus, pertanyaan yang sama dijawab lagi, dan dihitung sebagai satu pertanyaan di kuota.
 - [x] `feat(chat): download the conversation`. Unduh percakapan sebagai Markdown (`.md`), lengkap dengan nama dokumen, tanggal, dan rujukan halaman.
-- [ ] `feat(chat): search text in the pdf viewer`. Kotak cari di toolbar penampil, jumlah hasil, tombol hasil berikut/sebelumnya, kata yang cocok ditandai.
+- [x] `feat(chat): search text in the pdf viewer`. Kotak cari di toolbar penampil, jumlah hasil, tombol hasil berikut/sebelumnya, kata yang cocok ditandai.
 
 Sedang:
 
