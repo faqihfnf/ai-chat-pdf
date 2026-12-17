@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { messages, questionEvents, type CitationSource } from "@/db/schema";
 import { chatModel, chatProviderOptions } from "@/lib/ai";
 import { getOwnedChat } from "@/lib/chat-access";
+import { getLinkedDocuments } from "@/lib/linked-documents";
 import { buildSystemPrompt } from "@/lib/rag/prompt";
 import { retrieveChunks } from "@/lib/rag/retrieve";
 import { getSession } from "@/lib/session";
@@ -18,6 +19,9 @@ const HISTORY_MESSAGES = 10;
 const HISTORY_CHARS_PER_MESSAGE = 2000;
 // Follow-ups this short ("and in 2023?") are searched together with the previous question.
 const SHORT_FOLLOW_UP_CHARS = 80;
+// Passages per answer: a few more when they are spread over several documents.
+const TOP_K_SINGLE = 8;
+const TOP_K_MULTIPLE = 12;
 
 // before: only turns older than this moment (when answering an earlier question again).
 async function loadHistory(chatId: string, before?: Date) {
@@ -138,12 +142,21 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Answering again costs a model call, so it counts like a new question.
     await db.insert(questionEvents).values({ userId: session.user.id });
 
-    const chunks = await retrieveChunks(chat.id, retrievalQuery(text, history));
-    const sources: CitationSource[] = chunks.map((chunk) => ({ page: chunk.pageNumber, text: chunk.content }));
+    // The chat's own document is 1; linked documents that are ready follow in the order added.
+    const linked = (await getLinkedDocuments(chat.id, session.user.id)).filter((document) => document.status === "ready");
+    const documents = [chat, ...linked].map((document, index) => ({ id: document.id, number: index + 1, fileName: document.fileName }));
+    const numberOf = new Map(documents.map((document) => [document.id, document.number]));
+    const retrieved = await retrieveChunks(
+      documents.map((document) => document.id),
+      retrievalQuery(text, history),
+      { topK: documents.length > 1 ? TOP_K_MULTIPLE : TOP_K_SINGLE }
+    );
+    const chunks = retrieved.map((chunk) => ({ ...chunk, document: numberOf.get(chunk.chatId) ?? 1 }));
+    const sources: CitationSource[] = chunks.map((chunk) => ({ page: chunk.pageNumber, text: chunk.content, document: chunk.document, documentId: chunk.chatId }));
     const result = streamText({
       model: chatModel(),
       providerOptions: chatProviderOptions(),
-      system: buildSystemPrompt({ fileName: chat.fileName, chunks }),
+      system: buildSystemPrompt({ documents, chunks }),
       messages: [...history, { role: "user", content: text }],
       onEnd: async ({ text: answer }) => {
         if (!answer.trim()) return;

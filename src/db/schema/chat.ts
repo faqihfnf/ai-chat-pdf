@@ -10,8 +10,12 @@ export const chatStatus = pgEnum("chat_status", ["uploading", "processing", "rea
 
 export const messageRole = pgEnum("message_role", ["user", "assistant"]);
 
-/** A retrieved passage an answer was based on; the viewer highlights it when its page is cited. */
-export type CitationSource = { page: number; text: string };
+/**
+ * A retrieved passage an answer was based on; the viewer highlights it when its page is cited.
+ * document is the passage's number in that answer's document list (1 = the chat's own document)
+ * and documentId the chats row it came from. Older answers have neither: they are document 1.
+ */
+export type CitationSource = { page: number; text: string; document?: number; documentId?: string };
 
 export const chats = pgTable(
   "chats",

@@ -36,8 +36,8 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
     refetchOnWindowFocus: false,
   });
 
-  function openCitation(page: number, sources: CitationSource[]) {
-    setTarget({ page, passages: passagesOnPage(sources, page), nonce: Date.now() });
+  function openCitation(page: number, sources: CitationSource[], document: number) {
+    setTarget({ page, passages: passagesOnPage(sources, page, document), nonce: Date.now() });
     // On phones only one pane shows at a time.
     setTab("document");
   }

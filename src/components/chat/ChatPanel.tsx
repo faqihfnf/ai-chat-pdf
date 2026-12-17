@@ -32,7 +32,7 @@ type Props = {
   status: PublicChat["status"] | undefined;
   pageCount: number | null;
   errorMessage: string | null;
-  onCite: (page: number, sources: CitationSource[]) => void;
+  onCite: (page: number, sources: CitationSource[], document: number) => void;
   /** Text selected in the viewer to ask about; a new nonce puts it in the question box. */
   quote?: { text: string; page: number; nonce: number } | null;
 };
