@@ -273,7 +273,7 @@ Sedang:
 
 - [x] `feat(chat): ask about selected text`. Blok teks di penampil, lalu tombol "Tanyakan ini" memasukkan kutipan beserta halamannya ke kotak chat.
 - [x] `feat(ai): suggested questions from the document`. Kolom baru `chats.suggested_questions` (migrasi). Dibuat AI saat chat pertama kali dibuka setelah dokumen siap, lalu disimpan. Kalau gagal, tetap memakai 4 saran umum.
-- [ ] `feat(tools): sign a pdf`. Tanda tangan digambar, diketik, atau diunggah sebagai gambar; diseret dan diubah ukurannya di atas halaman; boleh ditaruh di beberapa halaman.
+- [x] `feat(tools): sign a pdf`. Tanda tangan digambar, diketik, atau diunggah sebagai gambar; diseret dan diubah ukurannya di atas halaman; boleh ditaruh di beberapa halaman.
 - [ ] `feat(tools): crop pdf margins`. Tarik kotak di atas pratinjau halaman, terapkan ke semua halaman atau halaman tertentu. Catatan jujur di UI: bagian yang dipotong disembunyikan, bukan dihapus dari file.
 
 Besar (chat dengan beberapa dokumen):

@@ -1,4 +1,4 @@
-import { ArrowDownUp, ClipboardCheck, FileCog, PanelTop, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
+import { ArrowDownUp, ClipboardCheck, FileCog, Signature, PanelTop, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
 
 export type ToolCategory = "Atur Halaman" | "Optimasi" | "Konversi" | "Keamanan";
 
@@ -28,6 +28,7 @@ export const TOOLS: Tool[] = [
   { slug: "header-footer", name: "Header & Footer", category: "Atur Halaman", icon: PanelTop, desc: "Tambahkan teks di atas dan bawah setiap halaman, bisa dengan nomor halaman." },
   { slug: "metadata", name: "Edit Metadata", category: "Optimasi", icon: FileCog, desc: "Ubah judul, penulis, subjek, dan kata kunci yang tersimpan di PDF." },
   { slug: "flatten", name: "Flatten PDF", category: "Optimasi", icon: ClipboardCheck, desc: "Kunci isian formulir menjadi teks biasa supaya tidak bisa diubah lagi." },
+  { slug: "sign", name: "Sign PDF", category: "Keamanan", icon: Signature, desc: "Gambar, ketik, atau unggah tanda tangan lalu tempel di halaman mana saja." },
   { slug: "unlock", name: "Unlock PDF", category: "Keamanan", icon: Unlock, desc: "Buka PDF yang dikunci kata sandi atau dibatasi cetak dan salin." },
   { slug: "protect", name: "Protect PDF", category: "Keamanan", icon: Lock, desc: "Kunci PDF dengan kata sandi. Kata sandinya tidak pernah meninggalkan browser-mu." },
 ];

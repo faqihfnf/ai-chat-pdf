@@ -17,28 +17,34 @@ export function textSpot(position: TextPosition, width: number, height: number, 
   return { x, y };
 }
 
-// Pages can carry a /Rotate. Positions are worked out on the page as displayed, then mapped
-// back to the page's own coordinates, so text set to "bottom" stays at the visual bottom.
-export function drawTextAt(page: PDFPage, position: TextPosition, text: string, size: number, font: PDFFont) {
+/** The page as displayed: crop box size after /Rotate. */
+function visualSize(page: PDFPage) {
+  const { width, height } = page.getCropBox();
+  const sideways = Math.abs(page.getRotation().angle) % 180 === 90;
+  return sideways ? { width: height, height: width } : { width, height };
+}
+
+// Pages can carry a /Rotate. Positions are worked out on the page as displayed (from its
+// bottom-left), then mapped back to the page's own coordinates. Drawing there with the returned
+// rotation keeps text and images upright for the reader, anchored at their visual bottom-left.
+export function visualToPage(page: PDFPage, vx: number, vy: number) {
   const box = page.getCropBox();
   const rotation = ((page.getRotation().angle % 360) + 360) % 360;
-  const sideways = rotation === 90 || rotation === 270;
-  const { x: vx, y: vy } = textSpot(position, sideways ? box.height : box.width, sideways ? box.width : box.height, font.widthOfTextAtSize(text, size), size);
-
   let x = vx;
   let y = vy;
   if (rotation === 90) [x, y] = [box.width - vy, vx];
   else if (rotation === 180) [x, y] = [box.width - vx, box.height - vy];
   else if (rotation === 270) [x, y] = [vy, box.height - vx];
+  return { x: box.x + x, y: box.y + y, rotate: degrees(rotation) };
+}
 
-  page.drawText(text, { x: box.x + x, y: box.y + y, size, font, color: INK, rotate: degrees(rotation) });
+export function drawTextAt(page: PDFPage, position: TextPosition, text: string, size: number, font: PDFFont) {
+  const { width, height } = visualSize(page);
+  const spot = textSpot(position, width, height, font.widthOfTextAtSize(text, size), size);
+  page.drawText(text, { ...visualToPage(page, spot.x, spot.y), size, font, color: INK });
 }
 
 /** Each page's size as displayed (crop box, after /Rotate), for the on-screen preview. */
 export function visualPageSizes(pages: PDFPage[]) {
-  return pages.map((page) => {
-    const { width, height } = page.getCropBox();
-    const sideways = Math.abs(page.getRotation().angle) % 180 === 90;
-    return sideways ? { width: height, height: width } : { width, height };
-  });
+  return pages.map(visualSize);
 }
