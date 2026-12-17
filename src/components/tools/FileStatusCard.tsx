@@ -15,9 +15,9 @@ const tones = {
   error: { icon: AlertTriangle, box: "border-danger-line bg-danger-soft text-danger", spin: false },
 };
 
-// Canvas for tools that act on the whole file (protect, unlock), where page thumbnails add nothing.
-export default function FileStatusCard({ file, pageCount, status, children }: { file: File; pageCount?: number; status: FileStatus; children?: React.ReactNode }) {
-  const tone = tones[status.tone];
+// Canvas for tools that act on the whole file (protect, unlock, metadata), where page thumbnails add nothing.
+export default function FileStatusCard({ file, pageCount, status, children }: { file: File; pageCount?: number; status?: FileStatus; children?: React.ReactNode }) {
+  const tone = status && tones[status.tone];
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3.5">
@@ -33,13 +33,15 @@ export default function FileStatusCard({ file, pageCount, status, children }: { 
         </div>
       </div>
 
-      <div role={status.tone === "error" ? "alert" : "status"} className={cn("flex gap-3 rounded-xl border p-4", tone.box)}>
-        <tone.icon className={cn("mt-0.5 size-5 shrink-0", tone.spin && "animate-spin")} aria-hidden="true" />
-        <div>
-          <p className="text-sm font-bold">{status.title}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-ink-2">{status.text}</p>
+      {status && tone && (
+        <div role={status.tone === "error" ? "alert" : "status"} className={cn("flex gap-3 rounded-xl border p-4", tone.box)}>
+          <tone.icon className={cn("mt-0.5 size-5 shrink-0", tone.spin && "animate-spin")} aria-hidden="true" />
+          <div>
+            <p className="text-sm font-bold">{status.title}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-2">{status.text}</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {children}
     </div>
