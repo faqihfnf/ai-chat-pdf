@@ -283,7 +283,9 @@ Besar (chat dengan beberapa dokumen):
 - [x] `feat(ai): answer across linked documents`. Pencarian passage di semua dokumen yang terhubung. Rujukan menjadi `[dok. 2 hlm. 4]` kalau ada lebih dari satu dokumen; chat satu dokumen tetap `[hlm. 4]`.
 - [x] `feat(chat): pick documents and open citations in the right file`. Pemilih dokumen di header chat; klik rujukan membuka dokumen yang benar di penampil, lalu melompat ke halamannya.
 
-- [ ] Verifikasi 9G: `tsc`, lint, `next build`, `next start` untuk semua halaman tool baru, dan uji Node untuk setiap helper PDF baru.
+- [x] Verifikasi 9G: `tsc`, lint, `next build`, `next start` untuk semua halaman tool baru, dan uji Node untuk setiap helper PDF baru.
+  - Sudah (17 Desember 2026): `tsc` dan lint lolos di setiap commit; `next build` lolos; `next start` menyajikan 8 halaman tool baru atau berubah, `/tools`, dan `/privasi` dengan status 200 dan judul unik, dan Kebijakan Privasi mencantumkan 17 tool browser. Uji Node untuk Metadata, Flatten, Header & Footer, Page Numbers (hasil sama sebelum dan sesudah refactor), Sign, dan Crop di halaman rotasi 0/90/180/270 dan halaman ber-crop box; qpdf tidak menemukan masalah sintaks. Uji ini menemukan dua bug yang sudah diperbaiki: Flatten gagal menyimpan bila ada kolom berisi huruf non-Latin, dan `removeField` bawaan pdf-lib menghapus anotasi yang salah. Uji API lewat HTTP dengan sesi uji: tanpa sesi 401; tambah dokumen 201, tambah ulang 200, dokumen sendiri 400, dokumen tak dikenal 404; saran pertanyaan dibuat sekali lalu dibaca dari database; jawaban lintas dokumen merujuk `[dok. 1 hlm. 1]` dan `[dok. 2 hlm. 1]` dengan sumber yang menunjuk file yang benar; Buat ulang menyisakan satu jawaban; setelah dokumen dilepas, chat kembali ke rujukan `[hlm. N]`. Data uji sudah dihapus.
+  - Belum: click-through di browser (light/dark, 360 px/1440 px, keyboard), terutama render PDF to PNG, seret dan ubah ukuran di Sign dan Crop, pratinjau Header & Footer, pencarian teks dan tombol "Tanyakan ini" di penampil, popover dokumen, pemilih dokumen, dan tombol Buat ulang.
 
 ## Catatan teknis
 
