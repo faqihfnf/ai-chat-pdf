@@ -287,6 +287,13 @@ Besar (chat dengan beberapa dokumen):
   - Sudah (17 Desember 2026): `tsc` dan lint lolos di setiap commit; `next build` lolos; `next start` menyajikan 8 halaman tool baru atau berubah, `/tools`, dan `/privasi` dengan status 200 dan judul unik, dan Kebijakan Privasi mencantumkan 17 tool browser. Uji Node untuk Metadata, Flatten, Header & Footer, Page Numbers (hasil sama sebelum dan sesudah refactor), Sign, dan Crop di halaman rotasi 0/90/180/270 dan halaman ber-crop box; qpdf tidak menemukan masalah sintaks. Uji ini menemukan dua bug yang sudah diperbaiki: Flatten gagal menyimpan bila ada kolom berisi huruf non-Latin, dan `removeField` bawaan pdf-lib menghapus anotasi yang salah. Uji API lewat HTTP dengan sesi uji: tanpa sesi 401; tambah dokumen 201, tambah ulang 200, dokumen sendiri 400, dokumen tak dikenal 404; saran pertanyaan dibuat sekali lalu dibaca dari database; jawaban lintas dokumen merujuk `[dok. 1 hlm. 1]` dan `[dok. 2 hlm. 1]` dengan sumber yang menunjuk file yang benar; Buat ulang menyisakan satu jawaban; setelah dokumen dilepas, chat kembali ke rujukan `[hlm. N]`. Data uji sudah dihapus.
   - Belum: click-through di browser (light/dark, 360 px/1440 px, keyboard), terutama render PDF to PNG, seret dan ubah ukuran di Sign dan Crop, pratinjau Header & Footer, pencarian teks dan tombol "Tanyakan ini" di penampil, popover dokumen, pemilih dokumen, dan tombol Buat ulang.
 
+### 9H. Perbaikan penampil PDF (17 Desember 2026)
+
+Laporan: penampil di chat berkedip parah saat PDF pertama tampil dan saat lompat lewat rujukan halaman. Diukur di Chrome headless dengan dokumen uji 40 halaman: penampil hilang satu frame setiap kali halaman baru dipasang, sekitar 160 perubahan tinggi halaman per kejadian, dan klik `[hlm. 33]` berhenti di halaman 5.
+
+- [x] `fix(pdf): keep the viewer steady while pages load`. Matikan Suspense react-pdf 11 (penyebab penampil disembunyikan dan scroll ter-reset), beri setiap halaman ukuran final dari awal, kunci lebar area scroll saat scrollbar muncul, dan lompatan jauh langsung tanpa animasi.
+- [ ] `fix(tools): load page thumbnails without suspense`. Grid thumbnail di tool juga tidak lagi berkedip, dan PDF rusak menampilkan pesan error di tempat, bukan melempar ke halaman error.
+
 ## Catatan teknis
 
 ### Alur upload

@@ -29,7 +29,6 @@ export type PdfViewerProps = {
 
 const ZOOMS = [50, 75, 100, 125, 150, 200];
 const MAX_FIT_WIDTH = 820;
-const A4_RATIO = 1.414;
 // R2 answers range requests but its CORS rules do not allow the preflight pdf.js would need,
 // so the whole file (at most 10 MB) is fetched in one request.
 const DOCUMENT_OPTIONS = { disableRange: true };
@@ -52,11 +51,23 @@ function markMatches(str: string, needle: string) {
 
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Height / width of every page as displayed (rotation included), read once so each page box has
+// its final size before its canvas exists. react-pdf mounts the canvas unsized and sizes it in an
+// effect, which would otherwise collapse the page for a frame and shift every page below it.
+async function readPageRatios(pdf: PDFDocumentProxy) {
+  return Promise.all(
+    Array.from({ length: pdf.numPages }, async (_, index) => {
+      const viewport = (await pdf.getPage(index + 1)).getViewport({ scale: 1 });
+      return viewport.height / viewport.width;
+    })
+  );
+}
+
 export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbarStart, toolbarEnd }: PdfViewerProps) {
-  const [numPages, setNumPages] = useState(0);
+  const [ratios, setRatios] = useState<number[]>([]);
+  const numPages = ratios.length;
   const [zoom, setZoom] = useState(100);
   const [boxWidth, setBoxWidth] = useState(0);
-  const [ratio, setRatio] = useState(A4_RATIO);
   // Only pages near the viewport keep a canvas; a 50-page PDF at full width would use
   // hundreds of MB otherwise.
   const [mounted, setMounted] = useState<Set<number>>(() => new Set([1]));
@@ -121,10 +132,14 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
     };
   }, [numPages]);
 
+  // A smooth scroll across many pages would mount and draw every page it passes, so long jumps are instant.
   const scrollToPage = useCallback((page: number) => {
     const element = pageRefs.current.get(page);
-    if (!element || !scroller.current) return;
-    scroller.current.scrollTo({ top: element.offsetTop - 12, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    const root = scroller.current;
+    if (!element || !root) return;
+    const top = element.offsetTop - 12;
+    const far = Math.abs(top - root.scrollTop) > root.clientHeight * 2;
+    root.scrollTo({ top, behavior: far || prefersReducedMotion() ? "auto" : "smooth" });
   }, []);
 
   useEffect(() => {
@@ -308,16 +323,20 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
         </div>
       )}
 
-      <div ref={measure} tabIndex={0} aria-label="Isi dokumen" className="relative min-h-0 flex-1 overflow-auto bg-subtle">
+      {/* The gutter keeps the width fixed when the scrollbar appears; a width change redraws every page. */}
+      <div ref={measure} tabIndex={0} aria-label="Isi dokumen" className="relative min-h-0 flex-1 overflow-auto bg-subtle [scrollbar-gutter:stable]">
         {boxWidth > 0 && (
           <Document
             file={url}
             options={DOCUMENT_OPTIONS}
-            onLoadSuccess={(loaded) => {
-              const count = loaded.numPages;
+            // react-pdf 11 suspends by default, which hides the whole viewer (and resets its scroll)
+            // every time a page mounts. Without Suspense the loading and error props below apply.
+            suspense={false}
+            onLoadSuccess={async (loaded) => {
               setPdf(loaded);
-              setNumPages(count);
-              onPageCount?.(count);
+              const read = await readPageRatios(loaded).catch(() => Array<number>(loaded.numPages).fill(Math.SQRT2));
+              setRatios(read);
+              onPageCount?.(loaded.numPages);
             }}
             loading={
               <p role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-ink-2">
@@ -331,9 +350,15 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
             }
             className="flex flex-col items-center gap-4 px-4 py-4"
           >
-            {Array.from({ length: numPages }, (_, index) => {
+            {numPages === 0 && (
+              <p role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-ink-2">
+                <Loader className="size-4 animate-spin" aria-hidden="true" /> Memuat dokumen…
+              </p>
+            )}
+            {ratios.map((ratio, index) => {
               const page = index + 1;
-              const placeholder = { width: pageWidth, height: Math.round(pageWidth * ratio) };
+              // Same rounding as react-pdf's canvas, so the box never changes size when the page draws.
+              const size = { width: pageWidth, height: Math.floor(pageWidth * ratio) };
               return (
                 <div
                   key={page}
@@ -342,8 +367,8 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
                     if (element) pageRefs.current.set(page, element);
                     else pageRefs.current.delete(page);
                   }}
-                  className="relative shrink-0 bg-white shadow-sm ring-1 ring-line"
-                  style={mounted.has(page) ? undefined : placeholder}
+                  className="relative shrink-0 overflow-hidden bg-white shadow-sm ring-1 ring-line"
+                  style={size}
                 >
                   {mounted.has(page) && (
                     <Page
@@ -351,8 +376,7 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
                       width={pageWidth}
                       renderAnnotationLayer={false}
                       customTextRenderer={highlight?.page === page ? renderHighlighted : hitPages.has(page) ? renderSearch : undefined}
-                      onLoadSuccess={page === 1 ? (loaded) => setRatio(loaded.originalHeight / loaded.originalWidth) : undefined}
-                      loading={<div style={placeholder} />}
+                      loading={null}
                     />
                   )}
                 </div>
