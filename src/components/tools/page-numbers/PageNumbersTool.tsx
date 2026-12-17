@@ -1,24 +1,24 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import PdfThumbGrid from "@/components/pdf/PdfThumbGrid";
+import { useState } from "react";
+import PageTextPreview from "@/components/tools/PageTextPreview";
 import ToolDone from "@/components/tools/ToolDone";
 import ToolFrame from "@/components/tools/ToolFrame";
 import ToolUploadStage from "@/components/tools/ToolUploadStage";
-import ToolWorkspace, { CanvasLabel, Field, inputClass, RunButton, SidebarTitle, ToolProcessing } from "@/components/tools/ToolWorkspace";
+import ToolWorkspace, { CanvasLabel, choiceClass, Field, inputClass, RunButton, SidebarTitle, ToolProcessing } from "@/components/tools/ToolWorkspace";
 import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import { useToolRun } from "@/hooks/useToolRun";
 import { formatFileSize } from "@/lib/format-file-size";
 import { loadPdf, PdfToolError } from "@/lib/pdf-tools/load";
-import { addPageNumbers, formatNumber, NUMBER_MARGIN, pageLabels, visualPageSizes, type NumberFormat, type NumberPosition } from "@/lib/pdf-tools/page-numbers";
+import { addPageNumbers, formatNumber, pageLabels, type NumberFormat } from "@/lib/pdf-tools/page-numbers";
+import { visualPageSizes, type TextPosition } from "@/lib/pdf-tools/page-text";
 import { getTool } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 const tool = getTool("page-numbers")!;
 const { maxFileSize } = FILE_UPLOAD_LIMITS.PAGE_NUMBERS_PDF;
-const MAX_PREVIEW_WIDTH = 420;
 
-const POSITIONS: { id: NumberPosition; label: string }[] = [
+const POSITIONS: { id: TextPosition; label: string }[] = [
   { id: "top-left", label: "Kiri atas" },
   { id: "top-center", label: "Tengah atas" },
   { id: "top-right", label: "Kanan atas" },
@@ -35,16 +35,12 @@ const SIZES = [
   { pt: 14, label: "Besar" },
 ];
 
-const choice = (active: boolean) =>
-  cn("min-h-11 rounded-lg border px-2 text-xs transition-colors sm:min-h-8", active ? "border-brand-ink bg-brand-soft font-semibold text-brand-ink" : "border-line font-medium text-ink-2 hover:border-line-strong hover:text-ink");
-
 export default function PageNumbersTool() {
   const { stage, setStage, result, run, reset } = useToolRun();
   const [file, setFile] = useState<File | null>(null);
   const [sizes, setSizes] = useState<{ width: number; height: number }[]>([]);
   const [loadError, setLoadError] = useState("");
-  const [boxWidth, setBoxWidth] = useState(0);
-  const [position, setPosition] = useState<NumberPosition>("bottom-center");
+  const [position, setPosition] = useState<TextPosition>("bottom-center");
   const [format, setFormat] = useState<NumberFormat>("n");
   const [fontSize, setFontSize] = useState(11);
   const [startText, setStartText] = useState("1");
@@ -63,23 +59,12 @@ export default function PageNumbersTool() {
       .catch((error) => setLoadError(error instanceof PdfToolError ? error.message : "PDF ini tidak bisa dibaca."));
   }
 
-  const measure = useCallback((element: HTMLDivElement | null) => {
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setBoxWidth(Math.floor(entry.contentRect.width)));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   const pageCount = sizes.length;
   const startAt = Number(startText);
   const startValid = startText.trim() !== "" && Number.isInteger(startAt) && startAt >= 0 && startAt <= 9999;
   const tooShort = skipFirst && pageCount === 1;
   const labels = pageCount && startValid ? pageLabels(pageCount, { format, startAt, skipFirst }) : [];
   const previewIndex = skipFirst && pageCount > 1 ? 1 : 0;
-  const previewSize = sizes[previewIndex];
-  const previewWidth = Math.min(boxWidth, MAX_PREVIEW_WIDTH);
-  const scale = previewSize ? previewWidth / previewSize.width : 0;
-  const [vertical, horizontal] = position.split("-");
 
   return (
     <ToolFrame tool={tool}>
@@ -102,38 +87,7 @@ export default function PageNumbersTool() {
                   {loadError}
                 </p>
               )}
-              <div ref={measure} className="w-full">
-                {previewWidth > 0 && !loadError && (
-                  <PdfThumbGrid
-                    file={file}
-                    width={previewWidth}
-                    className="flex justify-center"
-                    renderItem={(pageNumber, renderPage) =>
-                      pageNumber === previewIndex + 1 ? (
-                        <div key={pageNumber} className="relative overflow-hidden rounded-md border border-line bg-white shadow-sm">
-                          {renderPage()}
-                          {previewSize && labels[previewIndex] && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute leading-none whitespace-nowrap text-[#18181b]"
-                              style={{
-                                fontFamily: "Helvetica, Arial, sans-serif",
-                                fontSize: fontSize * scale,
-                                [vertical === "top" ? "top" : "bottom"]: `${(NUMBER_MARGIN / previewSize.height) * 100}%`,
-                                ...(horizontal === "center"
-                                  ? { left: "50%", transform: "translateX(-50%)" }
-                                  : { [horizontal]: `${(NUMBER_MARGIN / previewSize.width) * 100}%` }),
-                              }}
-                            >
-                              {labels[previewIndex]}
-                            </span>
-                          )}
-                        </div>
-                      ) : null
-                    }
-                  />
-                )}
-              </div>
+              {!loadError && <PageTextPreview file={file} pageIndex={previewIndex} size={sizes[previewIndex]} texts={[{ position, text: labels[previewIndex] ?? "", fontSize }]} />}
               <p className="mt-3 text-center text-[11px] text-ink-3">
                 {skipFirst ? "Halaman pertama dibiarkan tanpa nomor. " : ""}
                 {labels.length > 0 && `Halaman terakhir: ${labels[labels.length - 1]}`}
@@ -148,7 +102,7 @@ export default function PageNumbersTool() {
                   <legend className="mb-1.5 text-xs font-medium text-ink-2">Posisi</legend>
                   <div className="grid grid-cols-3 gap-1.5">
                     {POSITIONS.map((item) => (
-                      <button key={item.id} type="button" aria-pressed={position === item.id} onClick={() => setPosition(item.id)} className={choice(position === item.id)}>
+                      <button key={item.id} type="button" aria-pressed={position === item.id} onClick={() => setPosition(item.id)} className={choiceClass(position === item.id)}>
                         {item.label}
                       </button>
                     ))}
@@ -159,7 +113,7 @@ export default function PageNumbersTool() {
                   <legend className="mb-1.5 text-xs font-medium text-ink-2">Format</legend>
                   <div className="grid grid-cols-2 gap-1.5">
                     {FORMATS.map((item) => (
-                      <button key={item} type="button" aria-pressed={format === item} onClick={() => setFormat(item)} className={choice(format === item)}>
+                      <button key={item} type="button" aria-pressed={format === item} onClick={() => setFormat(item)} className={choiceClass(format === item)}>
                         {formatNumber(item, 1, 12)}
                       </button>
                     ))}
@@ -170,7 +124,7 @@ export default function PageNumbersTool() {
                   <legend className="mb-1.5 text-xs font-medium text-ink-2">Ukuran Teks</legend>
                   <div className="grid grid-cols-3 gap-1.5">
                     {SIZES.map((item) => (
-                      <button key={item.pt} type="button" aria-pressed={fontSize === item.pt} onClick={() => setFontSize(item.pt)} className={choice(fontSize === item.pt)}>
+                      <button key={item.pt} type="button" aria-pressed={fontSize === item.pt} onClick={() => setFontSize(item.pt)} className={choiceClass(fontSize === item.pt)}>
                         {item.label}
                       </button>
                     ))}

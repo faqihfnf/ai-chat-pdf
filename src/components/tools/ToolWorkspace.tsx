@@ -77,6 +77,10 @@ export function Field({ id, label, children }: { id: string; label: string; chil
 
 export const inputClass = "h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-ink sm:h-9 sm:text-xs";
 
+/** A pressable option button (position, format, size pickers); pair with aria-pressed. */
+export const choiceClass = (active: boolean) =>
+  cn("min-h-11 rounded-lg border px-2 text-xs transition-colors sm:min-h-8", active ? "border-brand-ink bg-brand-soft font-semibold text-brand-ink" : "border-line font-medium text-ink-2 hover:border-line-strong hover:text-ink");
+
 export function ToolProcessing({ label }: { label: string }) {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
