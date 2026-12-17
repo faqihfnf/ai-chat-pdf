@@ -1,4 +1,4 @@
-import { ArrowDownUp, ClipboardCheck, FileCog, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
+import { ArrowDownUp, ClipboardCheck, FileCog, PanelTop, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
 
 export type ToolCategory = "Atur Halaman" | "Optimasi" | "Konversi" | "Keamanan";
 
@@ -25,6 +25,7 @@ export const TOOLS: Tool[] = [
   { slug: "pdf-to-jpg", name: "PDF to JPG", category: "Konversi", icon: FileImage, desc: "Ubah halaman PDF menjadi gambar JPG, satu file per halaman." },
   { slug: "pdf-to-png", name: "PDF to PNG", category: "Konversi", icon: ImageDown, desc: "Ubah halaman PDF menjadi gambar PNG yang tajam untuk teks dan diagram." },
   { slug: "page-numbers", name: "Page Numbers", category: "Atur Halaman", icon: Hash, desc: "Tambahkan nomor halaman di posisi dan format pilihanmu." },
+  { slug: "header-footer", name: "Header & Footer", category: "Atur Halaman", icon: PanelTop, desc: "Tambahkan teks di atas dan bawah setiap halaman, bisa dengan nomor halaman." },
   { slug: "metadata", name: "Edit Metadata", category: "Optimasi", icon: FileCog, desc: "Ubah judul, penulis, subjek, dan kata kunci yang tersimpan di PDF." },
   { slug: "flatten", name: "Flatten PDF", category: "Optimasi", icon: ClipboardCheck, desc: "Kunci isian formulir menjadi teks biasa supaya tidak bisa diubah lagi." },
   { slug: "unlock", name: "Unlock PDF", category: "Keamanan", icon: Unlock, desc: "Buka PDF yang dikunci kata sandi atau dibatasi cetak dan salin." },
