@@ -250,6 +250,41 @@ Tiga tools baru tanpa library tambahan (pdf-lib, pdf.js, jszip, dnd-kit sudah te
   - `next build` lolos; `next start` menyajikan kelima halaman baru dengan status 200 dan judul unik.
   - Belum: klik langsung di browser, terutama PDF to JPG (render canvas tidak bisa diuji di Node), seret halaman di Organize (mouse, sentuh, keyboard), dan pratinjau Page Numbers.
 
+### 9G. Tools dan fitur chat tambahan (17 Desember 2026)
+
+Urutan dari yang paling ringan. Tools tetap berjalan di browser tanpa masuk. Fitur chat yang memanggil AI (buat ulang jawaban) memakai kuota pertanyaan seperti biasa; saran pertanyaan per dokumen dibuat sekali per dokumen dan tidak memakai kuota.
+
+Sangat kecil:
+
+- [ ] `feat(tools): convert pdf pages to png`. Mesin PDF to JPG mendapat pilihan format; PNG jadi tool sendiri di `/tools/pdf-to-png`.
+- [ ] `feat(chat): copy an answer`. Tombol Salin di bawah setiap jawaban AI, dengan umpan balik "Tersalin".
+
+Kecil:
+
+- [ ] `feat(tools): edit pdf metadata`. Judul, penulis, subjek, kata kunci. Nilai lama dibaca dulu supaya bisa diedit, bukan ditulis dari nol.
+- [ ] `feat(tools): flatten pdf forms`. Isian formulir dikunci jadi teks biasa. Kalau PDF tidak punya formulir, beri tahu sebelum diproses.
+- [ ] `refactor(pdf): share page text placement`. Hitungan posisi teks untuk halaman yang diputar dan crop box dipindah dari Page Numbers ke helper bersama.
+- [ ] `feat(tools): header and footer text`. Teks bebas di atas dan/atau bawah, rata kiri/tengah/kanan, ukuran, lewati halaman pertama, pratinjau langsung.
+- [ ] `feat(chat): regenerate the last answer`. Tombol "Buat ulang" di jawaban terakhir. Jawaban lama dihapus, pertanyaan yang sama dijawab lagi, dan dihitung sebagai satu pertanyaan di kuota.
+- [ ] `feat(chat): download the conversation`. Unduh percakapan sebagai Markdown (`.md`), lengkap dengan nama dokumen, tanggal, dan rujukan halaman.
+- [ ] `feat(chat): search text in the pdf viewer`. Kotak cari di toolbar penampil, jumlah hasil, tombol hasil berikut/sebelumnya, kata yang cocok ditandai.
+
+Sedang:
+
+- [ ] `feat(chat): ask about selected text`. Blok teks di penampil, lalu tombol "Tanyakan ini" memasukkan kutipan beserta halamannya ke kotak chat.
+- [ ] `feat(ai): suggested questions from the document`. Kolom baru `chats.suggested_questions` (migrasi). Dibuat AI saat chat pertama kali dibuka setelah dokumen siap, lalu disimpan. Kalau gagal, tetap memakai 4 saran umum.
+- [ ] `feat(tools): sign a pdf`. Tanda tangan digambar, diketik, atau diunggah sebagai gambar; diseret dan diubah ukurannya di atas halaman; boleh ditaruh di beberapa halaman.
+- [ ] `feat(tools): crop pdf margins`. Tarik kotak di atas pratinjau halaman, terapkan ke semua halaman atau halaman tertentu. Catatan jujur di UI: bagian yang dipotong disembunyikan, bukan dihapus dari file.
+
+Besar (chat dengan beberapa dokumen):
+
+- [ ] `feat(db): link documents to a chat`. Tabel `chat_documents` (chat utama, dokumen tambahan) dengan migrasi. Dokumen tetap milik satu pengguna; riwayat pesan tetap di chat utama.
+- [ ] `feat(api): add and remove documents in a chat`. Endpoint tambah/lepas dokumen, hanya dokumen milik sendiri yang sudah siap, maksimal 5 dokumen per chat.
+- [ ] `feat(ai): answer across linked documents`. Pencarian passage di semua dokumen yang terhubung. Rujukan menjadi `[dok. 2 hlm. 4]` kalau ada lebih dari satu dokumen; chat satu dokumen tetap `[hlm. 4]`.
+- [ ] `feat(chat): pick documents and open citations in the right file`. Pemilih dokumen di header chat; klik rujukan membuka dokumen yang benar di penampil, lalu melompat ke halamannya.
+
+- [ ] Verifikasi 9G: `tsc`, lint, `next build`, `next start` untuk semua halaman tool baru, dan uji Node untuk setiap helper PDF baru.
+
 ## Catatan teknis
 
 ### Alur upload
