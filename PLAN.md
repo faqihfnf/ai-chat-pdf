@@ -300,6 +300,7 @@ Sekarang klik rujukan mewarnai seluruh potongan sumber (sampai 1.500 karakter, s
 
 - [x] `feat(pdf): match cited sentences to page text`. Helper tanpa UI: ambil kalimat jawaban di sekitar chip rujukan, pilih 1 sampai 2 kalimat sumber yang paling cocok, lalu temukan letak kalimat dan potongan itu di urutan teks halaman sebagai rentang item yang utuh. Uji Node.
 - [x] `feat(chat): highlight the cited sentence in the viewer`. Klik rujukan ikut mengirim kalimat jawabannya. Kalimat yang paling cocok diwarnai kuat, sisa potongan diwarnai tipis, dan celah antar-kata ikut terwarnai. Kalau tidak ada yang cocok, tetap memakai cara lama.
+- [x] `style(pdf): lighten the passage tint`. Warna tipis untuk sisa potongan diturunkan dari 13% ke 7% supaya kalimat yang dirujuk lebih menonjol.
 
 ## Catatan teknis
 

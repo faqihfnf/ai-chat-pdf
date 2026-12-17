@@ -239,7 +239,7 @@
 
 /* The rest of the cited passage, around the sentence that matches the answer. */
 .textLayer .pdf-cite-mark.pdf-cite-context {
-  background: rgb(249 115 22 / 0.13);
+  background: rgb(249 115 22 / 0.07);
 }
 
 /* Search matches: yellow, so they read differently from the orange cited passages. */
