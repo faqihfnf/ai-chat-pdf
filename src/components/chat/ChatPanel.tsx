@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { AlertCircle, Loader, RotateCcw, Send, Square } from "lucide-react";
+import { AlertCircle, Download, Loader, RotateCcw, Send, Square } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -18,6 +18,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { downloadBlob } from "@/hooks/useToolRun";
+import { conversationToMarkdown } from "@/lib/chat-export";
 import type { CitationSource, MessageMetadata } from "@/lib/citations";
 import type { PublicChat } from "@/lib/public-chat";
 import MessageList, { type ChatMessage } from "./MessageList";
@@ -26,6 +28,7 @@ type PedeefMessage = UIMessage<MessageMetadata>;
 
 type Props = {
   chatId: string;
+  fileName: string;
   status: PublicChat["status"] | undefined;
   pageCount: number | null;
   errorMessage: string | null;
@@ -110,6 +113,23 @@ function PanelHeader({ subtitle, action }: { subtitle: string; action?: React.Re
   );
 }
 
+const headerAction = "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:h-8";
+
+function DownloadButton({ fileName, messages, disabled }: { fileName: string; messages: ChatMessage[]; disabled: boolean }) {
+  function download() {
+    const markdown = conversationToMarkdown(fileName || "dokumen", messages);
+    const base = (fileName || "Pedeef").replace(/\.pdf$/i, "");
+    downloadBlob(new Blob([markdown], { type: "text/markdown;charset=utf-8" }), `${base}_percakapan.md`);
+  }
+
+  return (
+    <button type="button" onClick={download} disabled={disabled} className={headerAction} aria-label="Unduh percakapan sebagai Markdown">
+      <Download className="size-3.5" aria-hidden="true" />
+      Unduh
+    </button>
+  );
+}
+
 function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; disabled: boolean; onCleared: () => void }) {
   const [open, setOpen] = useState(false);
   const clear = useMutation({
@@ -128,11 +148,7 @@ function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; d
   return (
     <AlertDialog open={open} onOpenChange={(next) => !clear.isPending && setOpen(next)}>
       <AlertDialogTrigger asChild>
-        <button
-          type="button"
-          disabled={disabled}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:h-8"
-        >
+        <button type="button" disabled={disabled} className={headerAction}>
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Hapus riwayat
         </button>
@@ -163,7 +179,7 @@ function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; d
   );
 }
 
-function Conversation({ chatId, status, errorMessage, onCite, subtitle, initialMessages }: Props & { subtitle: string; initialMessages: PedeefMessage[] }) {
+function Conversation({ chatId, fileName, status, errorMessage, onCite, subtitle, initialMessages }: Props & { subtitle: string; initialMessages: PedeefMessage[] }) {
   const [input, setInput] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
@@ -241,14 +257,17 @@ function Conversation({ chatId, status, errorMessage, onCite, subtitle, initialM
       <PanelHeader
         subtitle={subtitle}
         action={
-          <ClearHistoryButton
-            chatId={chatId}
-            disabled={isBusy || chat.messages.length === 0}
-            onCleared={() => {
-              chat.setMessages([]);
-              queryClient.setQueryData(["messages", chatId], []);
-            }}
-          />
+          <div className="flex items-center">
+            <DownloadButton fileName={fileName} messages={chat.messages.map(toChatMessage)} disabled={isBusy || chat.messages.length === 0} />
+            <ClearHistoryButton
+              chatId={chatId}
+              disabled={isBusy || chat.messages.length === 0}
+              onCleared={() => {
+                chat.setMessages([]);
+                queryClient.setQueryData(["messages", chatId], []);
+              }}
+            />
+          </div>
         }
       />
       <MessageList

@@ -116,7 +116,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
         </section>
 
         <section aria-label="Chat" className={cn("min-h-0 w-full flex-col border-line bg-surface lg:flex lg:w-[400px] lg:shrink-0 lg:border-l xl:w-[440px]", tab === "chat" ? "flex" : "hidden")}>
-          <ChatPanel chatId={chatId} status={ingestion.status} pageCount={ingestion.pageCount ?? chat.data?.pageCount ?? null} errorMessage={ingestion.errorMessage} onCite={openCitation} />
+          <ChatPanel chatId={chatId} fileName={fileName} status={ingestion.status} pageCount={ingestion.pageCount ?? chat.data?.pageCount ?? null} errorMessage={ingestion.errorMessage} onCite={openCitation} />
         </section>
       </div>
 
