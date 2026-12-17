@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
 import type { CitationSource } from "@/lib/citations";
 import MarkdownMessage from "./MarkdownMessage";
 
@@ -10,16 +12,47 @@ type Props = {
   messages: ChatMessage[];
   /** Shows the typing indicator until the first token arrives. */
   isSending: boolean;
+  /** The answer still streaming in; its actions stay hidden until it is complete. */
+  streamingId?: string;
   onCite?: (page: number, sources: CitationSource[]) => void;
   /** Shown when there are no messages yet. */
   empty?: React.ReactNode;
 };
 
+export const answerAction = "inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:h-8";
+
+// Copies the answer as written (Markdown, with its [hlm. N] citations), which pastes cleanly into notes.
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      toast.error("Jawaban gagal disalin. Blok teksnya lalu salin manual.");
+    }
+  }
+
+  return (
+    <button type="button" onClick={copy} className={answerAction}>
+      {copied ? <Check className="size-3.5 text-brand-ink" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+      <span aria-live="polite">{copied ? "Tersalin" : "Salin"}</span>
+    </button>
+  );
+}
+
 function AssistantLabel() {
   return <p className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-brand-ink uppercase">Pedeef</p>;
 }
 
-export default function MessageList({ messages, isSending, onCite, empty }: Props) {
+export default function MessageList({ messages, isSending, streamingId, onCite, empty }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const lastContent = messages.at(-1)?.content;
 
@@ -44,6 +77,11 @@ export default function MessageList({ messages, isSending, onCite, empty }: Prop
               <div key={message.id} className="max-w-full text-ink">
                 <AssistantLabel />
                 <MarkdownMessage content={message.content} onCite={onCite && ((page) => onCite(page, message.sources ?? []))} />
+                {message.id !== streamingId && message.content.trim() && (
+                  <div className="mt-1.5 flex items-center gap-1">
+                    <CopyButton text={message.content} />
+                  </div>
+                )}
               </div>
             )
           )}

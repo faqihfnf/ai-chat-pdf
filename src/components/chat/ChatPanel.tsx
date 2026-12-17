@@ -250,7 +250,13 @@ function Conversation({ chatId, status, errorMessage, onCite, subtitle, initialM
           />
         }
       />
-      <MessageList messages={chat.messages.map(toChatMessage)} isSending={chat.status === "submitted"} onCite={onCite} empty={empty} />
+      <MessageList
+        messages={chat.messages.map(toChatMessage)}
+        isSending={chat.status === "submitted"}
+        streamingId={chat.status === "streaming" ? chat.messages.at(-1)?.id : undefined}
+        onCite={onCite}
+        empty={empty}
+      />
 
       {status === "failed" ? (
         <div role="alert" className="mx-3 mb-2 flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger">
