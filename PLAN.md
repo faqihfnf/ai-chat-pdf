@@ -292,7 +292,7 @@ Besar (chat dengan beberapa dokumen):
 Laporan: penampil di chat berkedip parah saat PDF pertama tampil dan saat lompat lewat rujukan halaman. Diukur di Chrome headless dengan dokumen uji 40 halaman: penampil hilang satu frame setiap kali halaman baru dipasang, sekitar 160 perubahan tinggi halaman per kejadian, dan klik `[hlm. 33]` berhenti di halaman 5.
 
 - [x] `fix(pdf): keep the viewer steady while pages load`. Matikan Suspense react-pdf 11 (penyebab penampil disembunyikan dan scroll ter-reset), beri setiap halaman ukuran final dari awal, kunci lebar area scroll saat scrollbar muncul, dan lompatan jauh langsung tanpa animasi.
-- [ ] `fix(tools): load page thumbnails without suspense`. Grid thumbnail di tool juga tidak lagi berkedip, dan PDF rusak menampilkan pesan error di tempat, bukan melempar ke halaman error.
+- [x] `fix(tools): load page thumbnails without suspense`. Grid thumbnail di tool juga tidak lagi berkedip, dan PDF rusak menampilkan pesan error di tempat, bukan melempar ke halaman error.
 
 ## Catatan teknis
 

@@ -27,6 +27,9 @@ export default function PdfThumbGridImpl({ file, width = 132, onPageCount, rende
   return (
     <Document
       file={file}
+      // Without this, react-pdf 11 suspends while each page loads (the grid blinks) and throws
+      // load errors to the route instead of showing the error message below.
+      suspense={false}
       onLoadSuccess={({ numPages }) => {
         setPageCount(numPages);
         onPageCount?.(numPages);
