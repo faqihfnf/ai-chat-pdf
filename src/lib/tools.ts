@@ -1,4 +1,4 @@
-import { ArrowDownUp, FileImage, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
+import { ArrowDownUp, FileImage, ImageDown, FileMinus2, FileText, Hash, Image, Layers, Lock, Minimize2, Presentation, RotateCw, Scissors, Sheet, Stamp, Unlock, type LucideIcon } from "lucide-react";
 
 export type ToolCategory = "Atur Halaman" | "Optimasi" | "Konversi" | "Keamanan";
 
@@ -23,6 +23,7 @@ export const TOOLS: Tool[] = [
   { slug: "remove", name: "Remove Page", category: "Atur Halaman", icon: FileMinus2, desc: "Hapus halaman yang tidak diperlukan dari dokumen PDF." },
   { slug: "organize", name: "Organize PDF", category: "Atur Halaman", icon: ArrowDownUp, desc: "Urutkan ulang halaman PDF dengan seret dan lepas." },
   { slug: "pdf-to-jpg", name: "PDF to JPG", category: "Konversi", icon: FileImage, desc: "Ubah halaman PDF menjadi gambar JPG, satu file per halaman." },
+  { slug: "pdf-to-png", name: "PDF to PNG", category: "Konversi", icon: ImageDown, desc: "Ubah halaman PDF menjadi gambar PNG yang tajam untuk teks dan diagram." },
   { slug: "page-numbers", name: "Page Numbers", category: "Atur Halaman", icon: Hash, desc: "Tambahkan nomor halaman di posisi dan format pilihanmu." },
   { slug: "unlock", name: "Unlock PDF", category: "Keamanan", icon: Unlock, desc: "Buka PDF yang dikunci kata sandi atau dibatasi cetak dan salin." },
   { slug: "protect", name: "Protect PDF", category: "Keamanan", icon: Lock, desc: "Kunci PDF dengan kata sandi. Kata sandinya tidak pernah meninggalkan browser-mu." },

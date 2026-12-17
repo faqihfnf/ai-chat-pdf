@@ -11,26 +11,28 @@ import { FILE_UPLOAD_LIMITS } from "@/constant/file-upload-limit";
 import { useToolRun } from "@/hooks/useToolRun";
 import { formatFileSize } from "@/lib/format-file-size";
 import { formatPageSelection } from "@/lib/pdf-tools/pages";
-import { JPG_SCALE, MAX_JPG_PAGES, pdfToJpg, type JpgQuality } from "@/lib/pdf-tools/pdf-to-jpg";
+import { IMAGE_FORMATS, IMAGE_SCALE, MAX_IMAGE_PAGES, pdfToImages, type ImageFormat, type ImageQuality } from "@/lib/pdf-tools/pdf-to-image";
 import { getTool } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
-const tool = getTool("pdf-to-jpg")!;
-const { maxFileSize } = FILE_UPLOAD_LIMITS.PDF_TO_JPG;
+const { maxFileSize } = FILE_UPLOAD_LIMITS.PDF_TO_IMAGE;
 
-const QUALITIES: { id: JpgQuality; label: string; note: string }[] = [
-  { id: "medium", label: "Sedang", note: `${JPG_SCALE.medium * 72} dpi, cukup untuk layar` },
-  { id: "high", label: "Tinggi", note: `${JPG_SCALE.high * 72} dpi, untuk dicetak` },
+const QUALITIES: { id: ImageQuality; label: string; note: string }[] = [
+  { id: "medium", label: "Sedang", note: `${IMAGE_SCALE.medium * 72} dpi, cukup untuk layar` },
+  { id: "high", label: "Tinggi", note: `${IMAGE_SCALE.high * 72} dpi, untuk dicetak` },
 ];
 
-const firstPages = (count: number) => Array.from({ length: Math.min(count, MAX_JPG_PAGES) }, (_, i) => i);
+const firstPages = (count: number) => Array.from({ length: Math.min(count, MAX_IMAGE_PAGES) }, (_, i) => i);
 
-export default function PdfToJpgTool() {
+// One component for PDF to JPG and PDF to PNG; only the output format differs.
+export default function PdfToImageTool({ format }: { format: ImageFormat }) {
+  const tool = getTool(`pdf-to-${format}`)!;
+  const { label } = IMAGE_FORMATS[format];
   const { stage, setStage, result, run, reset } = useToolRun();
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
-  const [quality, setQuality] = useState<JpgQuality>("medium");
+  const [quality, setQuality] = useState<ImageQuality>("medium");
   const [outputName, setOutputName] = useState("");
   const [progress, setProgress] = useState(0);
 
@@ -52,16 +54,16 @@ export default function PdfToJpgTool() {
     setSelected((current) => (current.includes(index) ? current.filter((page) => page !== index) : [...current, index].sort((a, b) => a - b)));
   }
 
-  const allSelected = pageCount > 0 && selected.length === Math.min(pageCount, MAX_JPG_PAGES);
-  const tooMany = selected.length > MAX_JPG_PAGES;
+  const allSelected = pageCount > 0 && selected.length === Math.min(pageCount, MAX_IMAGE_PAGES);
+  const tooMany = selected.length > MAX_IMAGE_PAGES;
 
   function convert() {
     if (!file) return;
     setProgress(0);
     const total = selected.length;
-    run(() => pdfToJpg(file, { pages: selected, quality, baseName: outputName.trim() || "Pedeef" }, setProgress), {
+    run(() => pdfToImages(file, { pages: selected, quality, format, baseName: outputName.trim() || "Pedeef" }, setProgress), {
       baseName: total === 1 ? `${outputName}_hal-${selected[0] + 1}` : outputName,
-      summary: () => "Halaman sudah diubah menjadi JPG.",
+      summary: () => `Halaman sudah diubah menjadi ${label}.`,
     });
   }
 
@@ -84,7 +86,7 @@ export default function PdfToJpgTool() {
                 </CanvasLabel>
                 {pageCount > 0 && (
                   <button type="button" onClick={() => setSelected(allSelected ? [] : firstPages(pageCount))} className="h-11 rounded-lg px-2 text-xs font-semibold text-brand-ink hover:underline sm:h-8">
-                    {allSelected ? "Batal Pilih Semua" : pageCount > MAX_JPG_PAGES ? `Pilih ${MAX_JPG_PAGES} Pertama` : "Pilih Semua"}
+                    {allSelected ? "Batal Pilih Semua" : pageCount > MAX_IMAGE_PAGES ? `Pilih ${MAX_IMAGE_PAGES} Pertama` : "Pilih Semua"}
                   </button>
                 )}
               </div>
@@ -130,23 +132,23 @@ export default function PdfToJpgTool() {
                   </div>
                 </fieldset>
 
-                <Field id="jpg-name" label="Nama File Hasil">
-                  <input id="jpg-name" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className={inputClass} />
+                <Field id="image-name" label="Nama File Hasil">
+                  <input id="image-name" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className={inputClass} />
                 </Field>
 
                 <Stats
                   rows={[
                     { label: "Halaman dipilih", value: selected.length ? formatPageSelection(selected) : "-" },
-                    { label: "Hasil", value: selected.length > 1 ? `${selected.length} JPG dalam ZIP` : selected.length === 1 ? "1 file JPG" : "-", accent: selected.length > 0 },
+                    { label: "Hasil", value: selected.length > 1 ? `${selected.length} ${label} dalam ZIP` : selected.length === 1 ? `1 file ${label}` : "-", accent: selected.length > 0 },
                   ]}
                 />
 
                 <RunButton disabled={selected.length === 0 || tooMany} onClick={convert}>
-                  Ubah ke JPG
+                  Ubah ke {label}
                 </RunButton>
                 {selected.length === 0 && <Hint>Pilih minimal 1 halaman.</Hint>}
-                {tooMany && <Hint>Maksimal {MAX_JPG_PAGES} halaman sekali proses.</Hint>}
-                {pageCount > MAX_JPG_PAGES && !tooMany && <p className="text-center text-[11px] text-ink-3">PDF ini punya {pageCount} halaman. Ubah paling banyak {MAX_JPG_PAGES} halaman sekali proses supaya browser tidak kehabisan memori.</p>}
+                {tooMany && <Hint>Maksimal {MAX_IMAGE_PAGES} halaman sekali proses.</Hint>}
+                {pageCount > MAX_IMAGE_PAGES && !tooMany && <p className="text-center text-[11px] text-ink-3">PDF ini punya {pageCount} halaman. Ubah paling banyak {MAX_IMAGE_PAGES} halaman sekali proses supaya browser tidak kehabisan memori.</p>}
               </div>
             </>
           }

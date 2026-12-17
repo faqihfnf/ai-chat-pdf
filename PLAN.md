@@ -256,7 +256,7 @@ Urutan dari yang paling ringan. Tools tetap berjalan di browser tanpa masuk. Fit
 
 Sangat kecil:
 
-- [ ] `feat(tools): convert pdf pages to png`. Mesin PDF to JPG mendapat pilihan format; PNG jadi tool sendiri di `/tools/pdf-to-png`.
+- [x] `feat(tools): convert pdf pages to png`. Mesin PDF to JPG mendapat pilihan format; PNG jadi tool sendiri di `/tools/pdf-to-png`.
 - [ ] `feat(chat): copy an answer`. Tombol Salin di bawah setiap jawaban AI, dengan umpan balik "Tersalin".
 
 Kecil:

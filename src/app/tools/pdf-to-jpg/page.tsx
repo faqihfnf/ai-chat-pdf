@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PdfToJpgTool from "@/components/tools/pdf-to-jpg/PdfToJpgTool";
+import PdfToImageTool from "@/components/tools/pdf-to-image/PdfToImageTool";
 
 export const metadata: Metadata = {
   title: "PDF to JPG | Pedeef",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function PdfToJpgPage() {
-  return <PdfToJpgTool />;
+  return <PdfToImageTool format="jpg" />;
 }
