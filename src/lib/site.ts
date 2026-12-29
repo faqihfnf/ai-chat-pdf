@@ -1,3 +1,6 @@
+/** Public origin of the production site, used for absolute links in metadata, robots.txt and the sitemap. */
+export const SITE_URL = "https://pedeef.my.id";
+
 /** Contact address shown on the privacy policy and terms pages. */
 export const CONTACT_EMAIL = "faqih.fnf@gmail.com";
 
