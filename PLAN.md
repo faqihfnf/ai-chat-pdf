@@ -302,6 +302,10 @@ Sekarang klik rujukan mewarnai seluruh potongan sumber (sampai 1.500 karakter, s
 - [x] `feat(chat): highlight the cited sentence in the viewer`. Klik rujukan ikut mengirim kalimat jawabannya. Kalimat yang paling cocok diwarnai kuat, sisa potongan diwarnai tipis, dan celah antar-kata ikut terwarnai. Kalau tidak ada yang cocok, tetap memakai cara lama.
 - [x] `style(pdf): lighten the passage tint`. Warna tipis untuk sisa potongan diturunkan dari 13% ke 7% supaya kalimat yang dirujuk lebih menonjol.
 
+### 9J. Persiapan deploy (29 Desember 2026)
+
+- [x] `chore(legal): set the contact email`. Halaman Kebijakan Privasi dan Syarat menampilkan alamat kontak, bukan `[EMAIL KONTAK]`.
+
 ## Catatan teknis
 
 ### Alur upload
