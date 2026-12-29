@@ -307,7 +307,7 @@ Sekarang klik rujukan mewarnai seluruh potongan sumber (sampai 1.500 karakter, s
 - [x] `chore(legal): set the contact email`. Halaman Kebijakan Privasi dan Syarat menampilkan alamat kontak, bukan `[EMAIL KONTAK]`.
 - [x] `feat(seo): add robots.txt`. Izinkan halaman publik, larang `/chat` dan `/api/`, dan tunjuk ke sitemap.
 - [x] `feat(seo): add sitemap.xml`. Halaman utama, direktori tools, halaman tiap tool dari `TOOLS`, Kebijakan Privasi, dan Ketentuan. Tanpa `lastModified`, karena tidak ada tanggal ubah yang nyata.
-- [ ] `feat(seo): add the open graph image`. Gambar 1200×630 dengan logo, judul halaman utama, dan potongan halaman PDF yang kalimatnya disorot, supaya link yang dibagikan ke WhatsApp dan media sosial punya thumbnail. Sekalian `metadataBase`, `og:site_name`, `og:locale`, kartu besar Twitter, dan deskripsi bawaan dalam bahasa Indonesia.
+- [x] `feat(seo): add the open graph image`. Gambar 1200×630 dengan logo, judul halaman utama, dan potongan halaman PDF yang kalimatnya disorot, supaya link yang dibagikan ke WhatsApp dan media sosial punya thumbnail. Sekalian `metadataBase`, `og:site_name`, `og:locale`, kartu besar Twitter, dan deskripsi bawaan dalam bahasa Indonesia.
 
 ## Catatan teknis
 

@@ -6,6 +6,7 @@ import QueryProvider from "@/components/layout/QueryProvider";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { SITE_URL } from "@/lib/site";
 
 // Plus Jakarta Sans, from the Jakarta foundry Tokotype, for every piece of text.
 const jakarta = Plus_Jakarta_Sans({
@@ -21,9 +22,14 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
+// openGraph and twitter leave out title and description, so every page's shared card takes
+// that page's own title and description. The image comes from app/opengraph-image.tsx.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Pedeef",
-  description: "Chat with your PDFs and use free PDF tools.",
+  description: "Tanya jawab dengan PDF lengkap dengan sitasi halaman, plus alat PDF gratis yang berjalan di browser.",
+  openGraph: { siteName: "Pedeef", locale: "id_ID", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
