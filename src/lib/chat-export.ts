@@ -32,9 +32,32 @@ export function citationQuotes(answer: string, sources: CitationSource[] | null 
   return [...pages.values()].map((entry) => (entry.quotes.some((quote) => quote.matched) ? { ...entry, quotes: entry.quotes.filter((quote) => quote.matched) } : entry));
 }
 
+/** Names of the documents an answer can cite, by id, for labelling "dok. N" in exports. */
+export type DocumentNames = Record<string, string>;
+
+/** "hlm. 4", or "dok. 2, hlm. 7 (Laporan.pdf)" when the answer cites more than the chat's own document. */
+export function citedPageLabel(entry: CitedPage, documentNames: DocumentNames = {}) {
+  if (entry.document === 1) return `hlm. ${entry.page}`;
+  const name = entry.documentId ? documentNames[entry.documentId] : undefined;
+  return `dok. ${entry.document}, hlm. ${entry.page}${name ? ` (${name})` : ""}`;
+}
+
+/** Shown after a quote that is only the start of the cited passage, since no sentence matched. */
+export const OPENING_NOTE = "awal potongan sumber";
+
+function sourcesMarkdown(pages: CitedPage[], documentNames: DocumentNames) {
+  const items = pages.flatMap((entry) =>
+    entry.quotes.map((quote) => `- ${citedPageLabel(entry, documentNames)}: \u201c${quote.text}\u201d${quote.matched ? "" : ` _(${OPENING_NOTE})_`}`)
+  );
+  return items.length ? `\n\n**Sumber**\n\n${items.join("\n")}` : "";
+}
+
+type ExportOptions = { exportedAt?: Date; documentNames?: DocumentNames };
+
 // A conversation as a Markdown file. Questions are quoted so they stand apart from the
-// answers; answers keep their own formatting and [hlm. N] citations.
-export function conversationToMarkdown(fileName: string, messages: ExportMessage[], exportedAt = new Date()) {
+// answers; answers keep their own formatting and [hlm. N] citations, followed by the source
+// sentence each citation points to.
+export function conversationToMarkdown(fileName: string, messages: ExportMessage[], { exportedAt = new Date(), documentNames = {} }: ExportOptions = {}) {
   const when = exportedAt.toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
   const turns = messages
     .filter((message) => message.content.trim())
@@ -45,7 +68,8 @@ export function conversationToMarkdown(fileName: string, messages: ExportMessage
             .split("\n")
             .map((line) => `> ${line}`)
             .join("\n")}`
-        : `## Jawaban\n\n${message.content.trim()}`
+        : `## Jawaban\n\n${message.content.trim()}${sourcesMarkdown(citationQuotes(message.content, message.sources), documentNames)}`
     );
-  return [`# Percakapan tentang ${fileName}`, `Diunduh dari Pedeef, ${when}. Tanda [hlm. N] menunjuk halaman di dokumen aslinya.`, ...turns].join("\n\n") + "\n";
+  const intro = `Diunduh dari Pedeef, ${when}. Tanda [hlm. N] menunjuk halaman di dokumen aslinya, dan bagian Sumber setelah setiap jawaban mengutip kalimat yang dirujuk.`;
+  return [`# Percakapan tentang ${fileName}`, intro, ...turns].join("\n\n") + "\n";
 }
