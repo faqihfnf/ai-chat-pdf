@@ -66,3 +66,38 @@ export function readGroundedFile(jsonl: string) {
       }
     });
 }
+
+/** A highlight rectangle, in thousandths of the page like the word boxes. */
+export type WordBox = { x: number; y: number; w: number; h: number };
+type WordSpan = { from: { item: number }; to: { item: number } };
+
+// Room around the words, so the highlight does not clip the letters.
+const PAD_X = 2;
+const PAD_Y = 2;
+
+/**
+ * Highlight rectangles for spans of words (indexes into words): one per run of words on the same
+ * line, from the first word's left edge to the last word's right edge, so the gaps between words
+ * are covered too.
+ */
+export function wordBoxes(words: PageWord[], spans: WordSpan[]): WordBox[] {
+  const boxes: (WordBox & { right: number; bottom: number })[] = [];
+  for (const { from, to } of spans) {
+    let box: (WordBox & { right: number; bottom: number }) | null = null;
+    for (let index = from.item; index <= to.item && index < words.length; index++) {
+      const [, x, y, w, h] = words[index];
+      const middle = y + h / 2;
+      // Same line: the word's middle is inside the box's height and it continues to the right.
+      if (box && middle > box.y && middle < box.bottom && x >= box.x && x - box.right < 60) {
+        box.right = Math.max(box.right, x + w);
+        box.y = Math.min(box.y, y);
+        box.bottom = Math.max(box.bottom, y + h);
+        continue;
+      }
+      if (box) boxes.push(box);
+      box = { x, y, w, h, right: x + w, bottom: y + h };
+    }
+    if (box) boxes.push(box);
+  }
+  return boxes.map(({ x, y, right, bottom }) => ({ x: x - PAD_X, y: y - PAD_Y, w: right - x + PAD_X * 2, h: bottom - y + PAD_Y * 2 }));
+}

@@ -371,7 +371,7 @@ Halaman scan tidak punya lapisan teks, jadi pdf.js tidak punya teks untuk diwarn
 - [x] `feat(db): store word positions for each page`. Tabel `page_words` (dokumen, nomor halaman, daftar kata). Setiap kata disimpan ringkas: teks dan kotak dalam per seribu lebar dan tinggi halaman, jadi tidak bergantung pada ukuran tampilan. Terhapus bersama dokumennya.
 - [x] `feat(ingest): save word positions from LlamaParse`. Job parse meminta `granular_bboxes: ["word"]`. Setelah potongan teks tersimpan, file JSONL-nya dibaca (teks, judul, dan sel tabel, sesuai urutan baca) dan disimpan per halaman. Kalau langkah ini gagal, dokumen tetap siap dipakai; hanya sorotan di halaman scan yang tidak ada.
 - [x] `feat(api): serve the word positions of a page`. `GET /api/chat/[id]/pages/[page]/words`, hanya untuk pemilik dokumen. Dokumen lama yang belum punya data mendapat daftar kosong.
-- [ ] `feat(chat): highlight citations on scanned pages`. Kalau halaman yang dirujuk tidak punya lapisan teks, viewer mengambil posisi kata, mencari kalimatnya dengan `citationMarks`, dan menggambar kotak sorotan (kuat untuk kalimat yang cocok, tipis untuk sisa potongan) per baris. Catatan "berupa gambar hasil scan" hanya muncul kalau posisi kata tidak tersedia, misalnya untuk dokumen yang diunggah sebelum fitur ini.
+- [x] `feat(chat): highlight citations on scanned pages`. Kalau halaman yang dirujuk tidak punya lapisan teks, viewer mengambil posisi kata, mencari kalimatnya dengan `citationMarks`, dan menggambar kotak sorotan (kuat untuk kalimat yang cocok, tipis untuk sisa potongan) per baris. Catatan "berupa gambar hasil scan" hanya muncul kalau posisi kata tidak tersedia, misalnya untuk dokumen yang diunggah sebelum fitur ini.
 
 ## Catatan teknis
 
