@@ -372,6 +372,7 @@ Halaman scan tidak punya lapisan teks, jadi pdf.js tidak punya teks untuk diwarn
 - [x] `feat(ingest): save word positions from LlamaParse`. Job parse meminta `granular_bboxes: ["word"]`. Setelah potongan teks tersimpan, file JSONL-nya dibaca (teks, judul, dan sel tabel, sesuai urutan baca) dan disimpan per halaman. Kalau langkah ini gagal, dokumen tetap siap dipakai; hanya sorotan di halaman scan yang tidak ada.
 - [x] `feat(api): serve the word positions of a page`. `GET /api/chat/[id]/pages/[page]/words`, hanya untuk pemilik dokumen. Dokumen lama yang belum punya data mendapat daftar kosong.
 - [x] `feat(chat): highlight citations on scanned pages`. Kalau halaman yang dirujuk tidak punya lapisan teks, viewer mengambil posisi kata, mencari kalimatnya dengan `citationMarks`, dan menggambar kotak sorotan (kuat untuk kalimat yang cocok, tipis untuk sisa potongan) per baris. Catatan "berupa gambar hasil scan" hanya muncul kalau posisi kata tidak tersedia, misalnya untuk dokumen yang diunggah sebelum fitur ini.
+- [x] `fix(chat): prefer the match that starts and ends like the sentence`. Ditemukan saat uji tabel hasil scan: untuk baris "Tinta printer hitam | 6 botol | Rp 540.000", jendela kata yang bergeser satu kata ke kiri mendapat skor sama karena "000" dari "Rp 1.100.000" di baris atasnya ikut cocok, sehingga angka itu ikut disorot. Kalau skornya sama, sekarang dipilih jendela yang kata pertama dan terakhirnya sama dengan kalimatnya. Hasil uji halaman Chrome (27 dari 27) dan makalah LaTeX (78 dari 86) tidak berubah.
 
 ## Catatan teknis
 

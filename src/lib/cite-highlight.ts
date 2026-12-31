@@ -164,7 +164,12 @@ export function locate({ items, words: page }: PageText, target: string, minShar
   const have = new Map<string, number>();
   let score = 0;
   let best = -1;
+  let bestEdges = -1;
   let bestStart = 0;
+  // On a tie, the window that starts and ends with the target's own first and last words wins:
+  // in "Rp 1.100.000 | Tinta ... Rp 540.000" the window shifted one word left scores the same,
+  // because its stray "000" stands in for the last one.
+  const edges = (start: number) => Number(page[start].word === want[0]) + Number(page[start + size - 1].word === want[want.length - 1]);
   for (let i = 0; i < page.length; i++) {
     const added = page[i].word;
     const count = (have.get(added) ?? 0) + 1;
@@ -176,9 +181,14 @@ export function locate({ items, words: page }: PageText, target: string, minShar
       have.set(dropped, left - 1);
       if (left <= (need.get(dropped) ?? 0)) score--;
     }
-    if (i >= size - 1 && score > best) {
-      best = score;
-      bestStart = i - size + 1;
+    if (i >= size - 1 && score >= best) {
+      const start = i - size + 1;
+      const startEdges = edges(start);
+      if (score > best || startEdges > bestEdges) {
+        best = score;
+        bestEdges = startEdges;
+        bestStart = start;
+      }
     }
   }
   if (best < size * minShare) return null;
