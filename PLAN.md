@@ -331,7 +331,7 @@ Ekspor percakapan tidak masuk bagian ini karena sudah ada sejak `feat(chat): dow
 Hapus akun:
 
 - [x] `feat(auth): let users delete their account`. Aktifkan `deleteUser` Better Auth. Akun Google dan magic link tidak punya kata sandi, jadi penghapusan hanya boleh dari sesi yang dibuat dalam 24 jam terakhir (`freshAge` bawaan); sesi yang lebih lama diminta masuk ulang. `beforeDelete` menghapus semua dokumen beserta file PDF-nya di R2; sesi, akun, kuota, dan riwayat tool ikut terhapus lewat cascade.
-- [ ] `feat(layout): add delete account to the account menu`. Item "Hapus akun…" di menu akun membuka dialog yang menjelaskan apa saja yang terhapus, meminta mengetik `HAPUS`, lalu menghapus akun dan kembali ke Beranda. Sesi yang terlalu lama mendapat pesan dan tombol "Masuk ulang".
+- [x] `feat(layout): add delete account to the account menu`. Item "Hapus akun…" di menu akun membuka dialog yang menjelaskan apa saja yang terhapus, meminta mengetik `HAPUS`, lalu menghapus akun dan kembali ke Beranda. Sesi yang terlalu lama mendapat pesan dan tombol "Masuk ulang".
 - [ ] `docs(legal): describe self-service account deletion`. Kebijakan Privasi menyebut tombol "Hapus akun" di menu akun, bukan lagi email ke pengelola.
 
 Ganti nama dokumen:
