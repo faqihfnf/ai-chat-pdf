@@ -316,6 +316,14 @@ Menu akun sekarang berupa popover dengan tombol outline "Keluar" selebar penuh, 
 - [x] `feat(ui): add the dropdown menu component`. Komponen shadcn `dropdown-menu` di atas `@radix-ui/react-dropdown-menu`, dengan gaya yang sama dengan popover.
 - [x] `feat(layout): show quota in the account menu`. Foto Google (atau inisial), nama, email, kuota pertanyaan 24 jam dan kuota dokumen dari data yang sama dengan sidebar chat, lalu "Keluar" sebagai baris terakhir berwarna merah. Data kuota baru diambil saat menu dibuka. Tanpa dialog konfirmasi.
 
+### 9L. CI dan halaman error (31 Desember 2026)
+
+Mulai bagian ini, pekerjaan masuk lewat pull request, tidak lagi langsung ke `main`. Belum ada pemeriksaan otomatis untuk PR, dan URL yang salah atau error saat render menampilkan halaman bawaan Next.js tanpa navbar dan tanpa jalan kembali.
+
+- [x] `ci: check types, lint and build on pull requests`. GitHub Actions menjalankan `tsc --noEmit`, `eslint` dan `next build` di setiap PR dan push ke `main`. Env diisi nilai tiruan yang lolos validasi `src/env.ts`, karena build tidak menghubungi layanan luar.
+- [ ] `feat(app): add a branded 404 page`. `app/not-found.tsx` dengan chip `hlm. 404` bergaya chip rujukan, pesan dalam bahasa Indonesia, dan link ke Beranda dan Tools.
+- [ ] `feat(app): add error pages with a retry button`. `app/error.tsx` untuk error di dalam halaman (navbar tetap ada) dan `app/global-error.tsx` untuk error di layout root. Keduanya punya tombol "Coba lagi" (`retry()`, API Next 16) dan menampilkan kode `digest` supaya bisa dicocokkan dengan log Vercel.
+
 ## Catatan teknis
 
 ### Alur upload
