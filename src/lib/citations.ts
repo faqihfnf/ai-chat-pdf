@@ -28,3 +28,18 @@ export const passagesOnPage = (sources: CitationSource[] | undefined, page: numb
 
 /** Which file a cited document number refers to in this answer, from its own sources. */
 export const documentIdOf = (sources: CitationSource[] | undefined, document: number) => (sources ?? []).find((source) => (source.document ?? 1) === document)?.documentId;
+
+export type CitationMatch = { index: number; length: number; document: number; page: number };
+
+// The same three citation styles linkCitations understands, in one pass so they never overlap.
+const CITATION = /\[(?:dok|doc)\.?\s*(\d{1,2})\s*,?\s*(?:hlm|hal|p)\.?\s*(\d{1,4})\](?!\()|\[(?:hlm|hal|p)\.?\s*(\d{1,4})\](?!\()|\((?:hlm|hal|p)\.\s*(\d{1,4})\)/gi;
+
+/** Every citation in an answer's raw text, in order, with where it sits. */
+export function findCitations(text: string): CitationMatch[] {
+  return [...text.matchAll(CITATION)].map((match) => ({
+    index: match.index,
+    length: match[0].length,
+    document: match[1] ? Number(match[1]) : 1,
+    page: Number(match[2] ?? match[3] ?? match[4]),
+  }));
+}

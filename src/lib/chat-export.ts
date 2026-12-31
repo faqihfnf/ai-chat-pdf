@@ -1,4 +1,36 @@
-type ExportMessage = { role: "user" | "assistant"; content: string };
+import { citationPreview, claimAround } from "./cite-highlight";
+import { documentIdOf, findCitations, passagesOnPage, type CitationSource } from "./citations";
+
+type ExportMessage = { role: "user" | "assistant"; content: string; sources?: CitationSource[] | null };
+
+export type SourceQuote = { text: string; matched: boolean };
+/** A page an answer cites, with the source sentences its citations point to. */
+export type CitedPage = { document: number; page: number; documentId?: string; quotes: SourceQuote[] };
+
+/**
+ * The source quote behind every citation in an answer, grouped by document and page in the order
+ * they first appear. Each quote is the passage sentence closest to the answer sentence around the
+ * citation, the same pick as the hover preview and the viewer highlight. Citations whose page kept
+ * no passages are skipped.
+ */
+export function citationQuotes(answer: string, sources: CitationSource[] | null | undefined): CitedPage[] {
+  if (!sources?.length) return [];
+  const pages = new Map<string, CitedPage>();
+  for (const { index, length, document, page } of findCitations(answer)) {
+    // The claim is read within the citation's own line, like a paragraph or list item in the chat.
+    const lineStart = answer.lastIndexOf("\n", index) + 1;
+    const lineEnd = answer.indexOf("\n", index + length);
+    const claim = claimAround(answer.slice(lineStart, index), answer.slice(index + length, lineEnd === -1 ? undefined : lineEnd));
+    const quote = citationPreview(passagesOnPage(sources, page, document), claim || undefined);
+    if (!quote) continue;
+    const key = `${document}:${page}`;
+    const entry = pages.get(key) ?? { document, page, documentId: documentIdOf(sources, document), quotes: [] };
+    pages.set(key, entry);
+    if (!entry.quotes.some((existing) => existing.text === quote.text)) entry.quotes.push(quote);
+  }
+  // The opening of a passage is only a fallback: drop it when another citation found the sentence.
+  return [...pages.values()].map((entry) => (entry.quotes.some((quote) => quote.matched) ? { ...entry, quotes: entry.quotes.filter((quote) => quote.matched) } : entry));
+}
 
 // A conversation as a Markdown file. Questions are quoted so they stand apart from the
 // answers; answers keep their own formatting and [hlm. N] citations.

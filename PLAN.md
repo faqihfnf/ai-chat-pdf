@@ -345,6 +345,16 @@ Pratinjau rujukan:
 - [x] `feat(ui): add the tooltip component`. Komponen shadcn `tooltip` di atas `@radix-ui/react-tooltip`.
 - [x] `feat(chat): preview the cited sentence on hover`. Arahkan kursor atau fokus keyboard ke chip `[hlm. N]` untuk melihat kalimat sumber yang paling cocok (memakai `bestSentences` yang sama dengan sorotan di viewer), atau awal potongan sumber kalau tidak ada yang cocok. Klik tetap membuka viewer. Di layar sentuh tooltip tidak muncul, karena ketukan langsung membuka viewer.
 
+### 9N. Ekspor PDF dengan kutipan sumber (31 Desember 2026)
+
+Unduhan Markdown hanya menyimpan tanda `[hlm. N]`, jadi pembaca file tidak tahu kalimat mana yang dirujuk tanpa membuka dokumen aslinya. Setiap jawaban menyimpan potongan sumbernya (`sources`), sehingga kutipannya bisa ikut diekspor.
+
+- [x] `feat(chat): find the source quote behind each citation`. Fungsi murni `citationQuotes(jawaban, sources)`: mencari setiap `[hlm. N]`, `[dok. D hlm. N]` dan `(hlm. N)`, mengambil kalimat jawaban di sekitarnya (dalam baris yang sama, seperti blok di tampilan chat), lalu memilih kalimat sumber dengan `citationPreview` yang dipakai tooltip. Hasilnya dikelompokkan per dokumen dan halaman, tanpa kutipan ganda, sesuai urutan kemunculan.
+- [ ] `feat(chat): list source quotes in the Markdown export`. Setelah setiap jawaban ada bagian "Sumber" berisi label halaman dan kutipannya. Kutipan yang hanya berupa awal potongan (tidak ada kalimat yang cocok) diberi keterangan.
+- [ ] `build(deps): add fontkit and Plus Jakarta Sans for PDF export`. `@pdf-lib/fontkit` supaya pdf-lib bisa memakai font TTF (font standar PDF tidak bisa menulis karakter di luar Latin dasar dan akan gagal), plus Plus Jakarta Sans Regular dan Bold di `public/fonts/` beserta lisensi OFL. Font hanya diunduh saat tombol ekspor PDF diklik.
+- [ ] `feat(chat): render a conversation as a PDF`. Dibuat di browser dengan pdf-lib, dimuat dinamis saat dibutuhkan. A4, judul dan tanggal, blok Pertanyaan dan Jawaban, Markdown jawaban dibaca dengan `remark` (judul, tebal, daftar, kutipan, tabel, kode), chip `[hlm. N]` berwarna brand, bagian "Sumber" berisi kutipan per halaman, dan nomor halaman di kaki setiap lembar.
+- [ ] `feat(chat): download the conversation as PDF or Markdown`. Tombol unduh di header chat membuka menu: "PDF dengan kutipan sumber" dan "Markdown (.md)". Ada status memuat saat PDF dibuat dan pesan kalau gagal. Untuk chat dengan beberapa dokumen, label `dok. N` di bagian Sumber diberi nama file-nya.
+
 ## Catatan teknis
 
 ### Alur upload
