@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, Loader, MessageSquareQuote, Minus, Plus, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader, MessageSquareQuote, Minus, Plus, ScanText, Search, TextQuote, X } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
-import { citationMarks, itemSegments, type CitationMarks } from "@/lib/cite-highlight";
+import { citationMarks, citationPreview, itemSegments, type CitationMarks } from "@/lib/cite-highlight";
 import { MIN_SEARCH_CHARS, usePdfSearch } from "./usePdfSearch";
 
 // Must be set in the module that renders react-pdf components.
@@ -154,18 +154,20 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
   const passageText = highlight ? normalize(highlight.passages.join(" ")) : "";
 
   // Reads the cited page's text once per click and works out which text items to mark.
-  const [marks, setMarks] = useState<(CitationMarks & { nonce: number }) | null>(null);
+  // hasText is false for a scanned page: an image with no text layer to mark.
+  const [marks, setMarks] = useState<(CitationMarks & { nonce: number; hasText: boolean }) | null>(null);
   useEffect(() => {
     if (!pdf || !highlight) return;
     let live = true;
-    const none = { nonce: highlight.nonce, strong: [], context: [] };
+    const none = { nonce: highlight.nonce, strong: [], context: [], hasText: true };
     pdf
       .getPage(Math.min(highlight.page, pdf.numPages))
       .then((page) => page.getTextContent())
       .then((content) => {
         // Same item order as react-pdf's text layer, so indexes line up with itemIndex below.
         const items = content.items.map((item) => ("str" in item ? { str: item.str, hasEOL: item.hasEOL } : { str: "" }));
-        if (live) setMarks({ nonce: highlight.nonce, ...citationMarks(items, highlight.passages, highlight.claim) });
+        const hasText = items.some((item) => item.str.trim());
+        if (live) setMarks({ nonce: highlight.nonce, hasText, ...citationMarks(items, highlight.passages, highlight.claim) });
       })
       .catch(() => live && setMarks(none));
     return () => {
@@ -174,6 +176,12 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
   }, [pdf, highlight]);
   const ready = highlight && marks?.nonce === highlight.nonce ? marks : null;
   const located = !!ready && (ready.strong.length > 0 || ready.context.length > 0);
+
+  // When nothing could be marked, the cited sentence is shown above the pages instead, so the
+  // reader still sees what the answer relied on. Closing it hides it until the next citation.
+  const [dismissed, setDismissed] = useState<number | null>(null);
+  const showNotice = !!ready && !located && dismissed !== highlight?.nonce;
+  const noticeQuote = showNotice && highlight ? citationPreview(highlight.passages, highlight.claim) : null;
 
   // Returned as HTML, so the PDF's own text is escaped first.
   const renderHighlighted = useCallback(
@@ -354,6 +362,28 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
           <p role="status" className="w-full text-[11px] text-ink-2">
             {searchStatus}
           </p>
+        </div>
+      )}
+
+      {showNotice && highlight && ready && (
+        <div role="status" className="flex items-start gap-2.5 border-b border-brand-line bg-brand-soft py-2 pr-1 pl-3 text-xs sm:pl-4">
+          {ready.hasText ? <TextQuote className="mt-0.5 size-4 shrink-0 text-brand-ink" aria-hidden="true" /> : <ScanText className="mt-0.5 size-4 shrink-0 text-brand-ink" aria-hidden="true" />}
+          <div className="min-w-0 flex-1 py-0.5">
+            <p className="font-semibold text-ink">
+              {ready.hasText
+                ? `Kalimat yang dirujuk tidak ditemukan persis di hal. ${Math.min(highlight.page, numPages || highlight.page)}.`
+                : `Hal. ${Math.min(highlight.page, numPages || highlight.page)} berupa gambar hasil scan, jadi kalimatnya tidak bisa disorot.`}
+            </p>
+            {noticeQuote && (
+              <p className="mt-1 leading-relaxed text-ink-2">
+                {noticeQuote.matched ? "Kalimat sumber: " : "Awal potongan sumber: "}
+                <q className="text-ink">{noticeQuote.text}</q>
+              </p>
+            )}
+          </div>
+          <button type="button" onClick={() => setDismissed(highlight.nonce)} aria-label="Tutup catatan rujukan" className={zoomButton}>
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
       )}
 
