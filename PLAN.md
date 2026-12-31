@@ -356,6 +356,13 @@ Unduhan Markdown hanya menyimpan tanda `[hlm. N]`, jadi pembaca file tidak tahu 
 - [x] `feat(chat): render a conversation as a PDF`. Dibuat di browser dengan pdf-lib, dimuat dinamis saat dibutuhkan. A4, judul dan tanggal, blok Pertanyaan dan Jawaban, Markdown jawaban dibaca dengan `remark` (judul, tebal, daftar, kutipan, tabel, kode), chip `[hlm. N]` berwarna brand, bagian "Sumber" berisi kutipan per halaman, dan nomor halaman di kaki setiap lembar.
 - [x] `feat(chat): download the conversation as PDF or Markdown`. Tombol unduh di header chat membuka menu: "PDF dengan kutipan sumber" dan "Markdown (.md)". Ada status memuat saat PDF dibuat dan pesan kalau gagal. Untuk chat dengan beberapa dokumen, label `dok. N` di bagian Sumber diberi nama file-nya.
 
+### 9O. Sorotan rujukan di PDF dua kolom dan hasil scan (31 Desember 2026)
+
+Diuji dengan tiga PDF yang diproses lewat LlamaParse dan chunker yang sama dengan aplikasi, lalu setiap kalimat dicocokkan ke lapisan teks pdf.js: halaman dua kolom rata kanan-kiri buatan Chrome, dua halaman makalah LaTeX dua kolom dari arXiv, dan salinan hasil scan (gambar saja). Urutan kolom tidak bermasalah: sorotan kuat tepat di kalimatnya untuk 27 dari 27 kalimat di halaman Chrome dan 77 dari 86 di makalah LaTeX. Sisa yang meleset di makalah itu hampir semuanya angka grafik yang ikut terbaca sebagai teks, bukan kalimat. Satu penyebab kecil yang bisa diperbaiki: LaTeX memenggal kata di akhir baris ("learn-" lalu "ing"), dan potongan itu tidak cocok dengan "learning" di teks hasil parse. Halaman scan tidak punya lapisan teks sama sekali, jadi tidak ada yang disorot dan viewer hanya melompat ke halaman itu tanpa penjelasan.
+
+- [x] `fix(chat): highlight words hyphenated across lines`. Saat membaca teks halaman, potongan kata yang diakhiri tanda hubung di ujung baris (atau tanda hubung lunak) digabung dengan potongan di baris berikutnya, jadi "learn-" dan "ing" dicocokkan sebagai "learning". Makalah LaTeX naik dari 77 ke 78 kalimat tepat, halaman Chrome tetap 27 dari 27.
+- [ ] `feat(chat): show the cited sentence when the page cannot be highlighted`. Kalau tidak ada yang bisa disorot, viewer menampilkan catatan di atas halaman berisi kalimat sumber yang dirujuk (pilihan yang sama dengan tooltip) dan alasannya: halaman berupa gambar hasil scan, atau teksnya tidak ditemukan persis. Catatan bisa ditutup dan diganti saat rujukan lain diklik.
+
 ## Catatan teknis
 
 ### Alur upload

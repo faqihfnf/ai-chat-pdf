@@ -108,6 +108,9 @@ type PageWord = { word: string; from: TextPoint; to: TextPoint };
 /** A page's text items, and its words in reading order with where each starts and ends. */
 export type PageText = { items: PageTextItem[]; words: PageWord[] };
 
+// A hyphen (or soft hyphen) and then a line break, between the two halves of a word.
+const HYPHEN_BREAK = /^[-\u00ad\u2010\u2011]\s*\n\s*$/;
+
 export function pageText(items: PageTextItem[]): PageText {
   let text = "";
   // For every character of the normalized text: the item and original character range it came from.
@@ -127,11 +130,20 @@ export function pageText(items: PageTextItem[]): PageText {
     }
   });
   const words: PageWord[] = [];
+  let previousEnd = -1;
   for (const match of text.matchAll(/[\p{L}\p{N}\p{M}]+/gu)) {
     const word = match[0].replace(/\p{M}/gu, "");
     const first = owner[match.index];
     const last = owner[match.index + match[0].length - 1];
-    if (word) words.push({ word, from: { item: first.item, char: first.char }, to: { item: last.item, char: last.end } });
+    if (!word) continue;
+    const to = { item: last.item, char: last.end };
+    const previous = words[words.length - 1];
+    // A word hyphenated at the end of a line ("learn-" then "ing") is one word in the parsed text.
+    if (previous && HYPHEN_BREAK.test(text.slice(previousEnd, match.index))) {
+      previous.word += word;
+      previous.to = to;
+    } else words.push({ word, from: { item: first.item, char: first.char }, to });
+    previousEnd = match.index + match[0].length;
   }
   return { items, words };
 }
