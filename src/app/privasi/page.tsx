@@ -90,7 +90,7 @@ export default function PrivacyPage() {
             <strong>Hapus riwayat</strong> di panel chat menghapus semua pertanyaan dan jawaban satu dokumen, dokumennya tetap tersimpan.
           </li>
           <li>
-            Untuk menghapus akun beserta seluruh datanya, kirim email ke <ContactEmail /> dari alamat email akunmu.
+            <strong>Hapus akun</strong> di menu akun (klik namamu di pojok kanan atas) menghapus akun beserta semua dokumen, file PDF, riwayat chat, dan sesi login. Demi keamanan, tombol ini hanya berlaku dalam 24 jam setelah kamu masuk; kalau lebih lama, kamu diminta masuk ulang dulu. Kalau ada kendala, kirim email ke <ContactEmail /> dari alamat email akunmu.
           </li>
         </ul>
         <p>Cache di LlamaParse dan file di iLovePDF dihapus oleh layanan itu sendiri sesuai waktu di atas.</p>
