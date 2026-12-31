@@ -364,6 +364,15 @@ Diuji dengan tiga PDF yang diproses lewat LlamaParse dan chunker yang sama denga
 - [x] `feat(chat): show the cited sentence when the page cannot be highlighted`. Kalau tidak ada yang bisa disorot, viewer menampilkan catatan di atas halaman berisi kalimat sumber yang dirujuk (pilihan yang sama dengan tooltip) dan alasannya: halaman berupa gambar hasil scan, atau teksnya tidak ditemukan persis. Catatan bisa ditutup dan diganti saat rujukan lain diklik.
 - [x] `fix(chat): stop marking scattered words when a citation is not located`. Ditemukan saat uji browser: kalau kalimatnya tidak ketemu, cara lama menandai setiap potongan teks yang ada di dalam potongan sumber. Di PDF yang menaruh setiap kata sebagai potongan sendiri, kata umum seperti "sampah" dan "bank" ikut berwarna di seluruh halaman. Sekarang hanya potongan minimal empat kata yang ditandai, dan catatan di atas halaman menjelaskan sisanya.
 
+### 9P. Sorotan rujukan di halaman hasil scan (31 Desember 2026)
+
+Halaman scan tidak punya lapisan teks, jadi pdf.js tidak punya teks untuk diwarnai. LlamaParse bisa mengembalikan posisi setiap kata hasil OCR (`output_options.granular_bboxes`, berupa file JSONL terpisah). Sudah dicoba dengan tier `cost_effective` yang dipakai aplikasi: halaman scan dua kolom selesai dalam 7 detik dengan 374 kata dan file sekitar 40 KB per halaman, dan tabel hasil scan juga punya posisi per sel. Posisi kata disimpan saat dokumen diproses, lalu viewer menjalankan pencocokan kalimat yang sama (`citationMarks`) di atas daftar kata itu dan menggambar kotak sorotan di atas gambar halaman.
+
+- [x] `feat(db): store word positions for each page`. Tabel `page_words` (dokumen, nomor halaman, daftar kata). Setiap kata disimpan ringkas: teks dan kotak dalam per seribu lebar dan tinggi halaman, jadi tidak bergantung pada ukuran tampilan. Terhapus bersama dokumennya.
+- [ ] `feat(ingest): save word positions from LlamaParse`. Job parse meminta `granular_bboxes: ["word"]`. Setelah potongan teks tersimpan, file JSONL-nya dibaca (teks, judul, dan sel tabel, sesuai urutan baca) dan disimpan per halaman. Kalau langkah ini gagal, dokumen tetap siap dipakai; hanya sorotan di halaman scan yang tidak ada.
+- [ ] `feat(api): serve the word positions of a page`. `GET /api/chat/[id]/pages/[page]/words`, hanya untuk pemilik dokumen. Dokumen lama yang belum punya data mendapat daftar kosong.
+- [ ] `feat(chat): highlight citations on scanned pages`. Kalau halaman yang dirujuk tidak punya lapisan teks, viewer mengambil posisi kata, mencari kalimatnya dengan `citationMarks`, dan menggambar kotak sorotan (kuat untuk kalimat yang cocok, tipis untuk sisa potongan) per baris. Catatan "berupa gambar hasil scan" hanya muncul kalau posisi kata tidak tersedia, misalnya untuk dokumen yang diunggah sebelum fitur ini.
+
 ## Catatan teknis
 
 ### Alur upload
