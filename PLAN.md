@@ -341,7 +341,7 @@ Ganti nama dokumen:
 
 Pratinjau rujukan:
 
-- [ ] `feat(ui): add the tooltip component`. Komponen shadcn `tooltip` di atas `@radix-ui/react-tooltip`.
+- [x] `feat(ui): add the tooltip component`. Komponen shadcn `tooltip` di atas `@radix-ui/react-tooltip`.
 - [ ] `feat(chat): preview the cited sentence on hover`. Arahkan kursor atau fokus keyboard ke chip `[hlm. N]` untuk melihat kalimat sumber yang paling cocok (memakai `bestSentences` yang sama dengan sorotan di viewer), atau awal potongan sumber kalau tidak ada yang cocok. Klik tetap membuka viewer. Di layar sentuh tooltip tidak muncul, karena ketukan langsung membuka viewer.
 
 ## Catatan teknis
