@@ -309,6 +309,13 @@ Sekarang klik rujukan mewarnai seluruh potongan sumber (sampai 1.500 karakter, s
 - [x] `feat(seo): add sitemap.xml`. Halaman utama, direktori tools, halaman tiap tool dari `TOOLS`, Kebijakan Privasi, dan Ketentuan. Tanpa `lastModified`, karena tidak ada tanggal ubah yang nyata.
 - [x] `feat(seo): add the open graph image`. Gambar 1200×630 dengan logo, judul halaman utama, dan potongan halaman PDF yang kalimatnya disorot, supaya link yang dibagikan ke WhatsApp dan media sosial punya thumbnail. Sekalian `metadataBase`, `og:site_name`, `og:locale`, kartu besar Twitter, dan deskripsi bawaan dalam bahasa Indonesia.
 
+### 9K. Menu akun (31 Desember 2026)
+
+Menu akun sekarang berupa popover dengan tombol outline "Keluar" selebar penuh, jadi aksi yang paling jarang dipakai justru paling menonjol. Menu juga tidak bisa dijelajahi dengan tombol panah.
+
+- [x] `feat(ui): add the dropdown menu component`. Komponen shadcn `dropdown-menu` di atas `@radix-ui/react-dropdown-menu`, dengan gaya yang sama dengan popover.
+- [ ] `feat(layout): show quota in the account menu`. Foto Google (atau inisial), nama, email, kuota pertanyaan 24 jam dan kuota dokumen dari data yang sama dengan sidebar chat, lalu "Keluar" sebagai baris terakhir berwarna merah. Data kuota baru diambil saat menu dibuka. Tanpa dialog konfirmasi.
+
 ## Catatan teknis
 
 ### Alur upload
