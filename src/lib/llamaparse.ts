@@ -9,7 +9,8 @@ export { MAX_PARSE_PAGES };
 const API_URL = "https://api.cloud.llamaindex.ai/api/v2/parse";
 // cost_effective handles text PDFs and OCR for scans; agentic is pricier but better on complex tables.
 
-export type ParseJob = { status: "pending" } | { status: "completed"; pages: ParsedPage[] } | { status: "failed"; error: string };
+/** groundedUrl: the file with every word's position (granular_bboxes), when LlamaParse made one. */
+export type ParseJob = { status: "pending" } | { status: "completed"; pages: ParsedPage[]; groundedUrl?: string } | { status: "failed"; error: string };
 
 function headers() {
   return { Authorization: `Bearer ${env.LLAMA_CLOUD_API_KEY}`, "Content-Type": "application/json" };
@@ -31,7 +32,11 @@ export async function startParseJob(sourceUrl: string) {
       version: "latest",
       page_ranges: { max_pages: MAX_PARSE_PAGES },
       // Pipe tables keep rows on separate lines, which the chunker splits cleanly.
-      output_options: { markdown: { tables: { output_tables_as_markdown: true, compact_markdown_tables: true } } },
+      output_options: {
+        markdown: { tables: { output_tables_as_markdown: true, compact_markdown_tables: true } },
+        // Where each word is on the page, so citations can be highlighted on scanned pages.
+        granular_bboxes: ["word"],
+      },
     }),
   });
   if (!res.ok) throw new Error(await readError(res));
@@ -42,6 +47,7 @@ export async function startParseJob(sourceUrl: string) {
 
 type JobResponse = {
   job?: { status?: string; error_message?: string | null };
+  result_content_metadata?: { grounded_items?: { exists?: boolean; presigned_url?: string } | null } | null;
   markdown?: { pages?: { page_number: number; markdown?: string; success?: boolean }[] };
 };
 
@@ -56,7 +62,8 @@ export async function getParseJob(jobId: string): Promise<ParseJob> {
       .filter((page) => page.success !== false && page.markdown?.trim())
       .map((page) => ({ pageNumber: page.page_number, markdown: page.markdown as string }));
     if (pages.length === 0) return { status: "failed", error: "No readable text was found in this PDF." };
-    return { status: "completed", pages };
+    const grounded = body.result_content_metadata?.grounded_items;
+    return { status: "completed", pages, groundedUrl: grounded?.exists === false ? undefined : grounded?.presigned_url };
   }
   if (status === "FAILED" || status === "CANCELLED") {
     return { status: "failed", error: body.job?.error_message || `Parse job ${status.toLowerCase()}` };

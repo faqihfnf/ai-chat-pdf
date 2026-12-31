@@ -9,6 +9,7 @@ import PdfViewer, { type ViewerQuote, type ViewerTarget } from "@/components/pdf
 import { useChatStatus } from "@/hooks/useChatStatus";
 import { useLinkedDocuments } from "@/hooks/useLinkedDocuments";
 import { documentIdOf, passagesOnPage, type CitationSource } from "@/lib/citations";
+import type { PageWord } from "@/lib/page-words";
 import type { PublicChat } from "@/lib/public-chat";
 import { cn } from "@/lib/utils";
 import ChatPanel from "./ChatPanel";
@@ -74,6 +75,14 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
     },
     [viewingMain, viewingName]
   );
+
+  // OCR word positions of a page of the document in the viewer, for highlighting on scans.
+  const loadWords = useCallback(async (page: number): Promise<PageWord[]> => {
+    const res = await fetch(`/api/chat/${viewingId}/pages/${page}/words`);
+    if (!res.ok) return [];
+    const body = (await res.json()) as { words?: PageWord[] };
+    return body.words ?? [];
+  }, [viewingId]);
 
   function showDocument(id: string) {
     setViewingId(id);
@@ -142,6 +151,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
               key={viewingId}
               url={viewing.data.fileUrl}
               target={target}
+              loadWords={loadWords}
               onAsk={ingestion.status === "ready" ? askAbout : undefined}
               toolbarStart={
                 <>

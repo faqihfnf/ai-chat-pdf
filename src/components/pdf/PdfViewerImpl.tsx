@@ -6,6 +6,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import { citationMarks, citationPreview, itemSegments, type CitationMarks } from "@/lib/cite-highlight";
+import { wordBoxes, type PageWord, type WordBox } from "@/lib/page-words";
 import { MIN_SEARCH_CHARS, usePdfSearch } from "./usePdfSearch";
 
 // Must be set in the module that renders react-pdf components.
@@ -26,6 +27,11 @@ export type PdfViewerProps = {
   /** When set, selecting text shows a "Tanyakan ini" button that hands the selection over. */
   onAsk?: (quote: ViewerQuote) => void;
   onPageCount?: (count: number) => void;
+  /**
+   * Where each word sits on a page, from the OCR at upload. Used for pages with no text layer
+   * (scans), whose citations are highlighted with boxes drawn over the page image instead.
+   */
+  loadWords?: (page: number) => Promise<PageWord[]>;
   /** Rendered at the start and end of the toolbar (sidebar toggle, file name, delete). */
   toolbarStart?: ReactNode;
   toolbarEnd?: ReactNode;
@@ -70,7 +76,7 @@ async function readPageRatios(pdf: PDFDocumentProxy) {
   );
 }
 
-export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbarStart, toolbarEnd }: PdfViewerProps) {
+export default function PdfViewerImpl({ url, target, onAsk, onPageCount, loadWords, toolbarStart, toolbarEnd }: PdfViewerProps) {
   const [ratios, setRatios] = useState<number[]>([]);
   const numPages = ratios.length;
   const [zoom, setZoom] = useState(100);
@@ -157,26 +163,37 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
   const passageText = highlight ? normalize(highlight.passages.join(" ")) : "";
 
   // Reads the cited page's text once per click and works out which text items to mark.
-  // hasText is false for a scanned page: an image with no text layer to mark.
-  const [marks, setMarks] = useState<(CitationMarks & { nonce: number; hasText: boolean }) | null>(null);
+  // hasText is false for a scanned page: an image with no text layer to mark. Its citation is
+  // found among the OCR words instead, and boxes holds the rectangles to draw over the image.
+  type Marks = CitationMarks & { nonce: number; hasText: boolean; boxes?: { strong: WordBox[]; context: WordBox[] } };
+  const [marks, setMarks] = useState<Marks | null>(null);
   useEffect(() => {
     if (!pdf || !highlight) return;
     let live = true;
+    const page = Math.min(highlight.page, pdf.numPages);
     const none = { nonce: highlight.nonce, strong: [], context: [], hasText: true };
     pdf
-      .getPage(Math.min(highlight.page, pdf.numPages))
-      .then((page) => page.getTextContent())
-      .then((content) => {
+      .getPage(page)
+      .then((pdfPage) => pdfPage.getTextContent())
+      .then(async (content): Promise<Marks> => {
         // Same item order as react-pdf's text layer, so indexes line up with itemIndex below.
         const items = content.items.map((item) => ("str" in item ? { str: item.str, hasEOL: item.hasEOL } : { str: "" }));
-        const hasText = items.some((item) => item.str.trim());
-        if (live) setMarks({ nonce: highlight.nonce, hasText, ...citationMarks(items, highlight.passages, highlight.claim) });
+        if (items.some((item) => item.str.trim()) || !loadWords) return { nonce: highlight.nonce, hasText: true, ...citationMarks(items, highlight.passages, highlight.claim) };
+        const words = await loadWords(page).catch(() => []);
+        // Every word ends its own item, so neighbouring words never run together.
+        const found = citationMarks(
+          words.map(([str]) => ({ str, hasEOL: true })),
+          highlight.passages,
+          highlight.claim
+        );
+        return { nonce: highlight.nonce, hasText: false, ...found, boxes: { strong: wordBoxes(words, found.strong), context: wordBoxes(words, found.context) } };
       })
+      .then((next) => live && setMarks(next))
       .catch(() => live && setMarks(none));
     return () => {
       live = false;
     };
-  }, [pdf, highlight]);
+  }, [pdf, highlight, loadWords]);
   const ready = highlight && marks?.nonce === highlight.nonce ? marks : null;
   const located = !!ready && (ready.strong.length > 0 || ready.context.length > 0);
 
@@ -439,6 +456,7 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
                   className="relative shrink-0 overflow-hidden bg-white shadow-sm ring-1 ring-line"
                   style={size}
                 >
+                  {ready?.boxes && highlight?.page === page && <ScanHighlight boxes={ready.boxes} />}
                   {mounted.has(page) && (
                     <Page
                       pageNumber={page}
@@ -467,6 +485,23 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+const boxStyle = ({ x, y, w, h }: WordBox) => ({ left: `${x / 10}%`, top: `${y / 10}%`, width: `${w / 10}%`, height: `${h / 10}%` });
+
+// Citation highlight over a scanned page, from OCR word positions: the passage faintly, the
+// matching sentence strongly. Drawn above the page image and ignored by the pointer.
+function ScanHighlight({ boxes }: { boxes: { strong: WordBox[]; context: WordBox[] } }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]">
+      {boxes.context.map((box, index) => (
+        <span key={`c${index}`} className="pdf-cite-box pdf-cite-box-context" style={boxStyle(box)} />
+      ))}
+      {boxes.strong.map((box, index) => (
+        <span key={`s${index}`} className="pdf-cite-box" style={boxStyle(box)} />
+      ))}
     </div>
   );
 }
