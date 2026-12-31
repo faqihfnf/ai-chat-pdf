@@ -71,7 +71,9 @@ export default function UserMenu({ name, email, image }: Props) {
 
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
+      {/* Not modal: a modal menu locks the page, and the delete dialog it opens would restore
+          that lock on close, leaving every click blocked. */}
+      <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
