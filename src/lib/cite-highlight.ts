@@ -81,6 +81,28 @@ export function bestSentences(passages: string[], claim: string) {
   return scored.filter((entry, index) => index === 0 || (index === 1 && entry.score >= scored[0].score * 0.85)).map((entry) => entry.sentence);
 }
 
+const PREVIEW_LENGTH = 260;
+
+function clip(text: string) {
+  if (text.length <= PREVIEW_LENGTH) return text;
+  const cut = text.slice(0, PREVIEW_LENGTH);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > PREVIEW_LENGTH * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:]+$/, "")}…`;
+}
+
+/**
+ * What a citation chip shows on hover: the source sentences that best match the answer around
+ * the chip (the same pick the viewer highlights), or the start of the first passage when none
+ * match. Null when the answer kept no passages for that page.
+ */
+export function citationPreview(passages: string[], claim: string | undefined): { text: string; matched: boolean } | null {
+  if (passages.length === 0) return null;
+  const best = claim ? bestSentences(passages, claim) : [];
+  if (best.length > 0) return { text: clip(best.join(" ")), matched: true };
+  const opening = splitSentences(passages[0]).join(" ") || passages[0].replace(/\s+/g, " ").trim();
+  return opening ? { text: clip(opening), matched: false } : null;
+}
+
 type PageWord = { word: string; from: TextPoint; to: TextPoint };
 /** A page's text items, and its words in reading order with where each starts and ends. */
 export type PageText = { items: PageTextItem[]; words: PageWord[] };
