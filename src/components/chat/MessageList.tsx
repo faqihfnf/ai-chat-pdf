@@ -78,7 +78,7 @@ export default function MessageList({ messages, isSending, streamingId, onCite, 
             ) : (
               <div key={message.id} className="max-w-full text-ink">
                 <AssistantLabel />
-                <MarkdownMessage content={message.content} onCite={onCite && ((page, document, claim) => onCite(page, message.sources ?? [], document, claim))} />
+                <MarkdownMessage content={message.content} sources={message.sources} onCite={onCite && ((page, document, claim) => onCite(page, message.sources ?? [], document, claim))} />
                 {message.id !== streamingId && message.content.trim() && (
                   <div className="mt-1.5 flex items-center gap-1">
                     <CopyButton text={message.content} />

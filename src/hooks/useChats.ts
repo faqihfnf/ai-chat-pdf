@@ -39,3 +39,33 @@ export function useDeleteChat() {
     onError: () => toast.error("Dokumen gagal dihapus. Coba lagi."),
   });
 }
+
+/**
+ * Renames a document. The new name is written into the cached lists instead of refetching
+ * them: a refetch of ["chats", id] would hand out a new signed URL and reload the PDF viewer.
+ */
+export function useRenameChat() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, fileName }: { id: string; fileName: string }): Promise<PublicChat> => {
+      const res = await fetch(`/api/chat/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.message ?? "Nama dokumen gagal diubah.");
+      return body;
+    },
+    onSuccess: (renamed) => {
+      const rename = <T extends { id: string; fileName: string }>(chat: T): T => (chat.id === renamed.id ? { ...chat, fileName: renamed.fileName } : chat);
+      queryClient.setQueryData<PublicChat[]>(["chats"], (list) => list?.map(rename));
+      queryClient.setQueryData<PublicChat>(["chats", renamed.id], (chat) => (chat ? rename(chat) : chat));
+      // Other chats that link this document show its name too.
+      queryClient.invalidateQueries({ queryKey: ["linked"] });
+      toast.success("Nama dokumen diubah.");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}

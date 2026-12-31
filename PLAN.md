@@ -324,6 +324,27 @@ Mulai bagian ini, pekerjaan masuk lewat pull request, tidak lagi langsung ke `ma
 - [x] `feat(app): add a branded 404 page`. `app/not-found.tsx` dengan chip `hlm. 404` bergaya chip rujukan, pesan dalam bahasa Indonesia, dan link ke Beranda dan Tools.
 - [x] `feat(app): add error pages with a retry button`. `app/error.tsx` untuk error di dalam halaman (navbar tetap ada) dan `app/global-error.tsx` untuk error di layout root. Keduanya punya tombol "Coba lagi" (`retry()`, API Next 16) dan menampilkan kode `digest` supaya bisa dicocokkan dengan log Vercel.
 
+### 9M. Hapus akun, ganti nama dokumen, pratinjau rujukan (31 Desember 2026)
+
+Ekspor percakapan tidak masuk bagian ini karena sudah ada sejak `feat(chat): download the conversation`: tombol unduh di header panel chat menghasilkan file Markdown lengkap dengan `[hlm. N]`.
+
+Hapus akun:
+
+- [x] `feat(auth): let users delete their account`. Aktifkan `deleteUser` Better Auth. Akun Google dan magic link tidak punya kata sandi, jadi penghapusan hanya boleh dari sesi yang dibuat dalam 24 jam terakhir (`freshAge` bawaan); sesi yang lebih lama diminta masuk ulang. `beforeDelete` menghapus semua dokumen beserta file PDF-nya di R2; sesi, akun, kuota, dan riwayat tool ikut terhapus lewat cascade.
+- [x] `feat(layout): add delete account to the account menu`. Item "Hapus akun…" di menu akun membuka dialog yang menjelaskan apa saja yang terhapus, meminta mengetik `HAPUS`, lalu menghapus akun dan kembali ke Beranda. Sesi yang terlalu lama mendapat pesan dan tombol "Masuk ulang".
+- [x] `fix(layout): keep the page clickable after the delete dialog closes`. Ditemukan saat uji browser: menu akun yang modal mengunci halaman, dan dialog yang dibukanya mengembalikan kunci itu saat ditutup, sehingga tidak ada yang bisa diklik. Menu akun dibuat non-modal.
+- [x] `docs(legal): describe self-service account deletion`. Kebijakan Privasi menyebut tombol "Hapus akun" di menu akun, bukan lagi email ke pengelola.
+
+Ganti nama dokumen:
+
+- [x] `feat(api): rename a document`. `PATCH /api/chat/[id]` dengan `{ fileName }`: wajib milik sendiri, dipangkas, 1 sampai 255 karakter, dan `.pdf` ditambahkan kalau belum ada.
+- [x] `feat(chat): rename documents from the sidebar and header`. Tombol pensil di daftar dokumen dan di header dokumen membuka dialog nama (tanpa `.pdf`). Nama baru ditulis langsung ke cache, karena memuat ulang data dokumen akan mengganti URL PDF dan membuat viewer memuat ulang.
+
+Pratinjau rujukan:
+
+- [x] `feat(ui): add the tooltip component`. Komponen shadcn `tooltip` di atas `@radix-ui/react-tooltip`.
+- [x] `feat(chat): preview the cited sentence on hover`. Arahkan kursor atau fokus keyboard ke chip `[hlm. N]` untuk melihat kalimat sumber yang paling cocok (memakai `bestSentences` yang sama dengan sorotan di viewer), atau awal potongan sumber kalau tidak ada yang cocok. Klik tetap membuka viewer. Di layar sentuh tooltip tidak muncul, karena ketukan langsung membuka viewer.
+
 ## Catatan teknis
 
 ### Alur upload

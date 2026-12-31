@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Loader, MessageSquare, Trash2 } from "lucide-react";
+import { FileText, Loader, MessageSquare, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import PdfViewer, { type ViewerQuote, type ViewerTarget } from "@/components/pdf/PdfViewer";
 import { useChatStatus } from "@/hooks/useChatStatus";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import ChatPanel from "./ChatPanel";
 import { SidebarToggle } from "./ChatShell";
 import DeleteDocumentDialog from "./DeleteDocumentDialog";
+import RenameDocumentDialog from "./RenameDocumentDialog";
 
 // Each fetch signs a new 15-minute URL; refetching on every focus would reload the viewer.
 const PREVIEW_URL_STALE_MS = 10 * 60 * 1000;
@@ -40,6 +41,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
   const [tab, setTab] = useState<Tab>("chat");
   const [target, setTarget] = useState<ViewerTarget | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [quote, setQuote] = useState<(ViewerQuote & { fileName?: string; nonce: number }) | null>(null);
   // The document in the viewer: the chat's own, or a linked one opened from a citation.
   const [viewingId, setViewingId] = useState(chatId);
@@ -170,16 +172,26 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
                 </>
               }
               toolbarEnd={
-                // Linked documents are deleted from their own chat, not from here.
+                // Linked documents are renamed and deleted from their own chat, not from here.
                 viewingMain && (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(true)}
-                    aria-label={`Hapus ${fileName}`}
-                    className="flex size-11 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger sm:size-9"
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setRenaming(true)}
+                      aria-label={`Ganti nama ${fileName}`}
+                      className="flex size-11 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-subtle hover:text-ink sm:size-9"
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(true)}
+                      aria-label={`Hapus ${fileName}`}
+                      className="flex size-11 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger sm:size-9"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  </>
                 )
               }
             />
@@ -194,6 +206,7 @@ export default function DocumentWorkspace({ chatId }: { chatId: string }) {
       </div>
 
       <DeleteDocumentDialog chat={confirmDelete && chat.data ? chat.data : null} onClose={() => setConfirmDelete(false)} />
+      <RenameDocumentDialog chat={renaming && chat.data ? chat.data : null} onClose={() => setRenaming(false)} />
     </div>
   );
 }
