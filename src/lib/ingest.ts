@@ -1,8 +1,9 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { chats, type Chat } from "@/db/schema";
+import { chats, pageWords, type Chat } from "@/db/schema";
 import { getParseJob, startParseJob } from "@/lib/llamaparse";
+import { readGroundedFile } from "@/lib/page-words";
 import { createDownloadUrl } from "@/lib/r2";
 import { chunkPages } from "@/lib/rag/chunk";
 import { storeChunks } from "@/lib/rag/embed";
@@ -14,6 +15,20 @@ const FAILED_MESSAGE = "Pedeef tidak bisa membaca PDF ini.";
 async function markFailed(chatId: string, errorMessage: string) {
   const [chat] = await db.update(chats).set({ status: "failed", errorMessage, parseJobId: null, updatedAt: new Date() }).where(eq(chats.id, chatId)).returning();
   return chat;
+}
+
+// Rows per insert: a page's words are about 10 KB of JSON.
+const PAGE_WORDS_BATCH = 10;
+
+// Stores where every word sits on each page, for highlighting citations on scanned pages.
+async function savePageWords(chatId: string, groundedUrl: string) {
+  const res = await fetch(groundedUrl, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Grounded items HTTP ${res.status}`);
+  const pages = readGroundedFile(await res.text());
+  await db.delete(pageWords).where(eq(pageWords.chatId, chatId));
+  for (let start = 0; start < pages.length; start += PAGE_WORDS_BATCH) {
+    await db.insert(pageWords).values(pages.slice(start, start + PAGE_WORDS_BATCH).map(({ pageNumber, words }) => ({ chatId, pageNumber, words })));
+  }
 }
 
 // Hands the stored PDF to LlamaParse and records the job on the chat.
@@ -62,6 +77,8 @@ export async function advanceIngestion(chat: Chat): Promise<Chat> {
     const chunks = chunkPages(job.pages);
     if (chunks.length === 0) return markFailed(chat.id, "Tidak ada teks yang bisa dibaca di PDF ini.");
     await storeChunks(chat.id, chunks);
+    // Optional: without word positions, scanned pages only lose their highlight.
+    if (job.groundedUrl) await savePageWords(chat.id, job.groundedUrl).catch((error) => console.error(`Chat ${chat.id}: word positions not saved`, error));
     const [ready] = await db
       .update(chats)
       .set({ status: "ready", pageCount: job.pages.length, errorMessage: null, updatedAt: new Date() })
