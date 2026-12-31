@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils";
 type Usage = { questionsUsed: number; questionsMax: number };
 
 /** Questions asked in the last 24 hours. Refreshed after every answer (see ChatPanel). */
-export function useUsage() {
+export function useUsage({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ["usage"],
+    enabled,
     queryFn: async (): Promise<Usage> => {
       const res = await fetch("/api/usage");
       if (!res.ok) throw new Error("Kuota gagal dimuat");
@@ -18,7 +19,7 @@ export function useUsage() {
   });
 }
 
-function Meter({ label, hint, used, max }: { label: string; hint?: string; used: number; max: number }) {
+export function QuotaMeter({ label, hint, used, max }: { label: string; hint?: string; used: number; max: number }) {
   const full = used >= max;
   return (
     <div>
@@ -44,11 +45,11 @@ export default function QuotaPanel({ used, loading }: { used: number; loading: b
   const usage = useUsage();
   return (
     <div className="space-y-3 rounded-xl border border-line bg-canvas p-3">
-      {loading ? <Placeholder /> : <Meter label="Kuota Dokumen" used={used} max={MAX_DOCUMENTS_PER_USER} />}
+      {loading ? <Placeholder /> : <QuotaMeter label="Kuota Dokumen" used={used} max={MAX_DOCUMENTS_PER_USER} />}
       {usage.isLoading ? (
         <Placeholder />
       ) : usage.data ? (
-        <Meter label="Pertanyaan" hint="(24 jam)" used={usage.data.questionsUsed} max={usage.data.questionsMax} />
+        <QuotaMeter label="Pertanyaan" hint="(24 jam)" used={usage.data.questionsUsed} max={usage.data.questionsMax} />
       ) : (
         <p className="text-[11px] text-ink-3">Kuota pertanyaan gagal dimuat.</p>
       )}

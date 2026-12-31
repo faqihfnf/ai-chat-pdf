@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import type { PublicChat } from "@/lib/public-chat";
 
 /** The signed-in user's documents, newest first. Shared by the sidebar, the quota and the empty state. */
-export function useChats() {
+export function useChats({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ["chats"],
+    enabled,
     queryFn: async (): Promise<PublicChat[]> => {
       const res = await fetch("/api/chat");
       if (!res.ok) throw new Error("Daftar dokumen gagal dimuat");

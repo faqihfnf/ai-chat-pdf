@@ -46,7 +46,7 @@ export default function Navbar() {
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ModeToggle />
           {session ? (
-            <UserMenu name={session.user.name} email={session.user.email} />
+            <UserMenu name={session.user.name} email={session.user.email} image={session.user.image} />
           ) : (
             <Link
               href={pathname === "/sign-in" ? "/sign-in" : `/sign-in?callbackURL=${encodeURIComponent(pathname)}`}
