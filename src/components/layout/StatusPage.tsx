@@ -12,7 +12,7 @@ type Props = {
 /** Full-width message for the 404 and error pages, on the same dotted canvas as the hero. */
 export default function StatusPage({ chip, title, children, actions }: Props) {
   return (
-    <section className="hero-dot-grid flex min-h-[calc(100dvh-3.5rem)] items-center justify-center border-b border-line px-4 py-16">
+    <section className="hero-dot-grid flex min-h-[calc(100dvh-3.5rem)] items-center justify-center px-4 py-16">
       <div className="relative z-10 w-full max-w-md text-center">
         {/* Same look as the [hlm. N] chips in chat answers. */}
         <span className="mb-5 inline-flex items-center rounded border border-brand-line bg-brand-soft px-2 py-0.5 font-mono text-sm font-semibold text-brand-ink">

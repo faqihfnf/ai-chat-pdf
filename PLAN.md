@@ -322,7 +322,7 @@ Mulai bagian ini, pekerjaan masuk lewat pull request, tidak lagi langsung ke `ma
 
 - [x] `ci: check types, lint and build on pull requests`. GitHub Actions menjalankan `tsc --noEmit`, `eslint` dan `next build` di setiap PR dan push ke `main`. Env diisi nilai tiruan yang lolos validasi `src/env.ts`, karena build tidak menghubungi layanan luar.
 - [x] `feat(app): add a branded 404 page`. `app/not-found.tsx` dengan chip `hlm. 404` bergaya chip rujukan, pesan dalam bahasa Indonesia, dan link ke Beranda dan Tools.
-- [ ] `feat(app): add error pages with a retry button`. `app/error.tsx` untuk error di dalam halaman (navbar tetap ada) dan `app/global-error.tsx` untuk error di layout root. Keduanya punya tombol "Coba lagi" (`retry()`, API Next 16) dan menampilkan kode `digest` supaya bisa dicocokkan dengan log Vercel.
+- [x] `feat(app): add error pages with a retry button`. `app/error.tsx` untuk error di dalam halaman (navbar tetap ada) dan `app/global-error.tsx` untuk error di layout root. Keduanya punya tombol "Coba lagi" (`retry()`, API Next 16) dan menampilkan kode `digest` supaya bisa dicocokkan dengan log Vercel.
 
 ## Catatan teknis
 
