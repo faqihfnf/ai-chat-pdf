@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { AlertCircle, Download, Loader, RotateCcw, Send, Square } from "lucide-react";
+import { AlertCircle, Loader, RotateCcw, Send, Square } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -19,10 +19,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { useLinkedDocuments } from "@/hooks/useLinkedDocuments";
-import { downloadBlob } from "@/hooks/useToolRun";
-import { conversationToMarkdown } from "@/lib/chat-export";
 import type { CitationSource, MessageMetadata } from "@/lib/citations";
 import type { PublicChat } from "@/lib/public-chat";
+import ExportMenu from "./ExportMenu";
 import LinkedDocuments from "./LinkedDocuments";
 import MessageList, { type ChatMessage } from "./MessageList";
 
@@ -130,20 +129,6 @@ function PanelHeader({ subtitle, action }: { subtitle: string; action?: React.Re
 
 // Icon-only: the header also holds the document picker, and the panel is 400 px wide.
 const headerAction = "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-subtle hover:text-ink disabled:opacity-40 sm:size-8";
-
-function DownloadButton({ fileName, messages, disabled }: { fileName: string; messages: ChatMessage[]; disabled: boolean }) {
-  function download() {
-    const markdown = conversationToMarkdown(fileName || "dokumen", messages);
-    const base = (fileName || "Pedeef").replace(/\.pdf$/i, "");
-    downloadBlob(new Blob([markdown], { type: "text/markdown;charset=utf-8" }), `${base}_percakapan.md`);
-  }
-
-  return (
-    <button type="button" onClick={download} disabled={disabled} className={headerAction} aria-label="Unduh percakapan sebagai Markdown" title="Unduh percakapan (.md)">
-      <Download className="size-3.5" aria-hidden="true" />
-    </button>
-  );
-}
 
 function ClearHistoryButton({ chatId, disabled, onCleared }: { chatId: string; disabled: boolean; onCleared: () => void }) {
   const [open, setOpen] = useState(false);
@@ -313,7 +298,7 @@ function Conversation({ chatId, fileName, status, errorMessage, onCite, quote, s
         action={
           <div className="flex items-center">
             <LinkedDocuments chatId={chatId} fileName={fileName} disabled={!isReady} />
-            <DownloadButton fileName={fileName} messages={chat.messages.map(toChatMessage)} disabled={isBusy || chat.messages.length === 0} />
+            <ExportMenu fileName={fileName} messages={chat.messages.map(toChatMessage)} disabled={isBusy || chat.messages.length === 0} className={headerAction} />
             <ClearHistoryButton
               chatId={chatId}
               disabled={isBusy || chat.messages.length === 0}

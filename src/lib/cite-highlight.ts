@@ -83,7 +83,8 @@ export function bestSentences(passages: string[], claim: string) {
 
 const PREVIEW_LENGTH = 260;
 
-function clip(text: string) {
+/** Shortens text to the preview length at a word boundary. */
+export function clipQuote(text: string) {
   if (text.length <= PREVIEW_LENGTH) return text;
   const cut = text.slice(0, PREVIEW_LENGTH);
   const space = cut.lastIndexOf(" ");
@@ -98,9 +99,9 @@ function clip(text: string) {
 export function citationPreview(passages: string[], claim: string | undefined): { text: string; matched: boolean } | null {
   if (passages.length === 0) return null;
   const best = claim ? bestSentences(passages, claim) : [];
-  if (best.length > 0) return { text: clip(best.join(" ")), matched: true };
+  if (best.length > 0) return { text: clipQuote(best.join(" ")), matched: true };
   const opening = splitSentences(passages[0]).join(" ") || passages[0].replace(/\s+/g, " ").trim();
-  return opening ? { text: clip(opening), matched: false } : null;
+  return opening ? { text: clipQuote(opening), matched: false } : null;
 }
 
 type PageWord = { word: string; from: TextPoint; to: TextPoint };
