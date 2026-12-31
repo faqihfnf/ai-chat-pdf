@@ -337,7 +337,7 @@ Hapus akun:
 Ganti nama dokumen:
 
 - [x] `feat(api): rename a document`. `PATCH /api/chat/[id]` dengan `{ fileName }`: wajib milik sendiri, dipangkas, 1 sampai 255 karakter, dan `.pdf` ditambahkan kalau belum ada.
-- [ ] `feat(chat): rename documents from the sidebar and header`. Tombol pensil di daftar dokumen dan di header dokumen membuka dialog nama (tanpa `.pdf`). Nama baru ditulis langsung ke cache, karena memuat ulang data dokumen akan mengganti URL PDF dan membuat viewer memuat ulang.
+- [x] `feat(chat): rename documents from the sidebar and header`. Tombol pensil di daftar dokumen dan di header dokumen membuka dialog nama (tanpa `.pdf`). Nama baru ditulis langsung ke cache, karena memuat ulang data dokumen akan mengganti URL PDF dan membuat viewer memuat ulang.
 
 Pratinjau rujukan:
 

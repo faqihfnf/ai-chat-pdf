@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AlertCircle, FileText, Loader, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, FileText, Loader, Pencil, Plus, Trash2 } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { useChats } from "@/hooks/useChats";
@@ -13,6 +13,7 @@ import { MAX_DOCUMENTS_PER_USER, MAX_PDF_SIZE_BYTES } from "@/lib/upload-limits"
 import { cn } from "@/lib/utils";
 import DeleteDocumentDialog from "./DeleteDocumentDialog";
 import QuotaPanel from "./QuotaPanel";
+import RenameDocumentDialog from "./RenameDocumentDialog";
 
 function StatusIcon({ status }: { status: PublicChat["status"] }) {
   if (status === "failed") {
@@ -39,6 +40,7 @@ export default function DocumentSidebar({ onNavigate }: { onNavigate?: () => voi
   const chats = useChats();
   const { upload, isPending, stage } = useUploadPdf();
   const [toDelete, setToDelete] = useState<PublicChat | null>(null);
+  const [toRename, setToRename] = useState<PublicChat | null>(null);
 
   const used = chats.data?.length ?? 0;
   const atLimit = used >= MAX_DOCUMENTS_PER_USER;
@@ -114,6 +116,14 @@ export default function DocumentSidebar({ onNavigate }: { onNavigate?: () => voi
                   </Link>
                   <button
                     type="button"
+                    onClick={() => setToRename(chat)}
+                    aria-label={`Ganti nama ${chat.fileName}`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-subtle hover:text-ink sm:size-9"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setToDelete(chat)}
                     aria-label={`Hapus ${chat.fileName}`}
                     className="flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger sm:size-9"
@@ -132,6 +142,7 @@ export default function DocumentSidebar({ onNavigate }: { onNavigate?: () => voi
       </div>
 
       <DeleteDocumentDialog chat={toDelete} onClose={() => setToDelete(null)} />
+      <RenameDocumentDialog chat={toRename} onClose={() => setToRename(null)} />
     </div>
   );
 }
