@@ -362,6 +362,7 @@ Diuji dengan tiga PDF yang diproses lewat LlamaParse dan chunker yang sama denga
 
 - [x] `fix(chat): highlight words hyphenated across lines`. Saat membaca teks halaman, potongan kata yang diakhiri tanda hubung di ujung baris (atau tanda hubung lunak) digabung dengan potongan di baris berikutnya, jadi "learn-" dan "ing" dicocokkan sebagai "learning". Makalah LaTeX naik dari 77 ke 78 kalimat tepat, halaman Chrome tetap 27 dari 27.
 - [x] `feat(chat): show the cited sentence when the page cannot be highlighted`. Kalau tidak ada yang bisa disorot, viewer menampilkan catatan di atas halaman berisi kalimat sumber yang dirujuk (pilihan yang sama dengan tooltip) dan alasannya: halaman berupa gambar hasil scan, atau teksnya tidak ditemukan persis. Catatan bisa ditutup dan diganti saat rujukan lain diklik.
+- [x] `fix(chat): stop marking scattered words when a citation is not located`. Ditemukan saat uji browser: kalau kalimatnya tidak ketemu, cara lama menandai setiap potongan teks yang ada di dalam potongan sumber. Di PDF yang menaruh setiap kata sebagai potongan sendiri, kata umum seperti "sampah" dan "bank" ikut berwarna di seluruh halaman. Sekarang hanya potongan minimal empat kata yang ditandai, dan catatan di atas halaman menjelaskan sisanya.
 
 ## Catatan teknis
 

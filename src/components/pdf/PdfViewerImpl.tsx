@@ -37,6 +37,9 @@ const MAX_FIT_WIDTH = 820;
 // so the whole file (at most 10 MB) is fetched in one request.
 const DOCUMENT_OPTIONS = { disableRange: true };
 
+// A text-layer piece needs this many words to be marked when the passage was not located.
+const MIN_FALLBACK_WORDS = 4;
+
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -193,9 +196,11 @@ export default function PdfViewerImpl({ url, target, onAsk, onPageCount, toolbar
           .map(({ text: part, kind }) => (kind ? `<mark class="pdf-cite-mark${kind === "context" ? " pdf-cite-context" : ""}">${escapeHtml(part)}</mark>` : escapeHtml(part)))
           .join("");
       }
-      // Nothing located (the page text differs from the parsed passage): mark matching pieces.
+      // Nothing located (the page text differs from the parsed passage): mark text pieces the
+      // passage contains, but only pieces of a few words. Many PDFs put every word in its own piece,
+      // and common words like "sampah" would otherwise light up all over the page.
       const piece = normalize(str);
-      return piece.length >= 3 && passageText.includes(piece) ? `<mark class="pdf-cite-mark">${text}</mark>` : text;
+      return piece.split(" ").length >= MIN_FALLBACK_WORDS && passageText.includes(piece) ? `<mark class="pdf-cite-mark">${text}</mark>` : text;
     },
     [ready, located, passageText]
   );
