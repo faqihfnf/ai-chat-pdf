@@ -321,7 +321,7 @@ Menu akun sekarang berupa popover dengan tombol outline "Keluar" selebar penuh, 
 Mulai bagian ini, pekerjaan masuk lewat pull request, tidak lagi langsung ke `main`. Belum ada pemeriksaan otomatis untuk PR, dan URL yang salah atau error saat render menampilkan halaman bawaan Next.js tanpa navbar dan tanpa jalan kembali.
 
 - [x] `ci: check types, lint and build on pull requests`. GitHub Actions menjalankan `tsc --noEmit`, `eslint` dan `next build` di setiap PR dan push ke `main`. Env diisi nilai tiruan yang lolos validasi `src/env.ts`, karena build tidak menghubungi layanan luar.
-- [ ] `feat(app): add a branded 404 page`. `app/not-found.tsx` dengan chip `hlm. 404` bergaya chip rujukan, pesan dalam bahasa Indonesia, dan link ke Beranda dan Tools.
+- [x] `feat(app): add a branded 404 page`. `app/not-found.tsx` dengan chip `hlm. 404` bergaya chip rujukan, pesan dalam bahasa Indonesia, dan link ke Beranda dan Tools.
 - [ ] `feat(app): add error pages with a retry button`. `app/error.tsx` untuk error di dalam halaman (navbar tetap ada) dan `app/global-error.tsx` untuk error di layout root. Keduanya punya tombol "Coba lagi" (`retry()`, API Next 16) dan menampilkan kode `digest` supaya bisa dicocokkan dengan log Vercel.
 
 ## Catatan teknis
